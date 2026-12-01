@@ -107,7 +107,7 @@ def key_to_freq(key):
     elif n == "d":
         f = 587.36
     elif n == "d#" or n == "eb":
-        f = 698.47
+        f = 622.25
     elif n == "e":
         f = 659.48
     elif n == "f":
