@@ -1,0 +1,241 @@
+name: Build binaries
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # 'release' artifacts on the default branch, 'debug' everywhere else
+  ARTIFACT_CHANNEL: ${{ github.ref == 'refs/heads/nightingale' && 'release' || 'debug' }}
+
+jobs:
+  windows:
+    name: Windows (win64)
+    runs-on: windows-latest
+    env:
+      PIP_CACHE_DIR: ${{ github.workspace }}/scripts/.ci-cache/pip
+      CONDA_PKGS_DIRS: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache conda packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+          key: conda-pkgs-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: conda-pkgs-${{ runner.os }}-
+
+      - name: Cache pip wheels
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: pip-${{ runner.os }}-
+
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniconda-version: latest
+          use-mamba: true
+          channels: conda-forge
+          conda-remove-defaults: 'true'
+
+      - name: Install NSIS and 7-Zip
+        run: choco install nsis 7zip -y
+
+      - name: Build environment
+        shell: bash
+        working-directory: scripts/windows
+        run: ./build-env.sh
+
+      - name: Package .zip and .exe
+        shell: bash
+        working-directory: scripts/windows
+        run: ./pack.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          overwrite: true
+          retention-days: 7
+          name: opensesame-${{ env.ARTIFACT_CHANNEL }}-windows
+          path: scripts/windows/opensesame_*
+          if-no-files-found: error
+
+  macos-x64:
+    name: macOS Intel (x64)
+    runs-on: macos-15-intel
+    env:
+      PIP_CACHE_DIR: ${{ github.workspace }}/scripts/.ci-cache/pip
+      CONDA_PKGS_DIRS: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+      ARCH: x64
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache conda packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+          key: conda-pkgs-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: conda-pkgs-${{ runner.os }}-
+
+      - name: Cache pip wheels
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: pip-${{ runner.os }}-
+
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniconda-version: latest
+          use-mamba: true
+          channels: conda-forge
+          conda-remove-defaults: 'true'
+
+      - name: Install libmagic and build tools
+        run: |
+          brew install libmagic
+          python3 -m venv /tmp/os-build-tools
+          /tmp/os-build-tools/bin/pip install -r scripts/macos/build-tools-requirements.txt
+
+      - name: Build .app and .dmg
+        working-directory: scripts/macos
+        env:
+          PYTHON: /tmp/os-build-tools/bin/python
+          OPENSESAME_SRC: ${{ github.workspace }}
+        run: ./build.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          overwrite: true
+          retention-days: 7
+          name: opensesame-${{ env.ARTIFACT_CHANNEL }}-macos-x64
+          path: scripts/macos/*.dmg
+          if-no-files-found: error
+
+  macos-arm64:
+    name: macOS Apple Silicon (arm64)
+    runs-on: macos-latest
+    env:
+      PIP_CACHE_DIR: ${{ github.workspace }}/scripts/.ci-cache/pip
+      CONDA_PKGS_DIRS: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+      ARCH: arm64
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache conda packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+          key: conda-pkgs-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: conda-pkgs-${{ runner.os }}-
+
+      - name: Cache pip wheels
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: pip-${{ runner.os }}-
+
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniconda-version: latest
+          use-mamba: true
+          channels: conda-forge
+          conda-remove-defaults: 'true'
+
+      - name: Install libmagic and build tools
+        run: |
+          brew install libmagic
+          python3 -m venv /tmp/os-build-tools
+          /tmp/os-build-tools/bin/pip install -r scripts/macos/build-tools-requirements.txt
+
+      - name: Build .app and .dmg
+        working-directory: scripts/macos
+        env:
+          PYTHON: /tmp/os-build-tools/bin/python
+          OPENSESAME_SRC: ${{ github.workspace }}
+        run: ./build.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          overwrite: true
+          retention-days: 7
+          name: opensesame-${{ env.ARTIFACT_CHANNEL }}-macos-arm64
+          path: scripts/macos/*.dmg
+          if-no-files-found: error
+
+  linux:
+    name: Linux (x64)
+    runs-on: ubuntu-latest
+    env:
+      PIP_CACHE_DIR: ${{ github.workspace }}/scripts/.ci-cache/pip
+      CONDA_PKGS_DIRS: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache conda packages
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/conda-pkgs
+          key: conda-pkgs-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: conda-pkgs-${{ runner.os }}-
+
+      - name: Cache pip wheels
+        uses: actions/cache@v6
+        with:
+          path: ${{ github.workspace }}/scripts/.ci-cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('scripts/**/pip_reqs/*.txt', 'scripts/**/requirements.txt', 'pyproject.toml') }}
+          restore-keys: pip-${{ runner.os }}-
+
+
+      - name: Set up Miniconda
+        uses: conda-incubator/setup-miniconda@v4
+        with:
+          miniconda-version: latest
+          use-mamba: true
+          channels: conda-forge
+          conda-remove-defaults: 'true'
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-3-0 libgl1 libegl1 libxkbcommon0 libdbus-1-3 \
+            libfontconfig1 libxcb-cursor0
+
+      - name: Install conda-pack
+        run: conda install -n base -c conda-forge conda-pack -y
+
+      - name: Build environment and pack tarball
+        working-directory: scripts/linux
+        env:
+          OPENSESAME_SRC: ${{ github.workspace }}
+        run: |
+          ./build-env.sh
+          ./pack.sh
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          overwrite: true
+          retention-days: 7
+          name: opensesame-${{ env.ARTIFACT_CHANNEL }}-linux
+          path: scripts/linux/*.tar.gz
+          if-no-files-found: error

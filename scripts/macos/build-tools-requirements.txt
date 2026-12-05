@@ -1,0 +1,5 @@
+# Build-time tools for conda_env_to_app.py / dmgbuild (install into a
+# dedicated env or venv, NOT the app environment).
+dmgbuild
+six
+python-magic
