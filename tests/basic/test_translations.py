@@ -78,9 +78,9 @@ class check_translations(unittest.TestCase):
                 if not os.path.exists(localepath):
                     continue
                 print('-> '+localepath)
-                with open(path) as fd:
+                with open(path, encoding='utf-8') as fd:
                     original = safe_decode(fd.read())
-                with open(localepath) as fd:
+                with open(localepath, encoding='utf-8') as fd:
                     translation = safe_decode(fd.read())
                 self.validateTranslation(original, translation,
                     self.check_punctuation(localepath), whitespace=False)

@@ -19,6 +19,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 import unittest
 import os
+import tempfile
 from libopensesame.experiment import experiment
 from config.utils import DATA_PATH
 
@@ -49,7 +50,7 @@ class check_headless(unittest.TestCase):
             print('Testing %s' % experiment_file)
             for backend in ('legacy',):
                 e = experiment(
-                    logfile='/tmp/tmp.csv',
+                    logfile=os.path.join(tempfile.gettempdir(), 'tmp.csv'),
                     experiment_path=experiment_path,
                     string=os.path.join(experiment_path, experiment_file)
                 )
@@ -76,7 +77,7 @@ class check_form_consent(unittest.TestCase):
         widgets.Form._exec = fake_exec
         try:
             e = experiment(
-                logfile='/tmp/tmp.csv',
+                logfile=os.path.join(tempfile.gettempdir(), 'tmp.csv'),
                 experiment_path=DATA_PATH,
                 string=os.path.join(DATA_PATH, 'form_consent_test.osexp')
             )

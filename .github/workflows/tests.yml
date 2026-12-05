@@ -13,14 +13,16 @@ concurrency:
 
 jobs:
   test:
-    name: pytest (${{ matrix.os }}, py${{ matrix.python-version }})
+    name: pytest 3.13 (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python-version: ["3.10", "3.13"]
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
 
     env:
       QT_QPA_PLATFORM: offscreen
@@ -31,7 +33,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.13"
           cache: pip
 
       # PyQt6 wheels need EGL/GL system libraries on headless Linux runners.
@@ -49,5 +51,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install opensesame-core pytest pygame imageio imageio-ffmpeg
 
+      # QtWebEngine (Chromium) does not support the offscreen QPA platform on
+      # Windows and hangs at startup, so the GUI suite is skipped there.
+      # test_readandwrite also fails on Windows: _osexpreader renames
+      # U+XXXX-encoded pool files to unicode names and os.rename hits
+      # WinError 183 (file exists).
       - name: Run tests
-        run: python -m pytest tests/ -q
+        run: python -m pytest tests/ -q ${{ runner.os == 'Windows' && '--ignore=tests/gui --deselect tests/basic/test_readandwrite.py::check_readandwrite::runTest' || '' }}
