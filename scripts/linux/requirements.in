@@ -1,0 +1,28 @@
+# OpenSesame Linux build requirements (input for `uv pip compile`).
+# Produces environment-py313-linux-x64.txt — fully pinned, reviewed per release.
+# Unlike Windows/macOS, psychopy is a normal resolved dependency here (the
+# historical build installed it with plain `pip install`, not --no-deps).
+# opensesame-core is installed separately from the local checkout with --no-deps;
+# its dependencies are listed here so they stay pinned.
+
+opensesame-extension-updater
+opensesame-extension-osweb
+opensesame-plugin-psychopy
+opensesame-plugin-media_player_mpy
+psychopy
+psychopy_visionscience
+psychopy_sounddevice
+python-pygaze @ https://github.com/smathot/PyGaze/archive/refs/tags/release/0.8.8.tar.gz
+expyriment @ https://github.com/open-cogsci/opensesame-windows-build-scripts/raw/refs/heads/master/libs/expyriment-0.10.0+opensesame2-py3-none-any.whl
+pygame-ce
+wxPython @ https://extras.wxpython.org/wxPython4/extras/linux/gtk3/ubuntu-24.04/wxpython-4.2.3-cp313-cp313-linux_x86_64.whl
+# opensesame-core dependencies (pyproject.toml), pinned here because the local
+# checkout is installed with --no-deps
+pyqt6-webengine
+pyqt-code-editor
+qdatamatrix>=0.1.34
+python-pseudorandom>=0.3.2
+python-qnotifications>=2.0.6
+python-fileinspector>=1.0.2
+webcolors
+markdown

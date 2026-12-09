@@ -1,10 +1,33 @@
-[tool.poetry]
+[project]
 name = "opensesame-core"
 version = "4.1.25"
 description = "A graphical experiment builder for the social sciences"
-authors = ["Sebastiaan Mathôt <s.mathot@cogsci.nl>"]
+authors = [{name = "Sebastiaan Mathôt", email = "s.mathot@cogsci.nl"}]
 readme = "readme.md"
-license = "COPYING"
+license = {file = "COPYING"}
+homepage = "https://osdoc.cogsci.nl"
+repository = "https://github.com/open-cogsci/OpenSesame/"
+requires-python = ">=3.10"
+dependencies = [
+    "pyqt6-webengine==6.140.1",
+    "numpy==2.2.6",
+    "pyqt-code-editor==1.2.0",
+    "setuptools==84.2.1",
+    "qdatamatrix==0.1.35",
+    "python-pseudorandom==0.3.2",
+    "python-qnotifications==2.0.6",
+    "python-fileinspector==1.0.2",
+    "PyYAML==6.0.4",
+    "webcolors==25.10.0",
+    "pillow==12.3.0",
+    "markdown==3.10.3",
+]
+
+[project.scripts]
+opensesame = 'libqtopensesame.__main__:opensesame'
+opensesamerun = 'libqtopensesame.__main__:opensesamerun'
+
+[tool.poetry]
 packages = [
     {include = "openexp"},
     {include = "libopensesame"},
@@ -22,31 +45,10 @@ include = [
     "mime/opensesame.svg",
     "mime/opensesame.desktop"
 ]
-homepage = "https://osdoc.cogsci.nl"
-repository = "https://github.com/open-cogsci/OpenSesame/"
-
-[tool.poetry.dependencies]
-python = ">= 3.10"
-pyqt6-webengine = "*"
-numpy = "*"
-pyqt_code_editor = "*"
-setuptools = "*"
-qdatamatrix = ">= 0.1.34"
-python-pseudorandom = ">= 0.3.2"
-python-qnotifications = ">= 2.0.6"
-python-fileinspector = ">= 1.0.2"
-PyYAML = "*"
-webcolors = "*"
-pillow = "*"
-markdown = "*"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
-
-[tool.poetry.scripts]
-opensesame = 'libqtopensesame.__main__:opensesame'
-opensesamerun = 'libqtopensesame.__main__:opensesamerun'
 
 [tool.codespell]
 skip = '.git,*.pdf,*.svg,translations*.json,locale,ts'

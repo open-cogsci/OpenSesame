@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyre/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Poetry / pip
+poetry.toml
+.pip-audit-ignore-vulns
+
+# Qt / C++ build artifacts
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.app
+.pro.user
+.pro.user.*
+qmake.cache
+Makefile
+Makefile.*
+ui_*.h
+moc_*.cpp
+moc_predefs.h
+debug/
+release/
+*.user
+*.autosave
+
+# OpenSesame experiment artifacts (keep .opensesame.tar.gz sources if any)
+*.opensesame.tmp
+
+# Binary build outputs (scripts/)
+scripts/.ci-cache/
+scripts/*/.python/
+scripts/*/conda/
+scripts/**/*.dmg
+scripts/**/*.zip
+scripts/**/*.exe
+scripts/**/*.tar.gz
+scripts/**/build.nsi
+scripts/macos/*.app
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~

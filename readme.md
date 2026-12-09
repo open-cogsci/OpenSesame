@@ -6,11 +6,9 @@ Copyright, 2010-2026, Sebastiaan Mathôt and contributors.
 
 <http://osdoc.cogsci.nl/>
 
-
 ## About
 
 OpenSesame is a graphical experiment builder. OpenSesame provides an easy to use, point-and-click interface for creating psychological/ neuroscientific experiments.
-
 
 ## Features
 
@@ -22,7 +20,6 @@ OpenSesame is a graphical experiment builder. OpenSesame provides an easy to use
 - Use your devices — use your eye tracker, button box, EEG equipment, and more.
 - Free — released under the GPL3
 - Crossplatform — Windows, Mac OS, and Linux
-
 
 ## Related repositories
 
@@ -37,26 +34,25 @@ OpenSesame relies on a number repositories that are all hosted by the [Cogsci.nl
 - [qdatamatrix](https://github.com/open-cogsci/python-qdatamatrix) implements a Qt widget for editing datamatrix objects
 - [pseudorandom](https://github.com/open-cogsci/python-pseudorandom) implements pseudorandomization/ randomization constraints
 
-
 ## Branches
 
 Each major version of OpenSesame lives in its own branch.
 
-- `gibson` - 2.8
-- `heisenberg` - 2.9
-- `ising` - 3.0
-- `james` - 3.1
-- `koffka` - 3.2
-- `loewenfeld` - 3.3
-- `milgram` - 4.0
-- `nightingale` - 4.1
-
+| Version Name                                                              | SemVer |
+| ------------------------------------------------------------------------- | ------ |
+| [gibson](https://github.com/open-cogsci/OpenSesame/tree/gibson)           | 2.8    |
+| [heisenberg](https://github.com/open-cogsci/OpenSesame/tree/heisenberg)   | 2.9    |
+| [ising](https://github.com/open-cogsci/OpenSesame/tree/ising)             | 3.0    |
+| [james](https://github.com/open-cogsci/OpenSesame/tree/james)             | 3.1    |
+| [koffka](https://github.com/open-cogsci/OpenSesame/tree/koffka)           | 3.2    |
+| [loewenfeld](https://github.com/open-cogsci/OpenSesame/tree/loewenfeld)   | 3.3    |
+| [milgram](https://github.com/open-cogsci/OpenSesame/tree/milgram)         | 4.0    |
+| [nightingale](https://github.com/open-cogsci/OpenSesame/tree/nightingale) | 4.1    |
 
 ## Citations
 
 - Mathôt, S., Schreij, D., & Theeuwes, J. (2012). OpenSesame: An open-source, graphical experiment builder for the social sciences. *Behavior Research Methods*, *44*(2), 314-324. [doi:10.3758/s13428-011-0168-7](https://doi.org/doi:10.3758/s13428-011-0168-7)
 - Mathôt, S., & March, J. (2022). Conducting linguistic experiments online with OpenSesame and OSWeb. *Language Learning*. [doi:10.1111/lang.12509](https://doi.org/10.1111/lang.12509)
-
 
 ## License
 
@@ -65,7 +61,6 @@ OpenSesame is distributed under the terms of the GNU General Public License 3. T
 - <http://www.gnu.org/licenses/gpl.txt>
 
 OpenSesame contains works of others. For the full license information, please refer to `debian/copyright`.
-
 
 ## Documentation
 
@@ -76,7 +71,6 @@ Installation instructions and documentation are available on the documentation w
 ... which is itself also hosted on GitHub:
 
 - <https://github.com/smathot/osdoc>
-
 
 ### Linux installer
 

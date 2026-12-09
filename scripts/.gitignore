@@ -1,0 +1,13 @@
+# Build artifacts produced by these scripts and .github/workflows/build.yaml
+windows/build.nsi
+windows/conda/
+windows/env-export/
+windows/opensesame_*.exe
+windows/opensesame_*.zip
+macos/OpenSesame.app
+macos/opensesame_*.dmg
+linux/opensesame_*.tar.gz
+
+__pycache__/
+*.pyc
+.ci-cache/

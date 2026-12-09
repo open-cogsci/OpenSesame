@@ -1,0 +1,4 @@
+# Build-time tools for bundle_app.py / dmgbuild (install into a
+# dedicated venv, NOT the app environment).
+dmgbuild
+six
