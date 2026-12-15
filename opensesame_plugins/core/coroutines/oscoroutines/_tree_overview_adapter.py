@@ -17,17 +17,17 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.py3compat import *
-from libqtopensesame.widgets.tree_overview import TreeOverview
+from libqtopensesame.widgets.tree_overview import SequenceTree
 
 
-class TreeOverviewAdapter(TreeOverview):
+class TreeOverviewAdapter(SequenceTree):
     r"""Extends the tree overview so that it treats coroutines as sequences,
     and supports start and end times.
     """
     
-    def __init__(self, coroutines, main_window, overview_mode=True):
+    def __init__(self, coroutines, main_window):
         self.coroutines = coroutines
-        super().__init__(main_window, overview_mode=overview_mode)
+        super().__init__(main_window)
 
     def text_edited(self, treeitem, col):
         # Renames and run-if edits are handled by the original tree overview,

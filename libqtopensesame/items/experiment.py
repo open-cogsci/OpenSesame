@@ -16,6 +16,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+import contextlib
 from libopensesame.experiment import Experiment as ExperimentRuntime
 from libopensesame.base_python_workspace import BasePythonWorkspace
 import opensesame_plugins
@@ -120,12 +121,30 @@ class Experiment(ExperimentRuntime):
         self.treeitem_general = tree_general_item(self)
         self.treeitem_unused = tree_unused_items_item(self.main_window)
         fold_state = self.overview_area.get_fold_state()
+        selection = self.overview_area.capture_selection()
         self.overview_area.clear()
         self.overview_area.insertTopLevelItem(0, self.treeitem_general)
         self.overview_area.insertTopLevelItem(1, self.treeitem_unused)
         self.overview_area.set_fold_state(fold_state)
+        self.overview_area.restore_selection(selection)
         if select is not None:
             self.ui.itemtree.select_item(select)
+
+    @contextlib.contextmanager
+    def suppress_rebuild(self):
+        """A context manager that temporarily suppresses rebuilding of the
+        overview area.
+
+        Yields
+        ------
+        None
+        """
+        locked = self.overview_area.locked
+        self.overview_area.locked = True
+        try:
+            yield
+        finally:
+            self.overview_area.locked = locked
 
     def rename(self, from_name, to_name):
         """

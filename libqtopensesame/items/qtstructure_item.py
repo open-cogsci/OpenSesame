@@ -30,18 +30,18 @@ class QtStructureItem:
 
     def update(self):
         """See qtitem."""
-        children_before = self.children()        
+        children_before = self.direct_children()
         self.experiment.items.clear_cache()
         super().update()
-        if children_before != self.children():
-            self.experiment.build_item_tree()        
+        if children_before != self.direct_children():
+            self.experiment.build_item_tree()
 
     def apply_script_changes(self):
         """See qtitem."""
-        children_before = self.children()        
+        children_before = self.direct_children()
         self.experiment.items.clear_cache()
         super().apply_script_changes()
-        if children_before != self.children():
+        if children_before != self.direct_children():
             self.experiment.build_item_tree()
 
     @staticmethod
@@ -51,10 +51,10 @@ class QtStructureItem:
         """
         def inner(self, *args, **kwargs):
 
-            children_before = self.children()        
+            children_before = self.direct_children()
             self.experiment.items.clear_cache()
             retval = fnc(self, *args, **kwargs)
-            if children_before != self.children():
+            if children_before != self.direct_children():
                 self.experiment.build_item_tree()
             return retval
 

@@ -68,11 +68,10 @@ class UnusedWidget(BaseWidget):
         if resp == QtWidgets.QMessageBox.No:
             return
         self.extension_manager.fire(u'prepare_purge_unused_items')
-        self.overview_area.locked = True
-        for item_name in self.experiment.items.unused():
-            self.experiment.items[item_name].close_tab()
-            del self.experiment.items[item_name]
-        self.overview_area.locked = False
+        with self.experiment.suppress_rebuild():
+            for item_name in self.experiment.items.unused():
+                self.experiment.items[item_name].close_tab()
+                del self.experiment.items[item_name]
         self.experiment.build_item_tree()
         self.purge_button.setDisabled(True)
         self.extension_manager.fire(u'purge_unused_items')

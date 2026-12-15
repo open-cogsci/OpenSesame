@@ -56,15 +56,14 @@ class QtItemStore(ItemStore):
             The name of the item to be deleted.
         """
         self.extension_manager.fire(u'prepare_delete_item', name=name)
-        # Temporarily disable build_item_tree to avoid recursively calling it,
-        # which can take a long time when experiments are big. This is an ugly
-        # hack that doesn't fix the recursion issue as such.
-        fnc = self.experiment.build_item_tree
-        self.experiment.build_item_tree = lambda: None
-        del self.__items__[name]
-        for _name in self:
-            self[_name].remove_child_item(name, index=-1)
-        self.experiment.build_item_tree = fnc
+        # Rebuilding the overview area once, after the item has been removed
+        # from all parents, is sufficient. During the removal itself, the
+        # rebuild is suppressed to avoid recursively rebuilding the tree
+        # (which is slow for large experiments).
+        with self.experiment.suppress_rebuild():
+            del self.__items__[name]
+            for _name in self:
+                self[_name].remove_child_item(name, index=-1)
         self.experiment.build_item_tree()
         self.extension_manager.fire(u'delete_item', name=name)
 

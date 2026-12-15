@@ -70,7 +70,6 @@ DEFAULT_CONFIG = {
     "toolbar_text": False,
     "runner": u"multiprocess",
     "opensesamerun_exec": u"",
-    "start_drag_delay": 300,
     "pos": QtCore.QPoint(200, 200),
     "size": QtCore.QSize(1000, 600),
     "url_website": u"http://osdoc.cogsci.nl/",
