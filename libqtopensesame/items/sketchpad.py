@@ -18,13 +18,13 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.py3compat import *
 from libopensesame.sketchpad import Sketchpad as SketchpadRuntime
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.items.feedpad import Feedpad
 from libqtopensesame.misc.translate import translation_context
 _ = translation_context(u'sketchpad', category=u'item')
 
 
-class Sketchpad(Feedpad, QtPlugin, SketchpadRuntime):
+class Sketchpad(Feedpad, QtItem, SketchpadRuntime):
 
     r"""The sketchpad controls are implemented in feedpad."""
     description = _(u'Displays stimuli')
@@ -32,7 +32,7 @@ class Sketchpad(Feedpad, QtPlugin, SketchpadRuntime):
     def __init__(self, name, experiment, string=None):
 
         SketchpadRuntime.__init__(self, name, experiment, string)
-        QtPlugin.__init__(self)
+        QtItem.__init__(self)
 
     def init_edit_widget(self):
         r"""Initializes the widget."""

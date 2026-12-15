@@ -18,13 +18,13 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.py3compat import *
 from libopensesame.sampler import Sampler as SamplerRuntime
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.validators import DurationValidator
 from libqtopensesame.misc.translate import translation_context
 _ = translation_context(u'sampler', category=u'item')
 
 
-class Sampler(SamplerRuntime, QtPlugin):
+class Sampler(SamplerRuntime, QtItem):
 
     r"""GUI controls for the sampler item."""
     description = _(u'Plays a sound file in .wav or .ogg format')
@@ -34,11 +34,11 @@ class Sampler(SamplerRuntime, QtPlugin):
     def __init__(self, name, experiment, string=None):
         """See item."""
         SamplerRuntime.__init__(self, name, experiment, string)
-        QtPlugin.__init__(self)
+        QtItem.__init__(self)
 
     def init_edit_widget(self):
         """See qtitem."""
-        QtPlugin.init_edit_widget(self)
+        QtItem.init_edit_widget(self)
         self.add_filepool_control(u'sample', _(u'Sound file'),
                                   info=_(u'In .ogg or .wav format'))
         self.add_doublespinbox_control(u'volume', _(u'Volume'),

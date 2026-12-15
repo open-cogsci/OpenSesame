@@ -19,7 +19,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame.py3compat import *
 import os
 from libqtopensesame.items.sequence import Sequence
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.items.qtstructure_item import QtStructureItem
 from libopensesame.sequence import Sequence as SequenceRuntime
 from libqtopensesame.widgets.tree_item_item import TreeItemItem
@@ -41,7 +41,7 @@ class QtCoroutines(Coroutines, Sequence):
         # constructors.
         SequenceRuntime.__init__(self, name, experiment, string)
         QtStructureItem.__init__(self)
-        QtPlugin.__init__(self, plugin_file=os.path.dirname(__file__))
+        QtItem.__init__(self, plugin_file=os.path.dirname(__file__))
         self.last_removed_child = None, None
 
     def reset(self):
@@ -68,8 +68,7 @@ class QtCoroutines(Coroutines, Sequence):
 
     def init_edit_widget(self):
         super(Sequence, self).init_edit_widget(stretch=False)
-        self.treewidget = TreeOverviewAdapter(self, self.main_window,
-                                              overview_mode=False)
+        self.treewidget = TreeOverviewAdapter(self, self.main_window)
         self.treewidget.setup(self.main_window)
         self.treewidget.structure_change.connect(self.update)
         self.treewidget.text_change.connect(self.update_script)

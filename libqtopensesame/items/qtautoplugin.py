@@ -17,13 +17,13 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.py3compat import *
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame import validators
 from libqtopensesame.misc.translate import translation_context
 _ = translation_context('qtautoplugin', category='core')
 
 
-class QtAutoPlugin(QtPlugin):
+class QtAutoPlugin(QtItem):
 
     """A class that processes auto-plugins defined in a YAML file"""
     def init_edit_widget(self):

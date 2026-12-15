@@ -20,15 +20,15 @@ from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from libopensesame.sequence import Sequence as SequenceRuntime
 from libqtopensesame.widgets.tree_item_item import TreeItemItem
-from libqtopensesame.widgets.tree_overview import TreeOverview
+from libqtopensesame.widgets.tree_overview import SequenceTree
 from libqtopensesame.items.qtitem import requires_init
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.items.qtstructure_item import QtStructureItem
 from libqtopensesame.misc.translate import translation_context
 _ = translation_context(u'sequence', category=u'item')
 
 
-class Sequence(QtStructureItem, QtPlugin, SequenceRuntime):
+class Sequence(QtStructureItem, QtItem, SequenceRuntime):
     """GUI controls for the sequence item.
     
     Parameters
@@ -48,7 +48,7 @@ class Sequence(QtStructureItem, QtPlugin, SequenceRuntime):
     def __init__(self, name, experiment, string=None):
         SequenceRuntime.__init__(self, name, experiment, string)
         QtStructureItem.__init__(self)
-        QtPlugin.__init__(self)
+        QtItem.__init__(self)
         self.last_removed_child = None, None
 
     def init_edit_widget(self):
@@ -60,7 +60,7 @@ class Sequence(QtStructureItem, QtPlugin, SequenceRuntime):
         self.auto_add_widget(self.checkbox_flush_keyboard,
                              var=u'flush_keyboard')
         self.edit_vbox.addWidget(self.checkbox_flush_keyboard)
-        self.treewidget = TreeOverview(self.main_window, overview_mode=False)
+        self.treewidget = SequenceTree(self.main_window)
         self.treewidget.setup(self.main_window)
         self.treewidget.structure_change.connect(self.update)
         self.treewidget.text_change.connect(self.update_script)
@@ -89,7 +89,7 @@ class Sequence(QtStructureItem, QtPlugin, SequenceRuntime):
     @requires_init
     @QtStructureItem.clears_children_cache
     def rename(self, from_name, to_name):
-        QtPlugin.rename(self, from_name, to_name)
+        QtItem.rename(self, from_name, to_name)
         new_items = []
         for item, cond, enabled in self.items:
             if item == from_name:

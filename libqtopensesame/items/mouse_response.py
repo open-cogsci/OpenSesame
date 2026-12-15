@@ -18,7 +18,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.py3compat import *
 from libopensesame.mouse_response import MouseResponse as MouseResponseRuntime
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.validators import TimeoutValidator
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame._input.item_combobox import ItemComboBox
@@ -26,7 +26,7 @@ from libqtopensesame.items.feedpad import Feedpad
 _ = translation_context(u'mouse_response', category=u'item')
 
 
-class MouseResponse(MouseResponseRuntime, QtPlugin):
+class MouseResponse(MouseResponseRuntime, QtItem):
 
     """mouse_response item GUI"""
     description = _(u'Collects mouse responses')
@@ -46,7 +46,7 @@ class MouseResponse(MouseResponseRuntime, QtPlugin):
             The item definition string, or None for default initialization.
         """
         MouseResponseRuntime.__init__(self, name, experiment, string)
-        QtPlugin.__init__(self)
+        QtItem.__init__(self)
 
     def init_edit_widget(self):
         r"""Initialize controls."""
@@ -100,10 +100,10 @@ class MouseResponse(MouseResponseRuntime, QtPlugin):
 
     def edit_widget(self):
         self._combobox_sketchpad.refresh()
-        QtPlugin.edit_widget(self)
+        QtItem.edit_widget(self)
 
     def rename(self, from_name, to_name):
-        QtPlugin.rename(self, from_name, to_name)
+        QtItem.rename(self, from_name, to_name)
         if self.var.linked_sketchpad == from_name:
             self.var.linked_sketchpad = to_name
 

@@ -19,7 +19,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame.py3compat import *
 from libqtopensesame.misc.sketchpad_canvas import SketchpadCanvas
 from libqtopensesame.widgets.sketchpad_widget import SketchpadWidget
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame import sketchpad_elements
 from libqtopensesame.validators import DurationValidator
 
@@ -32,7 +32,7 @@ class Feedpad:
 
     def init_edit_widget(self):
         r"""Initializes the widget."""
-        QtPlugin.init_edit_widget(self, False)
+        QtItem.init_edit_widget(self, False)
         self.canvas = SketchpadCanvas(self)
         self.sketchpad_widget = SketchpadWidget(self)
         self.add_widget(self.sketchpad_widget)
@@ -51,7 +51,7 @@ class Feedpad:
         # changes.
         f = self.apply_edit_changes
         self.apply_edit_changes = lambda: None
-        QtPlugin.apply_script_changes(self)
+        QtItem.apply_script_changes(self)
         self.apply_edit_changes = f
 
     def element_module(self):
@@ -68,7 +68,7 @@ class Feedpad:
 
     def edit_widget(self):
         r"""Updates the widget."""
-        QtPlugin.edit_widget(self)
+        QtItem.edit_widget(self)
         self.sketchpad_widget.initialize()
         self.sketchpad_widget.draw()
         if self.first_refresh:

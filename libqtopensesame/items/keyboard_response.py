@@ -20,14 +20,14 @@ from libopensesame.py3compat import *
 from libopensesame.keyboard_response import KeyboardResponse as \
     KeyboardResponseRuntime
 from libqtopensesame.validators import TimeoutValidator
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from openexp.keyboard import Keyboard
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.translate import translation_context
 _ = translation_context('keyboard_response', category='item')
 
 
-class KeyboardResponse(KeyboardResponseRuntime, QtPlugin):
+class KeyboardResponse(KeyboardResponseRuntime, QtItem):
     """keyboard_response item GUI"""
     
     description = _('Collects keyboard responses')
@@ -36,7 +36,7 @@ class KeyboardResponse(KeyboardResponseRuntime, QtPlugin):
 
     def __init__(self, name, experiment, string=None):
         KeyboardResponseRuntime.__init__(self, name, experiment, string)
-        QtPlugin.__init__(self)
+        QtItem.__init__(self)
 
     def init_edit_widget(self):
         super().init_edit_widget(stretch=True)

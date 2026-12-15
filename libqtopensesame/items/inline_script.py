@@ -19,7 +19,7 @@ from qtpy.QtWidgets import QSizePolicy, QTabWidget, QVBoxLayout, QWidget
 import ast
 from libopensesame.inline_script import InlineScript as InlineScriptRuntime
 from libopensesame.oslogging import oslogger
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.misc.translate import translation_context
 from pyqt_code_editor.code_editors import create_editor
 from pyqt_code_editor.environment_manager import environment_manager
@@ -80,7 +80,7 @@ response_time: float = None  # type: ignore
 '''
 
 
-class InlineScript(InlineScriptRuntime, QtPlugin):
+class InlineScript(InlineScriptRuntime, QtItem):
     """The inline_script GUI controls"""
     
     description = _('Executes Python code')
@@ -90,7 +90,7 @@ class InlineScript(InlineScriptRuntime, QtPlugin):
     def __init__(self, name, experiment, string=None):
         self._var_cache = None
         InlineScriptRuntime.__init__(self, name, experiment, string)
-        QtPlugin.__init__(self)
+        QtItem.__init__(self)
 
     def apply_edit_changes(self):
         sp = self._prepare_editor.toPlainText()

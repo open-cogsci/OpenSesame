@@ -18,13 +18,13 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.py3compat import *
 from libopensesame.logger import Logger as LoggerRuntime
-from libqtopensesame.items.qtplugin import QtPlugin
+from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.widgets.logger_widget import LoggerWidget
 from libqtopensesame.misc.translate import translation_context
 _ = translation_context(u'logger', category=u'item')
 
 
-class Logger(LoggerRuntime, QtPlugin):
+class Logger(LoggerRuntime, QtItem):
     """GUI controls for the logger item."""
     
     description = _(u'Logs experimental data')
@@ -33,7 +33,7 @@ class Logger(LoggerRuntime, QtPlugin):
 
     def __init__(self, name, experiment, string=None):
         LoggerRuntime.__init__(self, name, experiment, string)
-        QtPlugin.__init__(self)
+        QtItem.__init__(self)
 
     def init_edit_widget(self):
         super().init_edit_widget(stretch=False)
