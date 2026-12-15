@@ -1,4 +1,4 @@
-"""Implements undo/ redo"""
+"""Implements undo/ redo (version 2)"""
 
 icon = "edit-redo"
 label = "Redo"
@@ -14,5 +14,5 @@ toolbar = {
     "separator_before": True
 }
 settings = {
-    "max_undo_history": 100
+    "max_undo_memory": 20971520
 }

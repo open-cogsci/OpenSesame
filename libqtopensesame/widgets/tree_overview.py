@@ -1017,6 +1017,12 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         """Handles drop events for item creation (unlinked copies). Kept for
         backwards compatibility; see drop().
 
+        Like drop_event_item_existing(), the drop is bracketed by a
+        prepare_ event and a terminating event (new_items_created), so that
+        extensions can treat the creation of items as a single operation,
+        irrespective of how many change_item and new_item events it fires
+        internally.
+
         Parameters
         ----------
         data : dict
@@ -1031,7 +1037,11 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         bool
             True if the drop was successful, False otherwise.
         """
-        return self.drop(data, e, target_treeitem=target_treeitem)
+        self.extension_manager.fire('prepare_new_item')
+        try:
+            return self.drop(data, e, target_treeitem=target_treeitem)
+        finally:
+            self.extension_manager.fire('new_items_created')
 
     def drop_get_item_snippet(self, data):
         """Gets the item and list of newly created items for item-snippet

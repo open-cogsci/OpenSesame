@@ -17,6 +17,7 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.item_store import ItemStore
+from libopensesame.cistr import CIStr
 from libqtopensesame.misc.translate import translation_context
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import ItemTypeDoesNotExist
@@ -61,7 +62,10 @@ class QtItemStore(ItemStore):
         # rebuild is suppressed to avoid recursively rebuilding the tree
         # (which is slow for large experiments).
         with self.experiment.suppress_rebuild():
-            del self.__items__[name]
+            # Item names are case-insensitive, and the store is keyed by CIStr
+            # objects. A plain str key would miss (see also ItemStore), so the
+            # name is converted first.
+            del self.__items__[CIStr(name)]
             for _name in self:
                 self[_name].remove_child_item(name, index=-1)
         self.experiment.build_item_tree()
@@ -116,7 +120,10 @@ class QtItemStore(ItemStore):
             return None
         self.extension_manager.fire(u'prepare_rename_item',
                                     from_name=from_name, to_name=to_name)
-        # Copy the item in the __items__dictionary
+        # Copy the item in the __items__dictionary. The store is keyed by
+        # CIStr objects (case-insensitive), so the names are converted first;
+        # a plain str key would miss.
+        from_name, to_name = CIStr(from_name), CIStr(to_name)
         self.__items__[to_name] = self.__items__[from_name]
         del self.__items__[from_name]
         # Give all items a chance to update

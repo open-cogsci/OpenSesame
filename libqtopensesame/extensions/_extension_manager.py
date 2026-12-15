@@ -63,6 +63,7 @@ class ExtensionManager(BaseSubcomponent):
         self.provides = {}
         self._suspended = False
         self._suspended_until = None
+        self._suspend_depth = 0
         def extension_filter(ext_name): return False
         for ulext in self.unloaded_extension_manager.filter(
                 modes=self.main_window.mode):
@@ -143,8 +144,7 @@ class ExtensionManager(BaseSubcomponent):
             This dict contains only return values that were not None.
         """
         if self._suspended_until == event:
-            self._suspended = False
-            self._suspended_until = None
+            self._resume_suspended_until(event)
         if self._suspended:
             oslogger.debug('event suspended {}'.format(event))
             return
@@ -200,13 +200,82 @@ class ExtensionManager(BaseSubcomponent):
         self._suspended = True
 
     def suspend_until(self, event):
-        r"""Suspends all events until a specific event is fired. This is useful
-        for situations where you want to suppress all events between a starting
-        and ending event.
+        r"""Suspends all events until a specific event is fired, or until the
+        context that was returned by this function is left, whichever comes
+        first. This is useful for situations where you want to suppress all
+        events between a starting and ending event.
+
+        This function can be used in two ways:
+
+        - As a context manager (recommended), in which case events are
+          guaranteed to be resumed when the context is left, even if an
+          exception occurs:
+
+          ~~~ .python
+          with extension_manager.suspend_until('regenerate'):
+              do_something()
+          ~~~
+
+        - As a plain call (legacy), in which case the caller is responsible
+          for making sure that the terminating event is fired. If it never
+          is, all extensions remain suspended for the rest of the session.
+
+        In both cases, the manager is suspended immediately, so that events
+        fired right after the call are suppressed as well.
         """
-        self._suspended = True
-        self._suspended_until = event
+        return _SuspendUntil(self, event, enter=True)
+
+    def _resume_suspended_until(self, event):
+        r"""Resumes the event manager if it was suspended until `event`."""
+        if self._suspended_until == event:
+            self._suspended = False
+            self._suspended_until = None
+            # The terminating event ends all suspension, including any active
+            # suspend_until() contexts (the event wins over the context).
+            self._suspend_depth = 0
 
     def resume(self):
-        r"""Resumes all events."""
+        r"""Resumes all events, including any active suspend_until() context."""
         self._suspended = False
+        self._suspended_until = None
+        self._suspend_depth = 0
+
+
+class _SuspendUntil:
+    """A context manager returned by ExtensionManager.suspend_until().
+
+    The manager is already suspended when the object is created, so that the
+    legacy (non-context) form of suspend_until() works as well. __enter__()
+    only registers the context, and __exit__() leaves it again.
+    """
+
+    def __init__(self, extension_manager, event, enter=False):
+        self._extension_manager = extension_manager
+        self._event = event
+        self._depth = None
+        self._entered = False
+        if enter:
+            self.__enter__()
+
+    def __enter__(self):
+        if not self._entered:
+            self._depth = self._extension_manager._suspend_depth
+            self._extension_manager._suspend_depth += 1
+            self._extension_manager.suspend()
+            self._extension_manager._suspended_until = self._event
+            self._entered = True
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        manager = self._extension_manager
+        if not self._entered:
+            return False
+        self._entered = False
+        if manager._suspend_depth > 0:
+            manager._suspend_depth -= 1
+        # Only the outermost context actually resumes the manager, so that
+        # nested contexts (a suspended handler that starts a new suspend
+        # context) keep the manager suspended until all of them are done.
+        if manager._suspend_depth == 0:
+            manager._resume_suspended_until(self._event)
+        return False
