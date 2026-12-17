@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from libopensesame.python_workspace_api import xy_from_polar
 from libqtopensesame.dialogs.base_dialog import BaseDialog
@@ -24,16 +21,16 @@ from libqtopensesame.dialogs.base_dialog import BaseDialog
 
 class PolarCoordinates(BaseDialog):
 
-    r"""A dialog for determining cartesian coordinates from polar coordinates."""
+    """A dialog for determining cartesian coordinates from polar coordinates."""
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
         main_window
             The main window object.
         """
-        super().__init__(main_window, ui=u'dialogs.polar_coordinates')
+        super().__init__(main_window, ui='dialogs.polar_coordinates')
         self.update()
 
     def xy(self):
@@ -49,11 +46,11 @@ class PolarCoordinates(BaseDialog):
 
         super().update()
         x, y = self.xy()
-        self.ui.label_cartesian_x.setText(u'%.2f px' % x)
-        self.ui.label_cartesian_y.setText(u'%.2f px' % y)
+        self.ui.label_cartesian_x.setText('%.2f px' % x)
+        self.ui.label_cartesian_y.setText('%.2f px' % y)
 
     def get_xy(self):
-        r"""Executes the dialog and gets the xy coordinates, or None if the
+        """Executes the dialog and gets the xy coordinates, or None if the
         dialog was cancelled.
 
         Returns

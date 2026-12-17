@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sketchpad import Sketchpad
 
 
 class Feedback(Sketchpad):
 
-    description = u'Provides feedback to the participant'
+    description = 'Provides feedback to the participant'
 
     def reset(self):
         """See item."""
         super().reset()
-        self.var.reset_variables = u'yes'
+        self.var.reset_variables = 'yes'
 
     def prepare(self):
         """Prepares the item."""
@@ -37,7 +34,7 @@ class Feedback(Sketchpad):
         """Runs the item."""
         super().prepare()
         super().run()
-        if self.var.reset_variables == u'yes':
+        if self.var.reset_variables == 'yes':
             self.experiment.reset_feedback()
 
     def coroutine(self):

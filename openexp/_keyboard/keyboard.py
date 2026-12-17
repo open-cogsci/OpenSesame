@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp.backend import Backend, configurable
 import warnings
 
@@ -108,7 +105,7 @@ class Keyboard(Backend):
     ~~~
     """
     def __init__(self, experiment, **resp_args):
-        r"""Constructor to create a new `Keyboard` object. You do not generally
+        """Constructor to create a new `Keyboard` object. You do not generally
         call this constructor directly, but use the `Keyboard()` function,
         which is described here: [/python/common/]().
 
@@ -128,31 +125,31 @@ class Keyboard(Backend):
         """
         self.experiment = experiment
         Backend.__init__(self, configurables={
-            u'timeout': self.assert_numeric_or_None,
-            u'keylist': self.assert_list_or_None,
+            'timeout': self.assert_numeric_or_None,
+            'keylist': self.assert_list_or_None,
         }, **resp_args)
 
     def set_config(self, **cfg):
 
         # Create a new keylist that also contains synonyms
-        if u'keylist' in cfg and isinstance(cfg[u'keylist'], list):
-            keylist = list(cfg[u'keylist'])
+        if 'keylist' in cfg and isinstance(cfg['keylist'], list):
+            keylist = list(cfg['keylist'])
             for key in keylist:
                 keylist += [key for key in self.synonyms(key)
                             if key not in keylist]
-            cfg[u'keylist'] = keylist
+            cfg['keylist'] = keylist
         Backend.set_config(self, **cfg)
 
     def default_config(self):
 
         return {
-            u'timeout': None,
-            u'keylist': None,
+            'timeout': None,
+            'keylist': None,
         }
 
     @configurable
     def get_key(self, **resp_args):
-        r"""Collects a single key press.
+        """Collects a single key press.
 
         Parameters
         ----------
@@ -178,7 +175,7 @@ class Keyboard(Backend):
 
     @configurable
     def get_key_release(self, **resp_args):
-        r"""*New in v3.2.0*
+        """*New in v3.2.0*
 
         Collects a single key release.
 
@@ -214,7 +211,7 @@ class Keyboard(Backend):
         raise NotImplementedError()
 
     def get_mods(self):
-        r"""Returns a list of keyboard moderators (e.g., shift, alt, etc.) that
+        """Returns a list of keyboard moderators (e.g., shift, alt, etc.) that
         are currently pressed.
 
         Returns
@@ -233,7 +230,7 @@ class Keyboard(Backend):
         raise NotImplementedError()
 
     def valid_keys(self):
-        r"""Tries to guess which key names are accepted by the back-end. For
+        """Tries to guess which key names are accepted by the back-end. For
         internal use.
 
         Returns
@@ -244,7 +241,7 @@ class Keyboard(Backend):
         raise NotImplementedError()
 
     def synonyms(self, key):
-        r"""Gives a list of synonyms for a key, either codes or names. Synonyms
+        """Gives a list of synonyms for a key, either codes or names. Synonyms
         include all variables as types and as Unicode strings (if applicable).
 
         Returns
@@ -255,7 +252,7 @@ class Keyboard(Backend):
         raise NotImplementedError()
 
     def flush(self):
-        r"""Clears all pending keyboard input, not limited to the keyboard.
+        """Clears all pending keyboard input, not limited to the keyboard.
 
         Returns
         -------
@@ -266,7 +263,7 @@ class Keyboard(Backend):
         raise NotImplementedError()
 
     def show_virtual_keyboard(self, visible=True):
-        r"""Shows or hides a virtual keyboard if this is supported by the
+        """Shows or hides a virtual keyboard if this is supported by the
         back-end. This function is only necessary if you want the virtual
         keyboard to remain visible while collecting multicharacter
         responses. Otherwise, `Keyboard.get_key()` will implicitly show and

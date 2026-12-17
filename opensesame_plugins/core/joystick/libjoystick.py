@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import BackendNotSupported
 from libopensesame.misc import camel_case
 from importlib import import_module
@@ -24,7 +21,7 @@ from . import _libjoystick
 
 
 def LibJoystick(experiment, **kwargs):
-    r"""A factory that returns a back-end specific joystick module.
+    """A factory that returns a back-end specific joystick module.
 
     Parameters
     ----------
@@ -33,10 +30,10 @@ def LibJoystick(experiment, **kwargs):
     **kwargs : dict
         Keywords to be passed on the joystick init.
     """
-    if experiment.var.canvas_backend == u'psycho':
+    if experiment.var.canvas_backend == 'psycho':
         raise BackendNotSupported(
             'The joystick plug-in does not yet support the psycho back-end')
-    backend = u'legacy'
+    backend = 'legacy'
     mod = import_module(f'{_libjoystick.__package__}.{backend}')
     cls = getattr(mod, camel_case(backend))
     return cls(experiment, **kwargs)

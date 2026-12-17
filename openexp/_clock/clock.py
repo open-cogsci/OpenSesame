@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 
 
 class Clock:
@@ -37,7 +34,7 @@ class Clock:
     [TOC]
     """
     def __init__(self, experiment):
-        r"""Constructor to create a new `clock` object. You do not generally
+        """Constructor to create a new `clock` object. You do not generally
         call this constructor directly, because a `clock` object is created
         automatically when the experiment is launched.
 
@@ -50,7 +47,7 @@ class Clock:
         self.experiment = experiment
 
     def time(self):
-        r"""Gives a current timestamp in milliseconds. The absolute meaning of
+        """Gives a current timestamp in milliseconds. The absolute meaning of
         the timestamp (i.e. when it was 0) depends on the backend.
 
         Returns
@@ -66,7 +63,7 @@ class Clock:
         raise NotImplementedError()
 
     def sleep(self, ms):
-        r"""Sleeps (pauses) for a period.
+        """Sleeps (pauses) for a period.
 
         Parameters
         ----------
@@ -88,7 +85,7 @@ class Clock:
         raise NotImplementedError()
 
     def loop_for(self, ms, throttle=None, t0=None):
-        r"""*New in v3.2.0*
+        """*New in v3.2.0*
 
         An iterator that loops for a fixed time.
 
@@ -121,7 +118,7 @@ class Clock:
                 self.sleep(throttle)
 
     def once_in_a_while(self, ms=1000):
-        r"""*New in v3.2.0*
+        """*New in v3.2.0*
 
         Periodically returns `True`. This is mostly useful
         for executing

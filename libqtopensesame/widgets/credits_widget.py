@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -19,27 +17,26 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame import misc, metadata
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.widgets.base_widget import BaseWidget
-from libopensesame.py3compat import *
 from qtpy import QtWidgets, QtCore
 
 
 class CreditsWidget(BaseWidget):
 
-    r"""A credits window, embedded in the start-new widget."""
+    """A credits window, embedded in the start-new widget."""
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
         main_window, optional
             A qtopensesame object.
         """
-        super().__init__(main_window, ui=u'widgets.credits_widget')
+        super().__init__(main_window, ui='widgets.credits_widget')
         self.ui.label_opensesame.setText(self.ui.label_opensesame.text() % {
-            u'version': metadata.__version__,
-            u'codename': metadata.codename,
-            u'channel': metadata.channel,
-            u'python_version': metadata.python_version
+            'version': metadata.__version__,
+            'codename': metadata.codename,
+            'channel': metadata.channel,
+            'python_version': metadata.python_version
         })
         self.ui.label_website.mousePressEvent = self.open_website
         self.ui.label_facebook.mousePressEvent = self.open_facebook

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.oslogging import oslogger
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.dialogs.base_dialog import BaseDialog
@@ -28,16 +25,16 @@ from qtpy import QtWidgets
 
 class LoopWizard(BaseDialog):
 
-    r"""The loop-wizard dialog"""
+    """The loop-wizard dialog"""
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
         main_window
             The main window object.
         """
-        super().__init__(main_window, ui=u'dialogs.loop_wizard_dialog')
+        super().__init__(main_window, ui='dialogs.loop_wizard_dialog')
         try:
             self._dm = pickle.loads(cfg.loop_wizard)
             assert(isinstance(self._dm, DataMatrix))
@@ -49,7 +46,7 @@ class LoopWizard(BaseDialog):
         self.ui.table_example.hide()
 
     def exec_(self):
-        r"""Executes the dialog.
+        """Executes the dialog.
 
         Returns
         -------

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Line(BaseElement):
 
-    r"""A line element for the sketchpad."""
+    """A line element for the sketchpad."""
     def __init__(self, sketchpad, string):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -34,22 +31,22 @@ class Line(BaseElement):
             A definition string.
         """
         defaults = [
-            (u'x1', None),
-            (u'y1', None),
-            (u'x2', None),
-            (u'y2', None),
-            (u'color', sketchpad.var.get(u'foreground')),
-            (u'penwidth', 1),
+            ('x1', None),
+            ('y1', None),
+            ('x2', None),
+            ('y2', None),
+            ('color', sketchpad.var.get('foreground')),
+            ('penwidth', 1),
         ]
         super().__init__(sketchpad, string, defaults=defaults)
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.line(properties[u'x1'], properties[u'y1'],
-                                properties[u'x2'], properties[u'y2'],
-                                color=properties[u'color'],
-                                penwidth=properties[u'penwidth'])
+        return self.canvas.line(properties['x1'], properties['y1'],
+                                properties['x2'], properties['y2'],
+                                color=properties['color'],
+                                penwidth=properties['penwidth'])
 
 
 # Alias for backwards compatibility

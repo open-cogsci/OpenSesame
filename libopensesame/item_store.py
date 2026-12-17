@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.misc import snake_case
 from libopensesame.cistr import CIStr
 from libopensesame.oslogging import oslogger
@@ -62,7 +59,7 @@ class ItemStore:
                       'synth', 'inline_script', 'logger']
 
     def __init__(self, experiment):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -73,7 +70,7 @@ class ItemStore:
         self.experiment = experiment
 
     def execute(self, name):
-        r"""Executes the run and prepare phases of an item, and updates the
+        """Executes the run and prepare phases of an item, and updates the
         item stack.
 
         Parameters
@@ -89,7 +86,7 @@ class ItemStore:
         self.run(name)
 
     def run(self, name):
-        r"""Executes the run phase of an item, and updates the item stack.
+        """Executes the run phase of an item, and updates the item stack.
 
         Parameters
         ----------
@@ -106,7 +103,7 @@ class ItemStore:
         item_stack_singleton.pop()
 
     def prepare(self, name):
-        r"""Executes the prepare phase of an item, and updates the item stack.
+        """Executes the prepare phase of an item, and updates the item stack.
 
         Parameters
         ----------
@@ -123,7 +120,7 @@ class ItemStore:
         item_stack_singleton.pop()
 
     def new(self, _type, name=None, script=None, allow_rename=True):
-        r"""Creates a new item.
+        """Creates a new item.
 
         Parameters
         ----------
@@ -160,7 +157,7 @@ class ItemStore:
             self.__items__[name] = item
             return item
         # Load one of the core items
-        oslogger.debug(u"loading core item '%s' from '%s'" % (
+        oslogger.debug("loading core item '%s' from '%s'" % (
             _type, self.experiment.module_container()))
         item_module = __import__(self.item_module(_type), fromlist=['dummy'])
         item_class = getattr(item_module, _type)
@@ -210,7 +207,7 @@ class ItemStore:
         return CIStr(_name)
 
     def _type(self, name):
-        r"""Gets the type of an item.
+        """Gets the type of an item.
 
         Parameters
         ----------

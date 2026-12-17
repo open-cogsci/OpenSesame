@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode, safe_read
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.config import cfg
 from libopensesame import metadata
@@ -56,11 +54,11 @@ class BugReport(BaseExtension):
         if self.traceback is None:
             return
         q = urlencode({
-            'traceback': safe_str(self.traceback, errors='ignore'),
-            'version': safe_str(metadata.__version__, errors='ignore'),
-            'python_version': safe_str(metadata.python_version,
+            'traceback': safe_decode(self.traceback, errors='ignore'),
+            'version': safe_decode(metadata.__version__, errors='ignore'),
+            'python_version': safe_decode(metadata.python_version,
                                        errors='ignore'),
-            'platform': safe_str(metadata.platform, errors='ignore'),
+            'platform': safe_decode(metadata.platform, errors='ignore'),
         })
         url = cfg.bug_report_url + '?' + q
         try:
@@ -79,16 +77,16 @@ class BugReport(BaseExtension):
                                          title=_('Bug report not sent'))
 
     def captured_err(self, exception_type, value, tb):
-        r"""Shows a report tab when an error message has been captured."""
+        """Shows a report tab when an error message has been captured."""
         error_list = traceback.format_exception(exception_type, value, tb)
-        self.traceback = u"".join([safe_decode(tb_line)
+        self.traceback = "".join([safe_decode(tb_line)
                                   for tb_line in error_list])
         self.traceback_md = '~~~ .traceback\n%s\n~~~\n' % self.traceback
         md = safe_read(self.ext_resource('report.md')) % {
             # 'traceback' : self.indent(self.stderr.buffer),
             'traceback': self.traceback_md,
             'version': metadata.__version__,
-            'python_version': safe_str(metadata.python_version,
+            'python_version': safe_decode(metadata.python_version,
                                         errors='ignore'),
             'platform': metadata.platform,
         }

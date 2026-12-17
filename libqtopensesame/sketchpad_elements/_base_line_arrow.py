@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -16,14 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class BaseLineArrow(BaseElement):
 
-    r"""A base class for line and arrow elements.
+    """A base class for line and arrow elements.
     See base_element for
     docstrings and function descriptions.
     """
@@ -32,12 +29,12 @@ class BaseLineArrow(BaseElement):
 
     def set_pos(self, x=0, y=0):
 
-        dx = self.properties[u'x2'] - self.properties[u'x1']
-        dy = self.properties[u'y2'] - self.properties[u'y1']
-        self.properties[u'x1'] = x
-        self.properties[u'y1'] = y
-        self.properties[u'x2'] = x+dx
-        self.properties[u'y2'] = y+dy
+        dx = self.properties['x2'] - self.properties['x1']
+        dy = self.properties['y2'] - self.properties['y1']
+        self.properties['x1'] = x
+        self.properties['y1'] = y
+        self.properties['x2'] = x+dx
+        self.properties['y2'] = y+dy
 
     @classmethod
     def mouse_press(cls, sketchpad, pos):

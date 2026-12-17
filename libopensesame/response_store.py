@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import InvalidValue
 
 
 class ResponseInfo:
 
-    r"""A single response."""
+    """A single response."""
     def __init__(self, response_store, response=None, correct=None,
                  response_time=None, item=None, feedback=True):
 
@@ -64,7 +61,7 @@ class ResponseInfo:
 
     def __str__(self):
 
-        return u'response(response=%s,response_time=%s,correct=%s,item=%s,feedback=%s)' \
+        return 'response(response=%s,response_time=%s,correct=%s,item=%s,feedback=%s)' \
             % (self.response, self.response_time, self.correct, self.item,
                self.feedback)
 
@@ -94,7 +91,7 @@ class ResponseStore:
     [TOC]
     """
     def __init__(self, experiment):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -107,7 +104,7 @@ class ResponseStore:
 
     @property
     def acc(self):
-        r"""The percentage of correct responses for all responses that are
+        """The percentage of correct responses for all responses that are
         included in feedback. If there are no responses to give feedback on,
         'undefined' is returned.
 
@@ -117,12 +114,12 @@ class ResponseStore:
         """
         l = self._select(feedback=True)._selectnot(correct=None).correct
         if not l:
-            return u'undefined'
+            return 'undefined'
         return int(100 * sum(l) / len(l))
 
     @property
     def avg_rt(self):
-        r"""The average response time for all responses that are included in
+        """The average response time for all responses that are included in
         feedback. If there are no responses to give feedback on, 'undefined' is
         returned.
 
@@ -133,12 +130,12 @@ class ResponseStore:
         l = self._select(feedback=True)._selectnot(response_time=None) \
                 .response_time
         if not l:
-            return u'undefined'
+            return 'undefined'
         return int(sum(l) / len(l))
 
     @property
     def response(self):
-        r"""A list of all response values. (I.e. not response objects, but
+        """A list of all response values. (I.e. not response objects, but
         actual response keys, buttons, etc.)
 
         Examples
@@ -150,7 +147,7 @@ class ResponseStore:
 
     @property
     def correct(self):
-        r"""A list of all correct (0, 1, or None) values.
+        """A list of all correct (0, 1, or None) values.
 
         Examples
         --------
@@ -161,7 +158,7 @@ class ResponseStore:
 
     @property
     def response_time(self):
-        r"""A list of all response times (float or None).
+        """A list of all response times (float or None).
 
         Examples
         --------
@@ -172,7 +169,7 @@ class ResponseStore:
 
     @property
     def item(self):
-        r"""A list of all item names (str or None) associated with each
+        """A list of all item names (str or None) associated with each
         response.
 
         Examples
@@ -184,7 +181,7 @@ class ResponseStore:
 
     @property
     def feedback(self):
-        r"""A list of the feedback status (True or False) associated with each
+        """A list of the feedback status (True or False) associated with each
         response.
 
         Examples
@@ -201,7 +198,7 @@ class ResponseStore:
 
     def add(self, response=None, correct=None, response_time=None, item=None,
             feedback=True):
-        r"""Adds a response.
+        """Adds a response.
 
         Parameters
         ----------
@@ -224,7 +221,7 @@ class ResponseStore:
         r = ResponseInfo(self, response=response, correct=correct,
                          response_time=response_time, item=item, feedback=feedback)
         if correct is None:
-            correct = u'undefined'
+            correct = 'undefined'
         else:
             correct = r.correct
         self._responses.insert(0, r)
@@ -235,10 +232,10 @@ class ResponseStore:
         self.var.response_time = r.response_time
         self.var.correct = correct
         if item is not None:
-            self.var.set(u'response_%s' % item,
+            self.var.set('response_%s' % item,
                          self._experiment.syntax.sanitize(r.response))
-            self.var.set(u'response_time_%s' % item, r.response_time)
-            self.var.set(u'correct_%s' % item, correct)
+            self.var.set('response_time_%s' % item, r.response_time)
+            self.var.set('correct_%s' % item, correct)
         self.var.acc = self.var.accuracy = self.acc
         self.var.avg_rt = self.var.average_response_time = self.avg_rt
         # Old variables, mostly for backwards compatibility
@@ -249,7 +246,7 @@ class ResponseStore:
         self.var.total_correct = len(rs._select(correct=1))
 
     def clear(self):
-        r"""Clears all responses.
+        """Clears all responses.
 
         Examples
         --------
@@ -258,7 +255,7 @@ class ResponseStore:
         self._responses = []
 
     def reset_feedback(self):
-        r"""Sets the feedback status of all responses to False, so that only
+        """Sets the feedback status of all responses to False, so that only
         new responses will be included in feedback.
 
         Examples
@@ -296,11 +293,11 @@ class ResponseStore:
             return rs
         if isinstance(key, int):
             return self._responses[key]
-        raise TypeError(u'A key for responses should be either slice or int')
+        raise TypeError('A key for responses should be either slice or int')
 
     def __str__(self):
 
-        s = u'%d responses (last response is shown first):\n' % len(self)
+        s = '%d responses (last response is shown first):\n' % len(self)
         for i, r in enumerate(self):
             s += '%d: %s\n' % (i, r)
         return s

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Rect(BaseElement):
 
-    r"""A rectangle element for the sketchpad."""
+    """A rectangle element for the sketchpad."""
     def __init__(self, sketchpad, string):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -34,24 +31,24 @@ class Rect(BaseElement):
             A definition string.
         """
         defaults = [
-            (u'x', None),
-            (u'y', None),
-            (u'w', None),
-            (u'h', None),
-            (u'fill', 0),
-            (u'color', sketchpad.var.get(u'foreground')),
-            (u'penwidth', 1),
+            ('x', None),
+            ('y', None),
+            ('w', None),
+            ('h', None),
+            ('fill', 0),
+            ('color', sketchpad.var.get('foreground')),
+            ('penwidth', 1),
         ]
         super().__init__(sketchpad, string, defaults=defaults)
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.rect(properties[u'x'], properties[u'y'],
-                                properties[u'w'], properties[u'h'],
-                                fill=properties[u'fill'],
-                                color=properties[u'color'],
-                                penwidth=properties[u'penwidth'])
+        return self.canvas.rect(properties['x'], properties['y'],
+                                properties['w'], properties['h'],
+                                fill=properties['fill'],
+                                color=properties['color'],
+                                penwidth=properties['penwidth'])
 
 
 # Alias for backwards compatibility

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,16 +14,15 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.misc import yes_no_to_bool
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Textline(BaseElement):
 
-    r"""A text element for the sketchpad."""
+    """A text element for the sketchpad."""
     def __init__(self, sketchpad, string):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -35,31 +32,31 @@ class Textline(BaseElement):
             A definition string.
         """
         defaults = [
-            (u'x', None),
-            (u'y', None),
-            (u'text', None),
-            (u'center', 1),
-            (u'color', sketchpad.var.get(u'foreground')),
-            (u'font_family', sketchpad.var.get(u'font_family')),
-            (u'font_size', sketchpad.var.get(u'font_size')),
-            (u'font_bold', sketchpad.var.get(u'font_bold')),
-            (u'font_italic', sketchpad.var.get(u'font_italic')),
-            (u'html', u'yes'),
+            ('x', None),
+            ('y', None),
+            ('text', None),
+            ('center', 1),
+            ('color', sketchpad.var.get('foreground')),
+            ('font_family', sketchpad.var.get('font_family')),
+            ('font_size', sketchpad.var.get('font_size')),
+            ('font_bold', sketchpad.var.get('font_bold')),
+            ('font_italic', sketchpad.var.get('font_italic')),
+            ('html', 'yes'),
         ]
         super().__init__(sketchpad, string, defaults=defaults)
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.text(properties[u'text'],
-                                center=properties[u'center'] == 1,
-                                x=properties[u'x'], y=properties[u'y'],
-                                color=properties[u'color'],
-                                html=properties[u'html'] == u'yes',
-                                font_family=properties[u'font_family'],
-                                font_size=properties[u'font_size'],
-                                font_italic=yes_no_to_bool(properties[u'font_italic']),
-                                font_bold=yes_no_to_bool(properties[u'font_bold']))
+        return self.canvas.text(properties['text'],
+                                center=properties['center'] == 1,
+                                x=properties['x'], y=properties['y'],
+                                color=properties['color'],
+                                html=properties['html'] == 'yes',
+                                font_family=properties['font_family'],
+                                font_size=properties['font_size'],
+                                font_italic=yes_no_to_bool(properties['font_italic']),
+                                font_bold=yes_no_to_bool(properties['font_bold']))
 
 
 # Alias for backwards compatibility

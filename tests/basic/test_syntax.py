@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -30,7 +28,7 @@ class check_syntax(unittest.TestCase):
     """
     def checkCmd(self, s, cmd, arglist, kwdict):
 
-        print(u'Checking: %s' % s)
+        print('Checking: %s' % s)
         _cmd, _arglist, _kwdict = self.exp.syntax.parse_cmd(s)
         print(_cmd, _arglist, _kwdict)
         self.assertEqual(cmd, _cmd)
@@ -43,12 +41,12 @@ class check_syntax(unittest.TestCase):
 
     def checkEvalText(self, sIn, sOut):
 
-        print(u'Checking: %s -> %s' % (sIn, sOut))
+        print('Checking: %s -> %s' % (sIn, sOut))
         self.assertEqual(self.exp.syntax.eval_text(sIn), sOut)
 
     def checkCnd(self, sIn, sOut):
 
-        print(u'Checking: %s -> %s' % (sIn, sOut))
+        print('Checking: %s -> %s' % (sIn, sOut))
         self.assertEqual(
             self.exp.syntax.compile_cond(sIn, bytecode=False),
             sOut
@@ -61,60 +59,60 @@ class check_syntax(unittest.TestCase):
             Walk through the test
         """
         self.exp = experiment()
-        self.checkCmd(u'widget 0 0 1 1 label text="Tést 123"',
-            u'widget', [0, 0, 1, 1, u'label'],
-            {u'text' : u'Tést 123'})
-        self.checkCmd(u'test', u'test',	[], {})
-        self.checkCmd(u'set test "c:\\\\" x="d:\\\\"',
-            u'set', [u'test', u'c:\\'], {u'x' : u'd:\\'})
-        self.checkCmd(u'test "\\"quoted\\""',
-            u'test', [u'\"quoted\"'], {})
-        self.checkCmd(u'test test="\\"quoted\\""', u'test', [],
-            {u'test' : u'\"quoted\"'},)
+        self.checkCmd('widget 0 0 1 1 label text="Tést 123"',
+            'widget', [0, 0, 1, 1, 'label'],
+            {'text' : 'Tést 123'})
+        self.checkCmd('test', 'test',	[], {})
+        self.checkCmd('set test "c:\\\\" x="d:\\\\"',
+            'set', ['test', 'c:\\'], {'x' : 'd:\\'})
+        self.checkCmd('test "\\"quoted\\""',
+            'test', ['\"quoted\"'], {})
+        self.checkCmd('test test="\\"quoted\\""', 'test', [],
+            {'test' : '\"quoted\"'},)
         self.checkCmd(
-            u'draw textline text=1',
-            u'draw',
-            [u'textline'],
-            {u'text': 1}
+            'draw textline text=1',
+            'draw',
+            ['textline'],
+            {'text': 1}
         )
         with self.assertRaises(OSException):
-            print(u'Testing exception ...')
-            self.checkCmd(u'widget 0 0 1 1 label text="Tést 123',
-                u'widget', [0, 0, 1, 1, u'label'],
-                {u'text' : u'Tést 123'})
+            print('Testing exception ...')
+            self.checkCmd('widget 0 0 1 1 label text="Tést 123',
+                'widget', [0, 0, 1, 1, 'label'],
+                {'text' : 'Tést 123'})
         self.checkEvalText(r'\\[width] = \[width] = [width]',
             r'\1024 = [width] = 1024')
-        self.checkEvalText(u'[no var]', u'[no var]')
-        self.checkEvalText(u'[nóvar]', u'[nóvar]')
-        self.checkEvalText(u'\[width]', u'[width]')
+        self.checkEvalText('[no var]', '[no var]')
+        self.checkEvalText('[nóvar]', '[nóvar]')
+        self.checkEvalText('\[width]', '[width]')
         self.checkEvalText(r'\\[width]', r'\1024')
-        self.checkEvalText(u'[width] x [height]', u'1024 x 768')
-        self.checkEvalText(u'[=10*10]', u'100')
-        self.checkEvalText(r'\[=10*10]', u'[=10*10]')
+        self.checkEvalText('[width] x [height]', '1024 x 768')
+        self.checkEvalText('[=10*10]', '100')
+        self.checkEvalText(r'\[=10*10]', '[=10*10]')
         self.checkEvalText(r'\\[=10*10]', r'\100')
-        self.checkEvalText(u'[=u"tést"]', u'tést')
-        self.checkEvalText(u'[="\[test\]"]', u'[test]')
-        self.checkCnd(u'[width] > 100', u'var.width > 100')
-        self.checkCnd(u'[width] >= 100', u'var.width >= 100')
-        self.checkCnd(u'[width] <= 100', u'var.width <= 100')
-        self.checkCnd(u'always', u'True')
-        self.checkCnd(u'ALWAYS', u'True')
-        self.checkCnd(u'never', u'False')
-        self.checkCnd(u'NEVER', u'False')
-        self.checkCnd(u'[width] = 1024', u'var.width == 1024')
-        self.checkCnd(u'[width] = 1024 and [height] == 768',
-            u'var.width == 1024 and var.height == 768')
-        self.checkCnd(u'=var.width > 100', u'var.width > 100')
+        self.checkEvalText('[=u"tést"]', 'tést')
+        self.checkEvalText('[="\[test\]"]', '[test]')
+        self.checkCnd('[width] > 100', 'var.width > 100')
+        self.checkCnd('[width] >= 100', 'var.width >= 100')
+        self.checkCnd('[width] <= 100', 'var.width <= 100')
+        self.checkCnd('always', 'True')
+        self.checkCnd('ALWAYS', 'True')
+        self.checkCnd('never', 'False')
+        self.checkCnd('NEVER', 'False')
+        self.checkCnd('[width] = 1024', 'var.width == 1024')
+        self.checkCnd('[width] = 1024 and [height] == 768',
+            'var.width == 1024 and var.height == 768')
+        self.checkCnd('=var.width > 100', 'var.width > 100')
         # As of OpenSesame 4.0, conditional expressions that don't contain
         # variable references, always, or never, are no longer compiled and
         # thus quotes are no longer added.
         # self.checkCnd(u'"yes" = yes', u'"yes" == "yes"')
         # self.checkCnd(u'yes = \'yes\'', u'"yes" == \'yes\'')
         # self.checkCnd(u'"y\'es" = \'y"es\'', u'"y\'es" == \'y"es\'')
-        self.checkCnd(u'("a b c" = abc) or (x != 10) and ([width] == 100)',
-            u'("a b c" == "abc") or ("x" != 10) and (var.width == 100)')
+        self.checkCnd('("a b c" = abc) or (x != 10) and ([width] == 100)',
+            '("a b c" == "abc") or ("x" != 10) and (var.width == 100)')
         self.checkCnd(
-            u'[text] = has_underscore',
+            '[text] = has_underscore',
             'var.text == "has_underscore"'
         )
 

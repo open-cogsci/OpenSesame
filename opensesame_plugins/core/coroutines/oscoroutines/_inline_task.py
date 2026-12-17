@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import OSException
 from ._base_task import BaseTask
 import inspect
@@ -24,10 +21,10 @@ import inspect
 
 class InlineTask(BaseTask):
 
-    r"""A task controls the coroutine for a Python generator function."""
+    """A task controls the coroutine for a Python generator function."""
     def __init__(self, coroutines, function_name, python_workspace, start_time,
                  end_time):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -43,11 +40,11 @@ class InlineTask(BaseTask):
     def launch(self):
         """See base_task."""
         if self.function_name not in self.python_workspace._globals:
-            raise OSException(u'"%s" is not defined' % self.function_name)
+            raise OSException('"%s" is not defined' % self.function_name)
         self.coroutine = self.python_workspace._globals[self.function_name]
         if not inspect.isgeneratorfunction(self.coroutine):
             raise OSException(
-                u'"%s" is not a generator function' % self.function_name)
+                '"%s" is not a generator function' % self.function_name)
         self.coroutines.event('launching %s' % self.coroutine)
         self.coroutine = self.coroutine()
         self.coroutine.send(None)

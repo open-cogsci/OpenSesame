@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 @author: Daniel Schreij
 
@@ -21,12 +20,11 @@ along with this module. If not, see <http://www.apache.org/licenses/>.
 import QNotifications
 import time
 import platform
-from libopensesame.py3compat import *
 from libqtopensesame.extensions import BaseExtension
 
 
-__author__ = u"Daniel Schreij"
-__license__ = u"GPLv3"
+__author__ = "Daniel Schreij"
+__license__ = "GPLv3"
 
 
 class Notifications(BaseExtension):
@@ -41,8 +39,8 @@ class Notifications(BaseExtension):
             useGlobalCSS=True
         )
         self.notification_area.move(0, 15)
-        self.notification_area.setEntryEffect(u'fadeIn', 200)
-        self.notification_area.setExitEffect(u'fadeOut', 200)
+        self.notification_area.setEntryEffect('fadeIn', 200)
+        self.notification_area.setExitEffect('fadeOut', 200)
 
     def event_notify(
             self,

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -44,17 +42,17 @@ desc:
 import json
 from qtpy import QtCore, QtGui
 from libopensesame.oslogging import oslogger
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 
 
 # For unknown mimetypes
 INVALID_DATA = {
-    u'type': u'invalid'
+    'type': 'invalid'
 }
 
 
 def matches(data, types):
-    r"""Checks whether a data dictionary matches any of the specified drop
+    """Checks whether a data dictionary matches any of the specified drop
     types.
 
     Parameters
@@ -71,15 +69,15 @@ def matches(data, types):
     """
     if not isinstance(data, dict):
         return False
-    if u'type' not in data:
+    if 'type' not in data:
         return False
-    if data[u'type'] not in types:
+    if data['type'] not in types:
         return False
     return True
 
 
 def receive(drop_event):
-    r"""Extracts data from a drop event. This data should be embedded in the
+    """Extracts data from a drop event. This data should be embedded in the
     mimedata as a json text string.
 
     Parameters
@@ -96,7 +94,7 @@ def receive(drop_event):
     mimedata = drop_event.mimeData()
     # Reject unknown mimedata
     if not mimedata.hasText() and not mimedata.hasUrls():
-        oslogger.warning(u'No text data')
+        oslogger.warning('No text data')
         return INVALID_DATA
     # Process url mimedata
     if mimedata.hasUrls():
@@ -108,8 +106,8 @@ def receive(drop_event):
             return INVALID_DATA
         path = str(url.toLocalFile())
         data = {
-            u'type': u'url-local',
-            u'url': path
+            'type': 'url-local',
+            'url': path
         }
         return data
     # Process JSON text data
@@ -117,15 +115,15 @@ def receive(drop_event):
     try:
         data = json.loads(text)
     except:
-        oslogger.warning(u'Failed to load json mime data')
+        oslogger.warning('Failed to load json mime data')
         return INVALID_DATA
-    if not isinstance(data, dict) or u'type' not in data:
+    if not isinstance(data, dict) or 'type' not in data:
         return INVALID_DATA
     return data
 
 
 def send(drag_src, data):
-    r"""Starts a drag event, and embeds a data dictionary as json text in the
+    """Starts a drag event, and embeds a data dictionary as json text in the
     mimedata.
 
     Parameters

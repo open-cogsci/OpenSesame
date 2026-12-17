@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import os
 import time
 from qtpy import QtCore
@@ -25,32 +22,32 @@ from libopensesame.oslogging import oslogger
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'automatic_backup', category=u'extension')
+_ = translation_context('automatic_backup', category='extension')
 
 
 class AutomaticBackup(BaseExtension):
 
     def activate(self):
-        if os.name == u"nt":
+        if os.name == "nt":
             os.startfile(self.autosave_folder)
-        elif os.name == u"posix":
+        elif os.name == "posix":
             misc.open_url(self.autosave_folder)
 
     def event_startup(self):
         # Create the autosave folder if it doesn't exist yet
         if not os.path.exists(os.path.join(self.main_window.home_folder,
-                                           u".opensesame", u"backup")):
-            os.mkdir(os.path.join(self.main_window.home_folder, u".opensesame",
-                                  u"backup"))
+                                           ".opensesame", "backup")):
+            os.mkdir(os.path.join(self.main_window.home_folder, ".opensesame",
+                                  "backup"))
         self.autosave_folder = os.path.join(self.main_window.home_folder,
-                                            u".opensesame", u"backup")
+                                            ".opensesame", "backup")
         # Remove expired backups
         for path in os.listdir(self.autosave_folder):
             _path = os.path.join(self.autosave_folder, path)
             t = os.path.getctime(_path)
             age = (time.time() - t)/(60*60*24)
             if age > cfg.autosave_max_age:
-                oslogger.debug(u"removing '%s'" % path)
+                oslogger.debug("removing '%s'" % path)
                 try:
                     os.remove(_path)
                 except Exception as e:
@@ -58,21 +55,21 @@ class AutomaticBackup(BaseExtension):
         self.start_autosave_timer()
 
     def event_run_experiment(self, fullscreen):
-        r"""Suspend autosave timer when the experiment starts."""
+        """Suspend autosave timer when the experiment starts."""
         if self.autosave_timer is not None:
-            oslogger.debug(u"stopping autosave timer")
+            oslogger.debug("stopping autosave timer")
             self.autosave_timer.stop()
 
     def event_end_experiment(self, ret_val):
-        r"""Resume autosave timer when the experiment ends."""
+        """Resume autosave timer when the experiment ends."""
         if self.autosave_timer is not None:
-            oslogger.debug(u"resuming autosave timer")
+            oslogger.debug("resuming autosave timer")
             self.autosave_timer.start()
 
     def start_autosave_timer(self):
-        r"""Starts the autosave timer."""
+        """Starts the autosave timer."""
         if cfg.autosave_interval > 0:
-            oslogger.debug(u"autosave interval = %d ms" %
+            oslogger.debug("autosave interval = %d ms" %
                            cfg.autosave_interval)
             self.autosave_timer = QtCore.QTimer()
             self.autosave_timer.setInterval(cfg.autosave_interval)
@@ -80,19 +77,19 @@ class AutomaticBackup(BaseExtension):
             self.autosave_timer.timeout.connect(self.autosave)
             self.autosave_timer.start()
         else:
-            oslogger.debug(u"autosave disabled")
+            oslogger.debug("autosave disabled")
             self.autosave_timer = None
 
     def autosave(self):
-        r"""Autosave the experiment if there are unsaved changes."""
+        """Autosave the experiment if there are unsaved changes."""
         if self.main_window.unsaved_changes:
             path = os.path.join(self.autosave_folder,
-                                u'%s.osexp' % str(time.ctime()).replace(u':',
-                                                                        u'_'))
+                                '%s.osexp' % str(time.ctime()).replace(':',
+                                                                        '_'))
             try:
                 self.main_window.get_ready()
                 self.experiment.save(path, overwrite=True, update_path=False)
-                oslogger.debug(u"saving backup as %s" % path)
+                oslogger.debug("saving backup as %s" % path)
             except Exception as e:
                 oslogger.warning(f'failed to save backup: {e}')
         self.start_autosave_timer()

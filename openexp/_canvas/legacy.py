@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import os
 import pygame
 import platform
@@ -42,31 +39,31 @@ fonts = {}
 
 class Legacy(Canvas, LegacyCoordinates):
 
-    r"""This is a canvas backend built on top of PyGame. For function
+    """This is a canvas backend built on top of PyGame. For function
     specifications and docstrings, see `openexp._canvas.canvas`.
     """
     # The settings variable is used by the GUI to provide a list of back-end
     # settings
     settings = {
-        u"pygame_hwsurface": {
-            u"name": u"Hardware surface",
-            u"description": u"Create a hardware surface",
-            u"default": u"yes"
+        "pygame_hwsurface": {
+            "name": "Hardware surface",
+            "description": "Create a hardware surface",
+            "default": "yes"
         },
-        u"pygame_doublebuf": {
-            u"name": u"Double buffering",
-            u"description": u"Use double buffering",
-            u"default": u"yes"
+        "pygame_doublebuf": {
+            "name": "Double buffering",
+            "description": "Use double buffering",
+            "default": "yes"
         },
-        u"pygame_window_frame": {
-            u"name": u"Draw window frame",
-            u"description": u"Draw a frame in window mode",
-            u"default": u"yes",
+        "pygame_window_frame": {
+            "name": "Draw window frame",
+            "description": "Draw a frame in window mode",
+            "default": "yes",
         },
-        u"pygame_window_pos": {
-            u"name": u"Window position",
-            u"description": u"Window position in window mode (format: 'x,y' or 'auto')",
-            u"default": u"auto",
+        "pygame_window_pos": {
+            "name": "Window position",
+            "description": "Window position in window mode (format: 'x,y' or 'auto')",
+            "default": "auto",
         }
     }
 
@@ -81,7 +78,7 @@ class Legacy(Canvas, LegacyCoordinates):
         self.antialias = True
         self.surface = self.experiment.surface.copy()
         self.clear()
-        if platform.system() == u'Darwin':
+        if platform.system() == 'Darwin':
             self.show = self._show_macos
 
     def show(self):
@@ -96,7 +93,7 @@ class Legacy(Canvas, LegacyCoordinates):
         return t1
 
     def _show_macos(self):
-        r"""On Mac OS, the display is sometimes not refreshed unless there is
+        """On Mac OS, the display is sometimes not refreshed unless there is
         some interaction with the event loop. Therefore we implement this hack
         which is only used on Mac OS.
         """
@@ -107,7 +104,7 @@ class Legacy(Canvas, LegacyCoordinates):
         return pygame.time.get_ticks()
 
     def prepare(self):
-        r"""Finishes pending canvas operations (if any), so that a subsequent
+        """Finishes pending canvas operations (if any), so that a subsequent
         call to [canvas.show] is extra fast. It's only necessary to call this
         function if you have disabled `auto_prepare` in [canvas.__init__].
         """
@@ -133,7 +130,7 @@ class Legacy(Canvas, LegacyCoordinates):
     def set_config(self, **cfg):
 
         Canvas.set_config(self, **cfg)
-        if hasattr(self, u'surface'):
+        if hasattr(self, 'surface'):
             self.redraw()
 
     def copy(self, canvas):
@@ -168,45 +165,45 @@ class Legacy(Canvas, LegacyCoordinates):
         # Determine the video mode
         mode = 0
         if experiment.var.get(
-                u"pygame_hwsurface",
-                u"yes",
-                [u"yes", u"no"]
-        ) == u"yes":
+                "pygame_hwsurface",
+                "yes",
+                ["yes", "no"]
+        ) == "yes":
             mode = mode | pygame.HWSURFACE
-            oslogger.info(u'enabling hardware surface')
+            oslogger.info('enabling hardware surface')
         else:
-            oslogger.info(u'not enabling hardware surface')
+            oslogger.info('not enabling hardware surface')
         if experiment.var.get(
-                u"pygame_doublebuf",
-                u"yes",
-                [u"yes", u"no"]
-        ) == u"yes":
+                "pygame_doublebuf",
+                "yes",
+                ["yes", "no"]
+        ) == "yes":
             mode = mode | pygame.DOUBLEBUF
-            oslogger.info(u'enabling double buffering')
+            oslogger.info('enabling double buffering')
         else:
-            oslogger.info(u'not enabling double buffering')
+            oslogger.info('not enabling double buffering')
         if pygame.display.mode_ok(experiment.resolution(), mode):
-            oslogger.info(u'video mode ok')
+            oslogger.info('video mode ok')
         else:
-            oslogger.warning(u'warning: video mode not ok')
-        if experiment.var.fullscreen == u'yes':
+            oslogger.warning('warning: video mode not ok')
+        if experiment.var.fullscreen == 'yes':
             mode = mode | pygame.FULLSCREEN
         if experiment.var.get(
-                u'pygame_window_frame',
-                u'yes',
-                [u'yes', u'no']
-        ) == u'no':
+                'pygame_window_frame',
+                'yes',
+                ['yes', 'no']
+        ) == 'no':
             mode = mode | pygame.NOFRAME
-        if experiment.var.get(u'pygame_window_pos', u'auto') != u'auto':
-            os.environ[u'SDL_VIDEO_WINDOW_POS'] = experiment.var.get(
-                u'pygame_window_pos'
+        if experiment.var.get('pygame_window_pos', 'auto') != 'auto':
+            os.environ['SDL_VIDEO_WINDOW_POS'] = experiment.var.get(
+                'pygame_window_pos'
             )
         # Create the window and the surface
         experiment.window = pygame.display.set_mode(
             experiment.resolution(),
             mode
         )
-        pygame.display.set_caption(u'OpenSesame (legacy backend)')
+        pygame.display.set_caption('OpenSesame (legacy backend)')
         pygame.mouse.set_visible(False)
         experiment.surface = pygame.display.get_surface()
         # Disable mouse-motion events because they fill up the cue

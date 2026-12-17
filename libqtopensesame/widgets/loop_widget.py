@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,22 +14,21 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.widgets.base_widget import BaseWidget
 
 
 class LoopWidget(BaseWidget):
 
-    r"""A widget for the loop controls."""
+    """A widget for the loop controls."""
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
         main_window, optional
             A qtopensesame object.
         """
-        super().__init__(main_window, ui=u'widgets.loop_widget')
+        super().__init__(main_window, ui='widgets.loop_widget')
 
 
 # Alias for backwards compatibility

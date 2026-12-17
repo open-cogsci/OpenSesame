@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp._canvas._ellipse.ellipse import Ellipse
 
 
@@ -48,32 +45,32 @@ class Circle(Ellipse):
         return ((xy[0]-self.x)**2+(xy[1]-self.y)**2)**0.5 <= self.r
 
     def circle_prepare(self, ellipse_prepare):
-        r"""A decorator that converts the center coordinates used by the circle
+        """A decorator that converts the center coordinates used by the circle
         to the top-left coordinates used by the ellipse.
         """
         def inner():
 
-            r = self._properties[u'w'] // 2
-            self._properties[u'x'] -= r
-            self._properties[u'y'] -= r
+            r = self._properties['w'] // 2
+            self._properties['x'] -= r
+            self._properties['y'] -= r
             ellipse_prepare()
-            self._properties[u'x'] += r
-            self._properties[u'y'] += r
+            self._properties['x'] += r
+            self._properties['y'] += r
 
         return inner
 
     @staticmethod
     def _getter(key, self):
 
-        if key == u'r':
-            return self._properties[u'w'] // 2
+        if key == 'r':
+            return self._properties['w'] // 2
         return Ellipse._getter(key, self)
 
     @staticmethod
     def _setter(key, self, val):
 
-        if key == u'r':
-            self._properties[u'w'] = val * 2
-            self._properties[u'h'] = val * 2
+        if key == 'r':
+            self._properties['w'] = val * 2
+            self._properties['h'] = val * 2
             return
         Ellipse._setter(key, self, val)

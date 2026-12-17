@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,19 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import InvalidValue, AbortCoroutines
 
 
 class BaseTask:
 
-    r"""A task controls the coroutine for one item."""
+    """A task controls the coroutine for one item."""
     ALIVE = 0
     DEAD = 1
     ABORT = 2
 
     def __init__(self, coroutines, start_time, end_time, abort_on_end=False):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -65,7 +62,7 @@ class BaseTask:
         return dt >= self.start_time
 
     def stopped(self, dt):
-        r"""Checks whether an item is stopped, and sends the stop signal to the
+        """Checks whether an item is stopped, and sends the stop signal to the
         item if it should be stopped.
 
         Parameters
@@ -87,18 +84,18 @@ class BaseTask:
         return True
 
     def kill(self):
-        r"""Sends the stop signal to an item."""
+        """Sends the stop signal to an item."""
         try:
             self.coroutine.send(False)
         except StopIteration:
             self.coroutines.event('killed %s' % self.coroutine)
 
     def launch(self):
-        r"""Launches an item. All items are launched at coroutine start."""
+        """Launches an item. All items are launched at coroutine start."""
         raise NotImplementedError()
 
     def step(self):
-        r"""Lets the item yield one cycle."""
+        """Lets the item yield one cycle."""
         try:
             if self.coroutine.send(True) is False:
                 return self.ABORT

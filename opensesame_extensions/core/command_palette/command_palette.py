@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -17,7 +15,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-from libopensesame.py3compat import *
 from libqtopensesame.extensions import BaseExtension
 from pyqt_code_editor.widgets import QuickOpenDialog
 from libqtopensesame.misc.translate import translation_context
@@ -49,7 +46,7 @@ class CommandPalette(BaseExtension):
                 actions += self._actions(action.menu())
                 continue
             if action.text():
-                actions.append({'name': action.text().replace(u'&', ''),
+                actions.append({'name': action.text().replace('&', ''),
                                 'action': action.trigger})
         return actions
 

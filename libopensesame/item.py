@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.var_store import VarStore
 from libopensesame.misc import snake_case
 from libopensesame.exceptions import InvalidOpenSesameScript, InvalidValue, \
@@ -36,7 +34,7 @@ class Item:
         A definition string
     """
     
-    encoding = u'utf-8'
+    encoding = 'utf-8'
     var = None
 
     def __init__(self, name, experiment, string=None):
@@ -56,7 +54,7 @@ class Item:
         if self.item_type.lower().startswith(prefix.lower()):
             self.item_type = self.item_type[len(prefix):]
         self.item_type = snake_case(self.item_type)
-        if not hasattr(self, u'description'):
+        if not hasattr(self, 'description'):
             self.var.description = self.default_description
         else:
             self.var.description = self.description
@@ -92,15 +90,15 @@ class Item:
 
     @property
     def default_description(self):
-        return u'Default description'
+        return 'Default description'
 
     def reset(self):
-        r"""Resets all item variables to their default value."""
+        """Resets all item variables to their default value."""
         pass
 
     def prepare(self):
         """Implements the prepare phase of the item."""
-        self.experiment.var.set(u'count_%s' % self.name, self.count)
+        self.experiment.var.set('count_%s' % self.name, self.count)
         self.count += 1
 
     def run(self):
@@ -125,7 +123,7 @@ class Item:
         if self.parse_comment(line):
             return True
         l = self.syntax.split(line.strip())
-        if len(l) == 0 or l[0] != u'set':
+        if len(l) == 0 or l[0] != 'set':
             return False
         if len(l) != 3:
             raise InvalidOpenSesameScript(
@@ -158,16 +156,16 @@ class Item:
             True on success, False on failure.
         """
         line = line.strip()
-        if len(line) > 0 and line[0] == u'#':
+        if len(line) > 0 and line[0] == '#':
             self.comments.append(line[1:])
             return True
-        elif len(line) > 1 and line[0:2] == u'//':
+        elif len(line) > 1 and line[0:2] == '//':
             self.comments.append(line[2:])
             return True
         return False
 
     def variable_to_string(self, var):
-        r"""Encodes a variable into a definition string.
+        """Encodes a variable into a definition string.
 
         Parameters
         ----------
@@ -181,20 +179,20 @@ class Item:
         """
         val = safe_decode(self.var.get(var, _eval=False))
         # Multiline variables are stored as a block
-        if u'\n' in val or u'"' in val:
-            s = u'__%s__\n' % var
-            val = val.replace(u'__end__', u'\\__end__')
-            for l in val.split(u'\n'):
+        if '\n' in val or '"' in val:
+            s = '__%s__\n' % var
+            val = val.replace('__end__', '\\__end__')
+            for l in val.split('\n'):
                 s += '\t%s\n' % l
-            while s[-1] in (u'\t', u'\n'):
+            while s[-1] in ('\t', '\n'):
                 s = s[:-1]
-            s += u'\n\t__end__\n'
+            s += '\n\t__end__\n'
             return s
         # Regular variables
-        return self.syntax.create_cmd(u'set', arglist=[var, val]) + u'\n'
+        return self.syntax.create_cmd('set', arglist=[var, val]) + '\n'
 
     def from_string(self, string):
-        r"""Parses the item from a definition string.
+        """Parses the item from a definition string.
 
         Parameters
         ----------
@@ -203,42 +201,43 @@ class Item:
         """
         self._script = string
         textblock_var = None
+        textblock_val = None
         self.var.clear()
         self.reset()
         self.comments = []
         if string is None:
             return
-        for line in string.split(u'\n'):
+        for line in string.split('\n'):
             line_stripped = line.strip()
             # The end of a textblock
-            if line_stripped == u'__end__':
+            if line_stripped == '__end__':
                 if textblock_var is None:
                     raise InvalidOpenSesameScript(
                         'It appears that a textblock has been closed without '
                         'being opened')
                 self.var.set(textblock_var,
-                             textblock_val.replace(u'\\__end__', u'__end__'))
+                             textblock_val.replace('\\__end__', '__end__'))
                 textblock_var = None
             # The beginning of a textblock. A new textblock is only started when
             # a textblock is not already ongoing, and only if the textblock
             # start is of the format __VARNAME__
-            elif line_stripped[:2] == u'__' and line_stripped[-2:] == u'__' \
+            elif line_stripped[:2] == '__' and line_stripped[-2:] == '__' \
                     and textblock_var is None:
                 textblock_var = line_stripped[2:-2]
-                if textblock_var != u'':
-                    textblock_val = u''
+                if textblock_var != '':
+                    textblock_val = ''
                 else:
                     textblock_var = None
                 # We cannot just strip the multiline code, because that may mess
                 # up indentation. So we have to detect if the string is indented
                 # based on the opening __varname__ line.
-                strip_tab = line[0] == u'\t'
+                strip_tab = line[0] == '\t'
             # Collect the contents of a textblock
             elif textblock_var is not None:
                 if strip_tab:
-                    textblock_val += line[1:] + u'\n'
+                    textblock_val += line[1:] + '\n'
                 else:
-                    textblock_val += line + u'\n'
+                    textblock_val += line + '\n'
             # Parse regular variables
             elif not self.parse_variable(line):
                 self.parse_line(line)
@@ -259,15 +258,15 @@ class Item:
         """
         if item_type is None:
             item_type = self.item_type
-        s = u'define %s %s\n' % (item_type, self.name)
+        s = 'define %s %s\n' % (item_type, self.name)
         for comment in self.comments:
-            s += u'\t# %s\n' % comment.strip()
+            s += '\t# %s\n' % comment.strip()
         for var in self.var:
-            s += u'\t' + self.variable_to_string(var)
+            s += '\t' + self.variable_to_string(var)
         return s
 
     def resolution(self):
-        r"""Returns the display resolution and checks whether the resolution is
+        """Returns the display resolution and checks whether the resolution is
         valid.
 
         __Important note:__
@@ -287,14 +286,14 @@ class Item:
         tuple
             A (width, height) tuple
         """
-        w = self.var.get(u'width')
-        h = self.var.get(u'height')
+        w = self.var.get('width')
+        h = self.var.get('height')
         if type(w) != int or type(h) != int:
             raise InvalidValue(f'({w}, {h}) is not a valid resolution')
         return w, h
 
     def set_item_onset(self, time=None):
-        r"""Set a timestamp for the onset time of the item's execution.
+        """Set a timestamp for the onset time of the item's execution.
 
         Parameters
         ----------
@@ -306,7 +305,7 @@ class Item:
         """
         if time is None:
             time = self.clock.time()
-        self.experiment.var.set(u'time_%s' % self.name, time)
+        self.experiment.var.set('time_%s' % self.name, time)
         return time
 
     def var_info(self):
@@ -317,8 +316,8 @@ class Item:
         list
             A list of (variable, description) tuples
         """
-        return [(u"time_%s" % self.name, u"[Timestamp of last item call]"),
-                (u"count_%s" % self.name, u"[Number of item calls]")]
+        return [("time_%s" % self.name, "[Timestamp of last item call]"),
+                ("count_%s" % self.name, "[Number of item calls]")]
         
     def get(self, *args, **kwargs):
         raise IncompatibilityError(

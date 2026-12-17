@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.config import cfg
 from .variable_inspector_dockwidget import VariableInspectorDockWidget
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'variable_inspector', category=u'extension')
+_ = translation_context('variable_inspector', category='extension')
 
 
 class VariableInspector(BaseExtension):
@@ -42,16 +39,16 @@ class VariableInspector(BaseExtension):
             self.focus, context=QtCore.Qt.ApplicationShortcut)
 
     def focus(self):
-        r"""Makes the dock visible and sets the focus to the filter box."""
+        """Makes the dock visible and sets the focus to the filter box."""
         self.set_visible(True)
         self.dock_widget.widget().focus()
 
     def open_help(self):
-        r"""Opens the help tab."""
+        """Opens the help tab."""
         self.tabwidget.open_osdoc('manual/variables')
 
     def set_visible(self, visible):
-        r"""Sets the visibility of the dock widget.
+        """Sets the visibility of the dock widget.
 
         Parameters
         ----------
@@ -69,11 +66,11 @@ class VariableInspector(BaseExtension):
             self.dock_widget.hide()
 
     def activate(self):
-        r"""Toggles the visibility of the dock widget."""
+        """Toggles the visibility of the dock widget."""
         self.set_visible(not cfg.variable_inspector_visible)
 
     def refresh(self):
-        r"""Refreshes the variable inspector."""
+        """Refreshes the variable inspector."""
         if self.dock_widget.isVisible():
             self.dock_widget.widget().refresh()
             self.need_refresh = False

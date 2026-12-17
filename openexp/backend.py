@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_open, safe_yaml_load
 from openexp import resources
 from functools import partial
 import inspect
@@ -28,8 +26,8 @@ except:
     docinherit = type
 
 _backend_info = None
-_backend_types = [u'canvas', u'keyboard', u'mouse', u'sampler', u'color',
-                  u'clock', u'log']
+_backend_types = ['canvas', 'keyboard', 'mouse', 'sampler', 'color',
+                  'clock', 'log']
 
 
 def backend_info():
@@ -51,7 +49,7 @@ def backend_info():
 
 
 def backend_guess(experiment, _type):
-    r"""Guesses the backend of a specific type.
+    """Guesses the backend of a specific type.
 
     Parameters
     ----------
@@ -65,14 +63,14 @@ def backend_guess(experiment, _type):
     str
         A backend, e.g. 'legacy'
     """
-    if u'%s_backend' % _type in experiment.var:
-        return experiment.var.get(u'%s_backend' % _type)
+    if '%s_backend' % _type in experiment.var:
+        return experiment.var.get('%s_backend' % _type)
     d = backend_info()
     return d[experiment.var.canvas_backend][_type]
 
 
 def backend_match(experiment):
-    r"""Tries to determine which combination of backends is used by the
+    """Tries to determine which combination of backends is used by the
     experiment.
 
     Parameters
@@ -91,11 +89,11 @@ def backend_match(experiment):
                 break
         else:
             return name
-    return u'custom'
+    return 'custom'
 
 
 def get_backend_mod(experiment, _type):
-    r"""Gets a backend module.
+    """Gets a backend module.
 
     Parameters
     ----------
@@ -114,7 +112,7 @@ def get_backend_mod(experiment, _type):
 
 
 def get_backend_class(experiment, _type):
-    r"""Gets a backend class.
+    """Gets a backend class.
 
     Parameters
     ----------
@@ -133,7 +131,7 @@ def get_backend_class(experiment, _type):
 
 
 def configurable(fnc):
-    r"""A decorator that makes a function configurable.
+    """A decorator that makes a function configurable.
 
     Parameters
     ----------
@@ -169,17 +167,17 @@ def configurable(fnc):
 
 
 def getter(key, self):
-    r"""A getter function for configurable properties."""
+    """A getter function for configurable properties."""
     return self.__cfg__[key]
 
 
 def setter(key, self, val):
-    r"""A setter function for configurable properties."""
+    """A setter function for configurable properties."""
     self.set_config(**{key: val})
 
 
 def deller():
-    r"""A dummy delete function for configurable properties."""
+    """A dummy delete function for configurable properties."""
     pass
 
 
@@ -194,16 +192,16 @@ def docstring(key):
 	desc:
 		This is a read-and-write property. Changing the `%(key)s` property will
 		affect subsequent operations.
-	""" % {u'key': key}
+	""" % {'key': key}
 
 
 class Backend:
 
-    r"""A base backend that provides the configurable framework."""
+    """A base backend that provides the configurable framework."""
     docinherit = type
 
     def __init__(self, configurables={}, **cfg):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -230,7 +228,7 @@ class Backend:
 
     @classmethod
     def assert_list_or_None(cls, key, val):
-        r"""Asserts that a value is a list or None.
+        """Asserts that a value is a list or None.
 
         Parameters
         ----------
@@ -241,11 +239,11 @@ class Backend:
         """
         if not val is None and not isinstance(val, list):
             raise TypeError(
-                u'%s should be a list or None, not %s' % (key, val))
+                '%s should be a list or None, not %s' % (key, val))
 
     @classmethod
     def assert_bool(cls, key, val):
-        r"""Asserts that a value is bool.
+        """Asserts that a value is bool.
 
         Parameters
         ----------
@@ -256,11 +254,11 @@ class Backend:
         """
         if not isinstance(val, bool) and not isinstance(val, int):
             raise TypeError(
-                u'%s should be True or False, not %s' % (key, val))
+                '%s should be True or False, not %s' % (key, val))
 
     @classmethod
     def assert_numeric_or_None(cls, key, val):
-        r"""Asserts that a value is float, int, or None.
+        """Asserts that a value is float, int, or None.
 
         Parameters
         ----------
@@ -272,12 +270,12 @@ class Backend:
         if not val is None and not isinstance(val, int) and \
                 not isinstance(val, float):
             raise TypeError(
-                u'%s should be numeric (float or int) or None, not %s'
+                '%s should be numeric (float or int) or None, not %s'
                 % (key, val))
 
     @classmethod
     def assert_numeric(cls, key, val):
-        r"""Asserts that a value is float or int.
+        """Asserts that a value is float or int.
 
         Parameters
         ----------
@@ -288,11 +286,11 @@ class Backend:
         """
         if not isinstance(val, int) and not isinstance(val, float):
             raise TypeError(
-                u'%s should be numeric (float or int), not %s' % (key, val))
+                '%s should be numeric (float or int), not %s' % (key, val))
 
     @classmethod
     def assert_string(cls, key, val):
-        r"""Asserts that a value is string or unicode.
+        """Asserts that a value is string or unicode.
 
         Parameters
         ----------
@@ -303,7 +301,7 @@ class Backend:
         """
         if not isinstance(val, str):
             raise TypeError(
-                u'%s should be string (str or unicode), not %s' % (key, val))
+                '%s should be string (str or unicode), not %s' % (key, val))
 
     def get_config(self):
         """{nodoc}
@@ -317,7 +315,7 @@ class Backend:
         return self.__cfg__.copy()
 
     def set_config(self, **cfg):
-        r"""Updates the configurables.
+        """Updates the configurables.
 
         Parameters
         ----------
@@ -326,7 +324,7 @@ class Backend:
         """
         for key in cfg:
             if key not in self.configurables:
-                raise RuntimeError(u'Unknown argument: %s' % key)
+                raise RuntimeError('Unknown argument: %s' % key)
             assert_fnc = self.configurables[key]
             if assert_fnc is not None:
                 assert_fnc(key, cfg[key])
@@ -334,7 +332,7 @@ class Backend:
         # Check whether the config is valid
         for key in self.configurables:
             if key not in self.__cfg__:
-                raise RuntimeError(u'Invalid config: %s' % str(self.__cfg__))
+                raise RuntimeError('Invalid config: %s' % str(self.__cfg__))
 
     def default_config(self):
         """

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,41 +14,41 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from openexp import backend
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'backend_settings', category=u'core')
+_ = translation_context('backend_settings', category='core')
 
 
 class BackendSettings(BaseWidget):
 
     def __init__(self, main_window):
 
-        super().__init__(main_window, ui=u'widgets.backend_settings')
-        self.tab_name = u'__backend_settings__'
+        super().__init__(main_window, ui='widgets.backend_settings')
+        self.tab_name = '__backend_settings__'
         for backend_type in backend._backend_types:
             try:
                 _backend = backend.get_backend_class(self.experiment,
                                                      backend_type)
             except:
                 _backend = None
-            layout = getattr(self.ui, u'layout_%s' % backend_type)
-            label = getattr(self.ui, u'label_%s' % backend_type)
+            layout = getattr(self.ui, 'layout_%s' % backend_type)
+            label = getattr(self.ui, 'label_%s' % backend_type)
             # Horribly ugly way to clear the previous settings
             while layout.count() > 1:
                 w = layout.itemAt(1)
                 layout.removeItem(w)
                 w.widget().hide()
             if _backend is None:
-                label.setText(_(u"Failed to load backend"))
-            elif not hasattr(_backend, u"settings") or _backend.settings == \
+                label.setText(_("Failed to load backend"))
+            elif not hasattr(_backend, "settings") or _backend.settings == \
                     None:
-                label.setText(_(u"No settings for %s") % _backend.__name__)
+                label.setText(_("No settings for %s") % _backend.__name__)
             else:
-                label.setText(_(u"Settings for %s:") % _backend.__name__)
+                label.setText(_("Settings for %s:") % _backend.__name__)
                 layout.addWidget(settings_widget(self.main_window,
                                                  _backend.settings))
 
@@ -106,10 +104,10 @@ class SettingsWidget(BaseWidget):
             if var in self.experiment.var:
                 val = self.experiment.var.get(var)
             else:
-                val = desc[u"default"]
+                val = desc["default"]
             label = QtWidgets.QLabel()
             label.setText(
-                u"%(name)s<br /><small><i>%(description)s</i></small>" % desc)
+                "%(name)s<br /><small><i>%(description)s</i></small>" % desc)
             label.setTextFormat(QtCore.Qt.RichText)
             edit = settings_edit(self.main_window, var, val)
             self.layout.addRow(label, edit)

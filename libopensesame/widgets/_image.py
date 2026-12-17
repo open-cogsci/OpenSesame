@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame import misc
 from libopensesame.widgets._widget import Widget
 from PIL import Image
@@ -28,7 +26,7 @@ import sys
 
 class ImageWidget(Widget):
 
-    r"""The `Image` widget is used to display a non-interactive image.
+    """The `Image` widget is used to display a non-interactive image.
     __Example (OpenSesame script):__
 
     ~~~
@@ -52,7 +50,7 @@ class ImageWidget(Widget):
     [TOC]
     """
     def __init__(self, form, path=None, adjust=True, frame=False):
-        r"""Constructor to create a new `ImageWidget` object. You do not
+        """Constructor to create a new `ImageWidget` object. You do not
         generally call this constructor directly, but use the
         `ImageWidget()`
         factory function, which is described here:
@@ -73,18 +71,18 @@ class ImageWidget(Widget):
             Indicates whether a frame should be drawn around the widget.
         """
         if isinstance(adjust, str):
-            adjust = adjust == u'yes'
+            adjust = adjust == 'yes'
         if isinstance(frame, str):
-            frame = frame == u'yes'
+            frame = frame == 'yes'
         Widget.__init__(self, form)
         self.adjust = adjust
         self.frame = frame
         self.path = path
-        self.type = u'image'
+        self.type = 'image'
 
     def _init_canvas_elements(self):
-        r"""Initializes all canvas elements."""
-        _path = safe_str(self.path, enc=sys.getfilesystemencoding())
+        """Initializes all canvas elements."""
+        _path = safe_decode(self.path, enc=sys.getfilesystemencoding())
         if not os.path.exists(_path):
             raise ImageDoesNotExist(_path)
         x, y, w, h = self.rect
@@ -99,7 +97,7 @@ class ImageWidget(Widget):
             self._update_frame(self.rect)
 
     def set_rect(self, rect):
-        r"""Sets the widget geometry.
+        """Sets the widget geometry.
 
         Parameters
         ----------
@@ -107,7 +105,7 @@ class ImageWidget(Widget):
             A (left, top, width, height) tuple.
         """
         self.rect = rect
-        _path = safe_str(self.path, enc=sys.getfilesystemencoding())
+        _path = safe_decode(self.path, enc=sys.getfilesystemencoding())
         if not os.path.isfile(_path):
             raise ImageDoesNotExist(_path)
         if self.adjust:

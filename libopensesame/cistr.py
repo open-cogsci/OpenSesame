@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import operator
 
 
 class CIStr(str):
 
-    r"""A class for case-insensitive string comparisons. This is used to speed
+    """A class for case-insensitive string comparisons. This is used to speed
     up the item store, which gets a lot of look ups for item names. This is not
     a full emulation of the str protocol, only those parts that are used by the
     item store.
@@ -38,7 +35,7 @@ class CIStr(str):
         try:
             return other._hash == self._hash
         except AttributeError:
-            if hasattr(other, u'lower'):
+            if hasattr(other, 'lower'):
                 return other.lower() == self._lower
         return other == self._lower
 
@@ -47,7 +44,7 @@ class CIStr(str):
         try:
             return other._hash != self._hash
         except AttributeError:
-            if hasattr(other, u'lower'):
+            if hasattr(other, 'lower'):
                 return other.lower() != self._lower
         return other != self._lower
 

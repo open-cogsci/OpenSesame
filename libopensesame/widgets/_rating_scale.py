@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import InvalidValue
 from libopensesame.widgets._widget import Widget
 from openexp.canvas_elements import RichText
@@ -24,7 +21,7 @@ from openexp.canvas_elements import RichText
 
 class RatingScale(Widget):
 
-    r"""The rating_scale widget is a horizontally aligned series of checkable
+    """The rating_scale widget is a horizontally aligned series of checkable
     boxes (nodes), optionally with a label attached to each node.
 
     __Example
@@ -56,8 +53,8 @@ class RatingScale(Widget):
     [TOC]
     """
     def __init__(self, form, nodes=5, click_accepts=False,
-                 orientation=u'horizontal', var=None, default=None):
-        r"""Constructor to create a new `RatingScale` object. You do not
+                 orientation='horizontal', var=None, default=None):
+        """Constructor to create a new `RatingScale` object. You do not
         generally call this constructor directly, but use the
         `RatingScale()`
         factory function, which is described here:
@@ -91,23 +88,23 @@ class RatingScale(Widget):
             node.
         """
         if isinstance(click_accepts, str):
-            click_accepts = click_accepts == u'yes'
+            click_accepts = click_accepts == 'yes'
         Widget.__init__(self, form)
-        self.type = u'rating_scale'
+        self.type = 'rating_scale'
         self.click_accepts = click_accepts
         self.pos_list = []
         self.var = var
         self.orientation = orientation
         if type(nodes) == int:
-            self.nodes = [u'']*nodes
+            self.nodes = ['']*nodes
         elif isinstance(nodes, str):
-            self.nodes = nodes.split(u';')
+            self.nodes = nodes.split(';')
         else:
             self.nodes = nodes
         self.set_value(default)
 
     def on_mouse_click(self, pos):
-        r"""Is called whenever the user clicks on the widget. Selects the
+        """Is called whenever the user clicks on the widget. Selects the
         correct value from the scale and optionally closes the form.
 
         Parameters
@@ -125,7 +122,7 @@ class RatingScale(Widget):
             break
 
     def _init_canvas_elements(self):
-        r"""Initializes all canvas elements."""
+        """Initializes all canvas elements."""
         x, y, w, h = self.rect
         cx = x+w/2
         cy = y+h/2
@@ -140,7 +137,7 @@ class RatingScale(Widget):
                                f'"horizontal" or "vertical", not '
                                f'{self.orientation}')
         self.canvas.add_element(
-            self.form.theme_engine.frame(*box_rect, style=u'light')
+            self.form.theme_engine.frame(*box_rect, style='light')
         )
         self._checked_boxes = []
         self._unchecked_boxes = []
@@ -174,14 +171,14 @@ class RatingScale(Widget):
             self.canvas.add_element(ub)
 
     def _update(self):
-        r"""Draws the widget."""
+        """Draws the widget."""
         for i, (cb, ub) in enumerate(
                 zip(self._checked_boxes, self._unchecked_boxes)):
             cb.visible = i == self.value
             ub.visible = i != self.value
 
     def set_value(self, val):
-        r"""Sets the rating scale value.
+        """Sets the rating scale value.
 
         Parameters
         ----------

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.validators._base_validator import BaseValidator
@@ -24,14 +21,14 @@ from libqtopensesame.validators._base_validator import BaseValidator
 
 class TimeoutValidator(BaseValidator):
 
-    r"""A validator for timeout values."""
-    def __init__(self, main_window, default=u'infinite'):
+    """A validator for timeout values."""
+    def __init__(self, main_window, default='infinite'):
 
         super().__init__(main_window, default=default)
 
     def is_valid(self, val):
 
-        if val == u'infinite' or \
+        if val == 'infinite' or \
                 self.experiment.syntax.contains_variables(val):
             return True
         try:

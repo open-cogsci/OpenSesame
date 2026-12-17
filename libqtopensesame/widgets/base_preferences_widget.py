@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import functools
 from qtpy.QtWidgets import (QCheckBox,
                             QSpinBox,
@@ -35,7 +33,7 @@ from libqtopensesame.misc.config import cfg
 class BasePreferencesWidget(BaseWidget):
 
     def __init__(self, main_window, ui):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -52,19 +50,19 @@ class BasePreferencesWidget(BaseWidget):
         self.extension_manager.register_extension(self)
 
     def _before_init_widgets(self):
-        r"""Can be implemented to perform some actions before the rest of the
+        """Can be implemented to perform some actions before the rest of the
         widgets are initialized.
         """
         pass
 
     def _after_init_widgets(self):
-        r"""Can be implemented to perform some actions after the rest of the
+        """Can be implemented to perform some actions after the rest of the
         widgets have been initialized.
         """
         pass
 
     def _init_widgets(self):
-        r"""Introspects the widgets and automatically binds them to settings."""
+        """Introspects the widgets and automatically binds them to settings."""
         for name in dir(self.ui):
             if not name.startswith('cfg_'):
                 continue
@@ -128,10 +126,10 @@ class BasePreferencesWidget(BaseWidget):
                         'invalid QWidget with name {}'.format(name))
             except TypeError:
                 oslogger.warning(
-                    'invalid value {} for {}', format(value, setting))
+                    'invalid value {} for {}'.format(cfg[setting], setting))
 
     def event_setting_changed(self, setting, value):
-        r"""Update the controls if settings have been changed by someone else.
+        """Update the controls if settings have been changed by someone else.
 
         Parameters
         ----------

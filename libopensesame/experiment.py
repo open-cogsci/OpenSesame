@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -31,7 +29,7 @@ from libopensesame import metadata
 from libopensesame.misc import yes_no_to_bool
 from libopensesame.item_stack import item_stack_singleton
 from libopensesame.oslogging import oslogger
-from libopensesame.py3compat import safe_decode
+from libopensesame.encoding import safe_decode
 import os
 import sys
 import pickle

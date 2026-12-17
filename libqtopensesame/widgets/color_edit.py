@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,21 +14,21 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets, QtGui
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'color_edit', category=u'core')
+_ = translation_context('color_edit', category='core')
 
 
 class ColorEdit(BaseWidget):
 
-    r"""A colorpicker widget that emulates a QLineEdit."""
+    """A colorpicker widget that emulates a QLineEdit."""
     textChanged = QtCore.Signal('QString')
     textEdited = QtCore.Signal('QString')
 
     def __init__(self, parent):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -54,16 +52,16 @@ class ColorEdit(BaseWidget):
         self.setLayout(layout)
 
     def colorpicker(self):
-        r"""Picks a color with the colorpicker dialog."""
-        _color = QtWidgets.QColorDialog.getColor(QtGui.QColor(u'white'),
-                                                 self._parent, _(u'Pick a color'))
+        """Picks a color with the colorpicker dialog."""
+        _color = QtWidgets.QColorDialog.getColor(QtGui.QColor('white'),
+                                                 self._parent, _('Pick a color'))
         if not _color.isValid():
             return
         self.setText(_color.name())
         self.apply()
 
     def text(self):
-        r"""Gets text (emulate QLineEdit behavior).
+        """Gets text (emulate QLineEdit behavior).
 
         Returns
         -------
@@ -85,14 +83,14 @@ class ColorEdit(BaseWidget):
         self.edit.setText(safe_decode(s))
 
     def apply(self):
-        r"""Emits a 'set_color' signal to indicate that a color has been
+        """Emits a 'set_color' signal to indicate that a color has been
         picked.
         """
         self.textChanged.emit(self.text())
         self.textEdited.emit(self.text())
 
     def initialize(self, experiment=None, color=None, parent=None):
-        r"""Initializes the widget. This is necessary to apply the theme and
+        """Initializes the widget. This is necessary to apply the theme and
         give the fields initial values.
 
         Parameters
@@ -111,9 +109,9 @@ class ColorEdit(BaseWidget):
         if experiment is None:
             experiment = self.experiment
         if color is None:
-            color = experiment.var.get(u'foreground', _eval=False)
+            color = experiment.var.get('foreground', _eval=False)
         self.setText(color)
-        self.button.setIcon(self.theme.qicon(u'os-color-picker'))
+        self.button.setIcon(self.theme.qicon('os-color-picker'))
 
 
 # Alias for backwards compatibility

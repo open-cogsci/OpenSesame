@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.feedback import Feedback as FeedbackRuntime
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.items.feedpad import Feedpad
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'feeback', category=u'item')
+_ = translation_context('feeback', category='item')
 
 
 class Feedback(Feedpad, QtItem, FeedbackRuntime):
 
-    r"""The feedback controls are implemented in feedpad."""
-    description = _(u'Provides feedback to the participant')
+    """The feedback controls are implemented in feedpad."""
+    description = _('Provides feedback to the participant')
 
     def __init__(self, name, experiment, string=None):
 

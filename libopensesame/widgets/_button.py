@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.widgets._label import Label
 
 
 class Button(Label):
 
-    r"""The `Button` widget is a clickable text string, by default surrounded
+    """The `Button` widget is a clickable text string, by default surrounded
     by
     a button-like frame.
 
@@ -45,8 +42,8 @@ class Button(Label):
 
     [TOC]
     """
-    def __init__(self, form, text=u'button', frame=True, center=True, var=None):
-        r"""Constructor to create a new `Button` object. You do not generally
+    def __init__(self, form, text='button', frame=True, center=True, var=None):
+        """Constructor to create a new `Button` object. You do not generally
         call this constructor directly, but use the `Button()` factory
         function, which is described here: [/python/common/]().
 
@@ -65,12 +62,12 @@ class Button(Label):
             the widget status.
         """
         Label.__init__(self, form, text, frame=frame, center=center)
-        self.type = u'button'
+        self.type = 'button'
         self.var = var
         self.set_var(False)
 
     def on_mouse_click(self, pos):
-        r"""Is called when the user clicks on the button. Returns the button
+        """Is called when the user clicks on the button. Returns the button
         text.
 
         Parameters

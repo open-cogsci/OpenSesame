@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Image(BaseElement):
 
-    r"""An image element for the sketchpad."""
+    """An image element for the sketchpad."""
     def __init__(self, sketchpad, string):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -34,28 +31,28 @@ class Image(BaseElement):
             A definition string.
         """
         defaults = [
-            (u'x', None),
-            (u'y', None),
-            (u'file', None),
-            (u'scale', 1),
-            (u'rotation', 0),
-            (u'center', 1),
+            ('x', None),
+            ('y', None),
+            ('file', None),
+            ('scale', 1),
+            ('rotation', 0),
+            ('center', 1),
         ]
         super().__init__(sketchpad, string, defaults=defaults)
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
         try:
-            _file = self.pool[properties[u'file']]
+            _file = self.pool[properties['file']]
         except:
-            _file = u''
+            _file = ''
         return self.canvas.image(_file,
-                                 center=properties[u'center'] == 1,
-                                 x=properties[u'x'],
-                                 y=properties[u'y'],
-                                 scale=properties[u'scale'],
-                                 rotation=properties[u'rotation']
+                                 center=properties['center'] == 1,
+                                 x=properties['x'],
+                                 y=properties['y'],
+                                 scale=properties['scale'],
+                                 rotation=properties['rotation']
                                  )
 
     def to_string(self):
@@ -63,10 +60,10 @@ class Image(BaseElement):
         # For backwards compatibility we don't include the rotation keyword if
         # it is left on 0 (i.e. no rotation). This is necessary for sketchpads
         # to be parse-able in 3.1.X.
-        return self.syntax.create_cmd(u'draw', [self._type],
+        return self.syntax.create_cmd('draw', [self._type],
             {
                 var: val for var, val in self.properties.items()
-                if var not in (u'name', u'rotation') or val
+                if var not in ('name', 'rotation') or val
             }
         )
 

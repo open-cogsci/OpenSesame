@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy.QtWidgets import QTabBar, QMenu, QAction
 from qtpy.QtCore import Qt
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'tab_bar', category=u'core')
+_ = translation_context('tab_bar', category='core')
 
 
 class TabBar(BaseSubcomponent, QTabBar):

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,21 +14,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.validators._base_validator import BaseValidator
 
 
 class DurationValidator(BaseValidator):
 
-    r"""A validator for durations."""
-    def __init__(self, main_window, default=u'keypress'):
+    """A validator for durations."""
+    def __init__(self, main_window, default='keypress'):
 
         super().__init__(main_window, default=default)
 
     def is_valid(self, val):
 
-        if val in [u'keypress', u'mouseclick', u'sound'] \
+        if val in ['keypress', 'mouseclick', 'sound'] \
                 or self.experiment.syntax.contains_variables(val):
             return True
         try:

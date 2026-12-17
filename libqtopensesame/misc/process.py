@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import OSException, UnexpectedError
 import platform
@@ -85,7 +82,7 @@ class ExperimentProcess(multiprocessing.Process):
         self.pool_folder = exp.pool.folder()
         self.subject_nr = exp.var.subject_nr
         self.experiment_path = exp.experiment_path
-        self.fullscreen = exp.var.fullscreen == u'yes'
+        self.fullscreen = exp.var.fullscreen == 'yes'
         self.logfile = exp.logfile
         self.killed = False
 
@@ -102,14 +99,14 @@ class ExperimentProcess(multiprocessing.Process):
         from libopensesame.experiment import experiment
         # Under Windows, change the working directory to the OpenSesame folder,
         # so that the new process can find the main script.
-        if os.name == u'nt':
+        if os.name == 'nt':
             os.chdir(misc.opensesame_folder())
             os.environ['PATH'] += ';' + os.getcwd()
         # Reroute output to OpenSesame main process, so everything will be
         # printed in the Debug window there.
         pipeToMainProcess = OutputChannel(self.output)
         sys.stderr = sys.stdout = pipeToMainProcess
-        oslogger.start(u'runtime')
+        oslogger.start('runtime')
         # First initialize the experiment and catch any resulting Exceptions
         try:
             exp = experiment(
@@ -124,7 +121,7 @@ class ExperimentProcess(multiprocessing.Process):
             # Communicate the exception and exit with error
             self.output.put(e)
             sys.exit(1)
-        oslogger.info(u'Starting experiment as %s' % self.name)
+        oslogger.info('Starting experiment as %s' % self.name)
         # Run the experiment and catch any Exceptions.
         e_run = None
         exp.set_output_channel(self.output)
@@ -148,7 +145,7 @@ class ExperimentProcess(multiprocessing.Process):
             exp.end()
         except Exception as e_exp:
             oslogger.error(
-                u'An Exception occurred during exp.end(): %s' % e_exp)
+                'An Exception occurred during exp.end(): %s' % e_exp)
         exp.transmit_workspace()
         # Exit with error status if an exception occurred.
         if e_run is not None:
@@ -158,13 +155,13 @@ class ExperimentProcess(multiprocessing.Process):
 
     def kill(self):
 
-        oslogger.info(u'killing experiment process')
+        oslogger.info('killing experiment process')
         try:
             os.kill(
                 self.pid,
                 signal.SIGKILL if hasattr(
-                    signal, u'SIGKILL') else signal.SIGTERM
+                    signal, 'SIGKILL') else signal.SIGTERM
             )
         except OSError:
-            oslogger.warning(u'failed to kill experiment process')
+            oslogger.warning('failed to kill experiment process')
         self.killed = True

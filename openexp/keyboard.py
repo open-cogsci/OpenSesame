@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp import backend
 
 
 def Keyboard(experiment, *arglist, **kwdict):
-    r"""A factory that returns a back-end specific keyboard object.
+    """A factory that returns a back-end specific keyboard object.
 
     Parameters
     ----------
@@ -32,7 +29,7 @@ def Keyboard(experiment, *arglist, **kwdict):
     **kwdict : dict
         See keyboard.__init__().
     """
-    cls = backend.get_backend_class(experiment, u'keyboard')
+    cls = backend.get_backend_class(experiment, 'keyboard')
     return cls(experiment, *arglist, **kwdict)
 
 

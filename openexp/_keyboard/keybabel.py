@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,54 +14,53 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import InvalidKeyName
 
 
 CHAR_TO_NAME = {
-    u'`': u'grave',
-    u'~': u'asciitilde',
-    u'^': u'asciicircum',
-    u'%': u'percent',
-    u'!': u'exclamation',
-    u'"': u'doublequote',
-    u'#': u'hash',
-    u'$': u'dollar',
-    u'&': u'ampersand',
-    u'\'': u'apostrophe',
-    u'*': u'asterisk',
-    u'+': u'plus',
-    u',': u'comma',
-    u'-': u'minus',
-    u'.': u'period',
-    u'/': u'slash',
-    u':': u'colon',
-    u';': u'semicolon',
-    u'=': u'equal',
-    u'?': u'question',
-    u'@': u'at',
-    u'\\': u'backslash',
-    u'|': u'bar',
-    u'<': u'less',
-    u'>': u'greater',
-    u'[': u'bracketleft',
-    u']': u'bracketright',
-    u'(': u'parenleft',
-    u')': u'parenright',
-    u'{': u'braceleft',
-    u'}': u'braceright',
-    u'_': u'underscore'
+    '`': 'grave',
+    '~': 'asciitilde',
+    '^': 'asciicircum',
+    '%': 'percent',
+    '!': 'exclamation',
+    '"': 'doublequote',
+    '#': 'hash',
+    '$': 'dollar',
+    '&': 'ampersand',
+    '\'': 'apostrophe',
+    '*': 'asterisk',
+    '+': 'plus',
+    ',': 'comma',
+    '-': 'minus',
+    '.': 'period',
+    '/': 'slash',
+    ':': 'colon',
+    ';': 'semicolon',
+    '=': 'equal',
+    '?': 'question',
+    '@': 'at',
+    '\\': 'backslash',
+    '|': 'bar',
+    '<': 'less',
+    '>': 'greater',
+    '[': 'bracketleft',
+    ']': 'bracketright',
+    '(': 'parenleft',
+    ')': 'parenright',
+    '{': 'braceleft',
+    '}': 'braceright',
+    '_': 'underscore'
 }
 NAME_TO_CHAR = {name: char for char, name in CHAR_TO_NAME.items()}
 
 
 class KeyBabel:
 
-    r"""Converts between different ways to represent keys through numeric
+    """Converts between different ways to represent keys through numeric
     values (keycodes), different names (strings), and None (for timeout).
     """
     def __init__(self, keyboard):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -73,7 +70,7 @@ class KeyBabel:
         self._keyboard = keyboard
 
     def standard_name(self, key, shift=False):
-        r"""Gives the standard name for a key. This is the shortest name, so it
+        """Gives the standard name for a key. This is the shortest name, so it
         corresponds to a character if a character is available.
 
         Parameters
@@ -96,7 +93,7 @@ class KeyBabel:
         return short_name.upper() if shift else short_name.lower()
 
     def synonyms(self, key):
-        r"""Gives a set of synonyms for a key.
+        """Gives a set of synonyms for a key.
 
         Parameters
         ----------
@@ -135,6 +132,6 @@ class KeyBabel:
             # Add '!' for 'exclamation'
             synonyms.add(NAME_TO_CHAR[key_lower])
         # Add timeout as NoneType
-        if key_lower == u'none':
+        if key_lower == 'none':
             synonyms.add(None)
         return synonyms

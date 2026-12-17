@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.widgets.tree_base_item import TreeBaseItem
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'tree_general_item', category=u'core')
+_ = translation_context('tree_general_item', category='core')
 
 
 class TreeGeneralItem(TreeBaseItem):
 
-    r"""Corresponds to the general widget in the overview area."""
+    """Corresponds to the general widget in the overview area."""
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -37,11 +35,11 @@ class TreeGeneralItem(TreeBaseItem):
         super().__init__()
         self.setup(main_window)
         self.setText(0, safe_decode(self.experiment.var.title))
-        self.setIcon(0, self.theme.qicon(u'os-experiment'))
-        self.setToolTip(0, _(u'General options'))
+        self.setIcon(0, self.theme.qicon('os-experiment'))
+        self.setToolTip(0, _('General options'))
         self._droppable = False
         self._draggable = False
-        self.name = u'__general__'
+        self.name = '__general__'
         if self.experiment.var.start in self.experiment.items:
             try:
                 self.experiment.items[self.experiment.var.start] \
@@ -58,7 +56,7 @@ class TreeGeneralItem(TreeBaseItem):
 
     def ancestry(self):
 
-        return u'__general__', u'__general__'
+        return '__general__', '__general__'
 
     def open_tab(self):
 

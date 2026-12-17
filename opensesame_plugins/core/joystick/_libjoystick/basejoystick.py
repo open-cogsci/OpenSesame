@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 
 
 class BaseJoystick:
@@ -48,7 +45,7 @@ class BaseJoystick:
         raise NotImplementedError()
 
     def set_joybuttonlist(self, joybuttonlist=None):
-        r"""Sets a list of accepted buttons.
+        """Sets a list of accepted buttons.
 
         Parameters
         ----------
@@ -63,7 +60,7 @@ class BaseJoystick:
                 self._joybuttonlist.append(joybutton)
 
     def set_timeout(self, timeout=None):
-        r"""Sets a timeout.
+        """Sets a timeout.
 
         Parameters
         ----------
@@ -73,7 +70,7 @@ class BaseJoystick:
         self.timeout = timeout
 
     def get_joybutton(self, joybuttonlist=None, timeout=None):
-        r"""Collects joystick button input.
+        """Collects joystick button input.
 
         Parameters
         ----------
@@ -92,7 +89,7 @@ class BaseJoystick:
         raise NotImplementedError()
 
     def get_joyaxes(self, timeout=None):
-        r"""Waits for joystick axes movement.
+        """Waits for joystick axes movement.
 
         Parameters
         ----------
@@ -108,7 +105,7 @@ class BaseJoystick:
         raise NotImplementedError()
 
     def get_joyballs(self, timeout=None):
-        r"""Waits for joystick trackball movement.
+        """Waits for joystick trackball movement.
 
         Parameters
         ----------
@@ -124,7 +121,7 @@ class BaseJoystick:
         raise NotImplementedError()
 
     def get_joyhats(self, timeout=None):
-        r"""Waits for joystick hat movement.
+        """Waits for joystick hat movement.
 
         Parameters
         ----------
@@ -140,7 +137,7 @@ class BaseJoystick:
         raise NotImplementedError()
 
     def get_joyinput(self, joybuttonlist=None, timeout=None):
-        r"""Waits for any joystick input (buttons, axes, hats or balls).
+        """Waits for any joystick input (buttons, axes, hats or balls).
 
         Parameters
         ----------
@@ -160,7 +157,7 @@ class BaseJoystick:
         raise NotImplementedError()
 
     def input_options(self):
-        r"""Generates a list with the number of available buttons, axes, balls
+        """Generates a list with the number of available buttons, axes, balls
         and hats.
 
         Returns
@@ -172,7 +169,7 @@ class BaseJoystick:
         raise NotImplementedError()
 
     def flush(self):
-        r"""Clears all pending input, not limited to the joystick.
+        """Clears all pending input, not limited to the joystick.
 
         Returns
         -------

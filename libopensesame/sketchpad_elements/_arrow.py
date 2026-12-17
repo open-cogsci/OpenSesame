@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Arrow(BaseElement):
 
-    r"""An arrow element for the sketchpad."""
+    """An arrow element for the sketchpad."""
     def __init__(self, sketchpad, string):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -34,30 +31,30 @@ class Arrow(BaseElement):
             A definition string.
         """
         defaults = [
-            (u'x1', None),
-            (u'y1', None),
-            (u'x2', None),
-            (u'y2', None),
-            (u'arrow_head_width', 30),
-            (u'arrow_body_width', 0.5),
-            (u'arrow_body_length', 0.8),
-            (u'color', sketchpad.var.foreground),
-            (u'penwidth', 1),
-            (u'fill', True),
+            ('x1', None),
+            ('y1', None),
+            ('x2', None),
+            ('y2', None),
+            ('arrow_head_width', 30),
+            ('arrow_body_width', 0.5),
+            ('arrow_body_length', 0.8),
+            ('color', sketchpad.var.foreground),
+            ('penwidth', 1),
+            ('fill', True),
         ]
         super().__init__(sketchpad, string, defaults=defaults)
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.arrow(properties[u'x1'], properties[u'y1'],
-                                 properties[u'x2'], properties[u'y2'],
-                                 color=properties[u'color'],
-                                 penwidth=properties[u'penwidth'],
-                                 head_width=properties[u'arrow_head_width'],
-                                 body_width=properties[u'arrow_body_width'],
-                                 body_length=properties[u'arrow_body_length'],
-                                 fill=properties[u'fill'])
+        return self.canvas.arrow(properties['x1'], properties['y1'],
+                                 properties['x2'], properties['y2'],
+                                 color=properties['color'],
+                                 penwidth=properties['penwidth'],
+                                 head_width=properties['arrow_head_width'],
+                                 body_width=properties['arrow_body_width'],
+                                 body_length=properties['arrow_body_length'],
+                                 fill=properties['fill'])
 
 
 # Alias for backwards compatibility

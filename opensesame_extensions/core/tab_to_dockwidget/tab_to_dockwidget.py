@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.extensions import BaseExtension
 from .tab_to_dockwidget_docktab import DockTab
 from qtpy import QtCore
@@ -24,11 +21,11 @@ from qtpy import QtCore
 
 class TabToDockwidget(BaseExtension):
 
-    r"""This extensions turns tabs into standalone dockwidgets, so that you can
+    """This extensions turns tabs into standalone dockwidgets, so that you can
     see multiple things side by side.
     """
     def event_startup(self):
-        r"""During initialization we monkey-patch the tabwidget so that it also
+        """During initialization we monkey-patch the tabwidget so that it also
         manages dockwidgets.
         """
         self._docktabs = {}
@@ -39,38 +36,38 @@ class TabToDockwidget(BaseExtension):
             self.tabwidget.close_all)
 
     def event_run_experiment(self, fullscreen):
-        r"""Disable all docked item controls when running the experiment."""
+        """Disable all docked item controls when running the experiment."""
         for docktab in self._docktabs.values():
             docktab.setEnabled(False)
 
     def event_end_experiment(self, ret_val):
-        r"""Re-enable all docked item controls when the experiment is done."""
+        """Re-enable all docked item controls when the experiment is done."""
         for docktab in self._docktabs.values():
             docktab.setEnabled(True)
 
     def update_all(self):
-        r"""Update all item controls."""
+        """Update all item controls."""
         for docktab in self._docktabs.values():
             docktab.update()
 
     def event_rename_item(self, from_name, to_name):
-        r"""Change the dockwidget titles on item rename, and allow items to
+        """Change the dockwidget titles on item rename, and allow items to
         update in response to renames.
         """
         for docktab in self._docktabs.values():
             docktab.rename(from_name, to_name)
 
     def event_new_item(self, name, _type):
-        r"""Allow items to update in response to new items."""
+        """Allow items to update in response to new items."""
         self.update_all()
 
     def event_delete_item(self, name):
-        r"""Allow items to update in response to item deletions."""
+        """Allow items to update in response to item deletions."""
         for docktab in self._docktabs.values():
             docktab.delete(name)
 
     def provide_item_in_dockwidget(self, name):
-        r"""Checks whether an item (by name) is currently shown as a
+        """Checks whether an item (by name) is currently shown as a
         dockwidget.
         """
         if name not in self.item_store:
@@ -78,7 +75,7 @@ class TabToDockwidget(BaseExtension):
         return self.item_store[name].widget() in self._docktabs
 
     def activate(self):
-        r"""Turns the currently visible tab (if any) into a dockwidget."""
+        """Turns the currently visible tab (if any) into a dockwidget."""
         widget = self.tabwidget.currentWidget()
         if widget is None:
             return
@@ -89,12 +86,12 @@ class TabToDockwidget(BaseExtension):
         self.main_window.addDockWidget(QtCore.Qt.RightDockWidgetArea, docktab)
 
     def remove_widget(self, widget):
-        r"""Removes a docked widget."""
+        """Removes a docked widget."""
         if widget in self._docktabs:
             del self._docktabs[widget]
 
     def _close_all_tabs(self, fnc):
-        r"""Decorates tabwidget.close_all()"""
+        """Decorates tabwidget.close_all()"""
         def inner(*args, **kwargs):
 
             while self._docktabs:
@@ -105,11 +102,11 @@ class TabToDockwidget(BaseExtension):
         return inner
 
     def _add_tab(self, fnc):
-        r"""Decorates tabwidget.add()"""
+        """Decorates tabwidget.add()"""
         def inner(widget, *args, **kwargs):
 
             if widget in self._docktabs:
-                if hasattr(widget, u'set_focus'):
+                if hasattr(widget, 'set_focus'):
                     widget.set_focus()
                 return
             return fnc(widget, *args, **kwargs)
@@ -117,7 +114,7 @@ class TabToDockwidget(BaseExtension):
         return inner
 
     def _remove_tab(self, fnc):
-        r"""Decorates tabwidget.remove()"""
+        """Decorates tabwidget.remove()"""
         def inner(widget, *args, **kwargs):
 
             if widget in self._docktabs:

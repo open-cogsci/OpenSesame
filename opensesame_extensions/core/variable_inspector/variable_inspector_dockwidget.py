@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from .variable_inspector_widget import VariableInspectorWidget
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'variable_inspector', category=u'extension')
+_ = translation_context('variable_inspector', category='extension')
 
 
 class VariableInspectorDockWidget(QtWidgets.QDockWidget):
 
-    r"""A QDocktWidget that holds the variable inspector."""
+    """A QDocktWidget that holds the variable inspector."""
     def __init__(self, main_window, ext):
 
-        super().__init__(_(u'Variable inspector'), main_window)
+        super().__init__(_('Variable inspector'), main_window)
         self.setWidget(VariableInspectorWidget(main_window, ext))
-        self.setObjectName(u'variable_inspector')
+        self.setObjectName('variable_inspector')

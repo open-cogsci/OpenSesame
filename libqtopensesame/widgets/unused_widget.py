@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,21 +14,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc import config
 from libqtopensesame.widgets.base_widget import BaseWidget
 from qtpy import QtWidgets, QtCore
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'unused_widget', category=u'core')
+_ = translation_context('unused_widget', category='core')
 
 
 class UnusedWidget(BaseWidget):
 
-    r"""The unused items widget."""
-    tab_name = u'__unused__'
+    """The unused items widget."""
+    tab_name = '__unused__'
 
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -39,13 +36,13 @@ class UnusedWidget(BaseWidget):
         """
         super().__init__(main_window)
         header_hbox = QtWidgets.QHBoxLayout()
-        header_hbox.addWidget(self.theme.qlabel(u"unused"))
+        header_hbox.addWidget(self.theme.qlabel("unused"))
         header_label = QtWidgets.QLabel()
-        header_label.setText(_(u"<b><font size='5'>Unused</font></b>"))
+        header_label.setText(_("<b><font size='5'>Unused</font></b>"))
         header_hbox.addWidget(header_label)
         header_hbox.addStretch()
-        self.purge_button = QtWidgets.QPushButton(self.theme.qicon(u"purge"),
-                                                  _(u"Permanently delete unused items"))
+        self.purge_button = QtWidgets.QPushButton(self.theme.qicon("purge"),
+                                                  _("Permanently delete unused items"))
         self.purge_button.setIconSize(QtCore.QSize(16, 16))
         self.purge_button.clicked.connect(self.purge_unused)
         purge_hbox = QtWidgets.QHBoxLayout()
@@ -60,24 +57,24 @@ class UnusedWidget(BaseWidget):
         self.__unused_tab__ = True
 
     def purge_unused(self):
-        r"""Purges all unused items."""
+        """Purges all unused items."""
         resp = QtWidgets.QMessageBox.question(self.main_window.ui.centralwidget,
-            _(u"Permanently delete items?"),
-            _(u"Are you sure you want to permanently delete all unused items? This action cannot be undone."),
+            _("Permanently delete items?"),
+            _("Are you sure you want to permanently delete all unused items? This action cannot be undone."),
             QtWidgets.QMessageBox.Yes, QtWidgets.QMessageBox.No)
         if resp == QtWidgets.QMessageBox.No:
             return
-        self.extension_manager.fire(u'prepare_purge_unused_items')
+        self.extension_manager.fire('prepare_purge_unused_items')
         with self.experiment.suppress_rebuild():
             for item_name in self.experiment.items.unused():
                 self.experiment.items[item_name].close_tab()
                 del self.experiment.items[item_name]
         self.experiment.build_item_tree()
         self.purge_button.setDisabled(True)
-        self.extension_manager.fire(u'purge_unused_items')
+        self.extension_manager.fire('purge_unused_items')
 
     def on_activate(self):
-        r"""Is called when the widget becomes visible."""
+        """Is called when the widget becomes visible."""
         self.purge_button.setDisabled(len(self.experiment.items.unused()) == 0)
 
 

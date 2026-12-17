@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import pygame
 from openexp._canvas import legacy
 from openexp._canvas._text.text import Text
@@ -58,13 +55,13 @@ class Legacy(LegacyElement, Text):
         if (family, size) in legacy.fonts:
             return legacy.fonts[(family, size)]
         try:
-            path = resource[f'{family}.ttf']
+            path = resources[f'{family}.ttf']
         except:
             # If the family cannot be found in the filepool, assume that it is
             # a system font.
             font = pygame.font.SysFont(family, size)
         else:
-            fd = open(path, u'rb')
+            fd = open(path, 'rb')
             legacy.fileobjects.append(fd)
             font = pygame.font.Font(fd, size)
         legacy.fonts[(family, size)] = font

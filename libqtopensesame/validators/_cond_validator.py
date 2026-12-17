@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,14 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.validators._base_validator import BaseValidator
 
 
 class CondValidator(BaseValidator):
 
-    r"""A validator for conditional statements."""
-    def __init__(self, main_window, default=u'always'):
+    """A validator for conditional statements."""
+    def __init__(self, main_window, default='always'):
 
         super().__init__(main_window, default=default)
 

@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import copy
 
 
 class XpyrimentElement:
 
-    r"""Together with Element, XpyrimentElement is the base object for all
+    """Together with Element, XpyrimentElement is the base object for all
     xpyriment sketchpad elements.
     """
     ANTI_ALIAS = 1
@@ -34,7 +31,7 @@ class XpyrimentElement:
     def show(self, **kwargs):
 
         if self.visible:
-            if not hasattr(self, u'_stim'):
+            if not hasattr(self, '_stim'):
                 self.prepare()
             self._stim.present(**kwargs)
 

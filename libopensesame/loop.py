@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import os
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import (InvalidOpenSesameScript, OSException,
@@ -157,7 +155,7 @@ class Loop(Item):
         return s
 
     def _require_arglist(self, cmd, arglist, minlen=1):
-        r"""Checks whether a non-empty argument list has been specified, and
+        """Checks whether a non-empty argument list has been specified, and
         raises an Exception otherwise.
 
         Parameters
@@ -172,7 +170,7 @@ class Loop(Item):
                 f'Invalid argument list for {cmd}')
 
     def _create_live_datamatrix(self):
-        r"""Builds a live DataMatrix. That is, it takes the original DataMatrix
+        """Builds a live DataMatrix. That is, it takes the original DataMatrix
         and applies all the operations as specified.
 
         Returns
@@ -372,7 +370,7 @@ class Loop(Item):
             self.live_dm = None
 
     def _read_file(self):
-        r"""Reads a source file and raises an exception if this fails.
+        """Reads a source file and raises an exception if this fails.
 
         Returns
         -------

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy import QtWidgets
 
 
 class BaseWidget(QtWidgets.QWidget, BaseSubcomponent):
-    r"""A base class for widgets.
+    """A base class for widgets.
 
     Parameters
     -----------

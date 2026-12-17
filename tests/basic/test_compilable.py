@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -17,7 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import unittest
 import os
 
@@ -38,12 +36,12 @@ class check_compilable(unittest.TestCase):
                 desc:	The full path to the file.
                 type:	[str, unicode]
         """
-        print(u'- %s' % path)
+        print('- %s' % path)
         src = open(path).read()
         usrc = safe_decode(src)
-        if u'\n# NO UNITTEST\n' in usrc:
+        if '\n# NO UNITTEST\n' in usrc:
             return
-        compile(src, u'<string>', u'exec')
+        compile(src, '<string>', 'exec')
 
     def checkFolder(self, root):
 
@@ -61,7 +59,7 @@ class check_compilable(unittest.TestCase):
                 path = os.path.join(dirpath, dirname)
                 self.checkFolder(path)
             for filename in filenames:
-                if not filename.endswith(u'.py'):
+                if not filename.endswith('.py'):
                     continue
                 path = os.path.join(dirpath, filename)
                 self.checkFile(path)
@@ -73,13 +71,13 @@ class check_compilable(unittest.TestCase):
             Checks the syntax of all `.py` source files.
 
         """
-        print(u'Checking whether all files are compilable and valid ...\n')
+        print('Checking whether all files are compilable and valid ...\n')
         for folder in [
-            u'opensesame_plugins',
-            u'opensesame_extensions',
-            u'libqtopensesame',
-            u'libopensesame',
-            u'openexp'
+            'opensesame_plugins',
+            'opensesame_extensions',
+            'libqtopensesame',
+            'libopensesame',
+            'openexp'
             ]:
             self.checkFolder(folder)
 

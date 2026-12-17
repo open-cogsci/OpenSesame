@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from pyqt_code_editor.code_editors import create_editor
 from libqtopensesame.widgets.base_widget import BaseWidget
@@ -42,7 +39,7 @@ class GeneralScriptEditor(BaseWidget):
         self.tab_name = '__general_script__'
 
     def _apply(self):
-        r"""Confirms and applies the script changes."""
+        """Confirms and applies the script changes."""
         resp = QtWidgets.QMessageBox.question(
             self.main_window,
             _('Apply?'),
@@ -55,11 +52,11 @@ class GeneralScriptEditor(BaseWidget):
         self.main_window.regenerate(self.ui.editor.toPlainText())
 
     def on_activate(self):
-        r"""Refreshes the tab when it is activated."""
+        """Refreshes the tab when it is activated."""
         self.refresh()
 
     def refresh(self):
-        r"""Refreshes the contents of the general script."""
+        """Refreshes the contents of the general script."""
         self.extension_manager.fire('open_general_script')
         self.ui.editor.setPlainText(
             self.main_window.experiment.to_string()

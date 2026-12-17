@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_open
 import os
 from qtpy import QtCore, QtWidgets, uic
 from openexp import resources
@@ -25,11 +23,11 @@ from libopensesame.oslogging import oslogger
 
 class BaseComponent:
 
-    r"""A base class for all components, notably dialogs and widgets."""
-    enc = u'utf-8'
+    """A base class for all components, notably dialogs and widgets."""
+    enc = 'utf-8'
 
     def setup(self, main_window, ui=None):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -42,11 +40,11 @@ class BaseComponent:
         """
         self.main_window = self.get_main_window(main_window)
         self.load_ui(ui)
-        if hasattr(self.main_window, u'theme'):
+        if hasattr(self.main_window, 'theme'):
             self.main_window.theme.apply_theme(self)
 
     def load_ui(self, ui=None):
-        r"""Dynamically loads the ui, if any.
+        """Dynamically loads the ui, if any.
 
         Parameters
         ----------
@@ -63,7 +61,7 @@ class BaseComponent:
         except FileNotFoundError:
             # Dot-split the ui id, append a `.ui` extension, and assume it's
             # relative to the resources/ui subfolder.
-            path_list = [u'ui'] + ui.split(u'.')
+            path_list = ['ui'] + ui.split('.')
             try:
                 ui_path = resources[os.path.join(*path_list) + '.ui']
             except FileNotFoundError:
@@ -73,7 +71,7 @@ class BaseComponent:
             self.ui = uic.loadUi(fd, self)
 
     def get_main_window(self, main_window):
-        r"""If the main_window is actually not the main window, but a widget
+        """If the main_window is actually not the main window, but a widget
         that has the main window somewhere above it in the hierarchy, we
         traverse upwards.
 
@@ -90,7 +88,7 @@ class BaseComponent:
         """
         from libqtopensesame.qtopensesame import QtOpenSesame
         while not isinstance(main_window, QtOpenSesame):
-            if hasattr(main_window, u'main_window'):
+            if hasattr(main_window, 'main_window'):
                 _parent = main_window.main_window
             else:
                 _parent = main_window.parent()
@@ -99,7 +97,7 @@ class BaseComponent:
 
     @staticmethod
     def quick_connect(slot, signals):
-        r"""A convenience function to connect many signals to one slot.
+        """A convenience function to connect many signals to one slot.
 
         Parameters
         ----------

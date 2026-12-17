@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -17,30 +15,29 @@ You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
 import math
-from libopensesame.py3compat import *
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Circle as CircleRuntime
 from libqtopensesame.widgets.sketchpad_inspector import Property
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'sketchpad', category=u'item')
+_ = translation_context('sketchpad', category='item')
 
 
 class Circle(BaseElement, CircleRuntime):
 
     EDITABLE_PROPERTIES = [
-        Property(u'name', _(u'Name'), str),
-        Property(u'show_if', _(u'Show if'), str,
-                 widget=u'condition'),
-        Property(u'x', _(u'X'), int, suffix=u' px'),
-        Property(u'y', _(u'Y'), int, suffix=u' px'),
-        Property(u'r', _(u'Radius'), int, min=1,
-                 suffix=u' px'),
-        Property(u'color', _(u'Color'), str,
-                 widget=u'color'),
-        Property(u'penwidth', _(u'Penwidth'), int, min=1,
-                 suffix=u' px'),
-        Property(u'fill', _(u'Fill'), bool),
+        Property('name', _('Name'), str),
+        Property('show_if', _('Show if'), str,
+                 widget='condition'),
+        Property('x', _('X'), int, suffix=' px'),
+        Property('y', _('Y'), int, suffix=' px'),
+        Property('r', _('Radius'), int, min=1,
+                 suffix=' px'),
+        Property('color', _('Color'), str,
+                 widget='color'),
+        Property('penwidth', _('Penwidth'), int, min=1,
+                 suffix=' px'),
+        Property('fill', _('Fill'), bool),
     ]
 
 
@@ -70,13 +67,13 @@ class Circle(BaseElement, CircleRuntime):
             sketchpad.canvas.removeItem(cls.preview)
             return
         properties = {
-            u'x':		cls.pos_start[0],
-            u'y':		cls.pos_start[1],
-            u'r':		cls.radius(pos),
-            u'color': 	sketchpad.current_color(),
-            u'penwidth': sketchpad.current_penwidth(),
-            u'fill': sketchpad.current_fill(),
-            u'show_if': sketchpad.current_show_if()
+            'x':		cls.pos_start[0],
+            'y':		cls.pos_start[1],
+            'r':		cls.radius(pos),
+            'color': 	sketchpad.current_color(),
+            'penwidth': sketchpad.current_penwidth(),
+            'fill': sketchpad.current_fill(),
+            'show_if': sketchpad.current_show_if()
         }
         e = Circle(sketchpad, properties=properties)
         cls.pos_start = None
@@ -106,25 +103,24 @@ class Circle(BaseElement, CircleRuntime):
 
         cls.pos_start = None
 
-    @staticmethod
-    def click(sketchpad, pos):
+    @classmethod
+    def click(cls, sketchpad, pos):
 
-        global pos_start
-        if pos_start is None:
-            pos_start = pos
+        if cls.pos_start is None:
+            cls.pos_start = pos
             return None
         r = cls.radius(pos)
         properties = {
-            u'x':		pos_start[0],
-            u'y':		pos_start[1],
-            u'r':		r,
-            u'color': 	sketchpad.current_color(),
-            u'penwidth': sketchpad.current_penwidth(),
-            u'fill': sketchpad.current_fill(),
-            u'show_if': sketchpad.current_show_if()
+            'x':		cls.pos_start[0],
+            'y':		cls.pos_start[1],
+            'r':		r,
+            'color': 	sketchpad.current_color(),
+            'penwidth': sketchpad.current_penwidth(),
+            'fill': sketchpad.current_fill(),
+            'show_if': sketchpad.current_show_if()
         }
         e = circle(sketchpad, properties=properties)
-        pos_start = None
+        cls.pos_start = None
         return e
 
     @staticmethod

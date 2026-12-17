@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,14 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp._clock.clock import Clock
 from psychopy import core
 
 
 class Psycho(Clock):
 
-    r"""For docstrings, see openexp._clock.clock."""
+    """For docstrings, see openexp._clock.clock."""
     def time(self):
 
         return 1000.*core.getTime()

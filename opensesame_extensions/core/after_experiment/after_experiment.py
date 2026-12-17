@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -19,18 +17,18 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 import time
 import os
 import json
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_read
 from libopensesame.exceptions import UserAborted
 from libqtopensesame.extensions import BaseExtension
 from libopensesame import misc
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'after_experiment', category=u'extension')
+_ = translation_context('after_experiment', category='extension')
 
 
 class AfterExperiment(BaseExtension):
 
     def event_end_experiment(self, ret_val):
-        r"""Handles the end of an experiment.
+        """Handles the end of an experiment.
 
         Parameters
         ----------
@@ -68,44 +66,44 @@ class AfterExperiment(BaseExtension):
             pass
 
     def event_after_experiment_copy_logfile(self):
-        r"""Copies the logfile to the file pool."""
+        """Copies the logfile to the file pool."""
         if self._logfile is None:
             return
         self.main_window.ui.pool_widget.add([self._logfile],
                                             rename=True)
 
     def event_after_experiment_open_logfile_folder(self):
-        r"""Opens the logfile folder."""
+        """Opens the logfile folder."""
         if self._logfile is None:
             return
         misc.open_url(os.path.dirname(self._logfile))
 
     def event_after_experiment_open_logfile(self):
-        r"""Opens the logfile."""
+        """Opens the logfile."""
         if self._logfile is None:
             return
         misc.open_url(self._logfile)
 
     def handle_success(self):
-        r"""Shows a summary after successful completion of the experiment."""
+        """Shows a summary after successful completion of the experiment."""
         logfile = self._logfile
         if logfile is None:
-            logfile = u'Unknown logfile'
-        md = safe_read(self.ext_resource(u'finished.md')) % {
-            u'time': time.ctime(),
-            u'logfile': logfile
+            logfile = 'Unknown logfile'
+        md = safe_read(self.ext_resource('finished.md')) % {
+            'time': time.ctime(),
+            'logfile': logfile
         }
         if self._extra_data_files:
-            md += u'\n' \
-                + _(u'The following extra data files where created:') + u'\n\n'
+            md += '\n' \
+                + _('The following extra data files where created:') + '\n\n'
             for data_file in self._extra_data_files:
-                md += u'- `' + data_file + u'`\n'
-            md += u'\n'
+                md += '- `' + data_file + '`\n'
+            md += '\n'
         self.tabwidget.open_markdown(
-            md, u'os-finished-success', _(u'Finished'))
+            md, 'os-finished-success', _('Finished'))
 
     def handle_exception(self, e):
-        r"""Shows a summary when the experiment was aborted.
+        """Shows a summary when the experiment was aborted.
 
         Parameters
         ----------

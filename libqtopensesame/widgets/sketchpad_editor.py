@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,14 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtGui, QtWidgets
 from libopensesame.exceptions import OSException
 from ..misc.config import cfg
 from ..misc.translate import translation_context
 from ..sketchpad_elements import textline
 from .sketchpad_text_editor import SketchpadTextEditor
-_ = translation_context(u'sketchpad', category=u'item')
+_ = translation_context('sketchpad', category='item')
 
 
 # Handle identifiers. Handles are positioned around the bounding rectangle of
@@ -76,7 +73,7 @@ HANDLE_CURSORS = {
 
 
 def snap(value, grid):
-    r"""Snaps a value to a grid.
+    """Snaps a value to a grid.
 
     Parameters
     ----------
@@ -96,7 +93,7 @@ def snap(value, grid):
 
 
 def _numeric(props, name):
-    r"""Safely extracts a numeric property value.
+    """Safely extracts a numeric property value.
 
     Parameters
     ----------
@@ -118,7 +115,7 @@ def _numeric(props, name):
 
 
 def resize_box(props, handle, dx, dy, min_size=MIN_SIZE):
-    r"""Resizes a box-shaped element (rect, ellipse) by a mouse delta.
+    """Resizes a box-shaped element (rect, ellipse) by a mouse delta.
 
     The edge that is not being dragged stays in place; a minimum size is
     enforced by moving the dragged edge back if necessary.
@@ -141,8 +138,8 @@ def resize_box(props, handle, dx, dy, min_size=MIN_SIZE):
     dict
         A copy of props with updated x, y, w, and h.
     """
-    x, y = props[u'x'], props[u'y']
-    w, h = props[u'w'], props[u'h']
+    x, y = props['x'], props['y']
+    w, h = props['w'], props['h']
     if handle & HANDLE_LEFT:
         if w - dx < min_size:
             x, w = x + w - min_size, min_size
@@ -161,7 +158,7 @@ def resize_box(props, handle, dx, dy, min_size=MIN_SIZE):
 
 
 def radius_from_pos(props, pos):
-    r"""Determines the radius of a circle from a mouse position.
+    """Determines the radius of a circle from a mouse position.
 
     Parameters
     ----------
@@ -175,13 +172,13 @@ def radius_from_pos(props, pos):
     float
         The radius, which is at least MIN_SIZE.
     """
-    dx = pos[0] - props[u'x']
-    dy = pos[1] - props[u'y']
+    dx = pos[0] - props['x']
+    dy = pos[1] - props['y']
     return max(MIN_SIZE, (dx * dx + dy * dy) ** .5)
 
 
 def scale_from_handle(old_scale, rect, handle, pos):
-    r"""Determines the scale of an image from a corner-drag.
+    """Determines the scale of an image from a corner-drag.
 
     The scale is derived from the horizontal distance between the mouse
     position and the edge that stays fixed, so that the image grows and
@@ -215,7 +212,7 @@ def scale_from_handle(old_scale, rect, handle, pos):
 
 
 def rotation_from_pos(center, pos):
-    r"""Determines the rotation of an image from the position of the rotate
+    """Determines the rotation of an image from the position of the rotate
     handle.
 
     The handle sits straight above the center at a rotation of 0, and moves
@@ -241,7 +238,7 @@ def rotation_from_pos(center, pos):
 
 
 def handle_pos(rect, handle):
-    r"""Returns the position of a handle around a rectangle.
+    """Returns the position of a handle around a rectangle.
 
     Parameters
     ----------
@@ -263,7 +260,7 @@ def handle_pos(rect, handle):
 
 
 class SelectionOutline(QtWidgets.QGraphicsItem):
-    r"""A graphics item that draws selection outlines, resize handles, and the
+    """A graphics item that draws selection outlines, resize handles, and the
     hover outline. A single item is used for all decorations, so that they can
     be cheaply removed and re-added whenever the canvas is redrawn."""
 
@@ -278,7 +275,7 @@ class SelectionOutline(QtWidgets.QGraphicsItem):
         self.update_geometry()
 
     def _zoom(self):
-        r"""Returns the current zoom factor of the view, or 1 if there is no
+        """Returns the current zoom factor of the view, or 1 if there is no
         view."""
         if self.scene() is None:
             return 1.
@@ -289,7 +286,7 @@ class SelectionOutline(QtWidgets.QGraphicsItem):
         return zoom if zoom > 0 else 1.
 
     def update_geometry(self):
-        r"""Recomputes the outlines and handles from the current selection."""
+        """Recomputes the outlines and handles from the current selection."""
         self.prepareGeometryChange()
         self._rects = []
         self._handles = []
@@ -361,7 +358,7 @@ class SelectionOutline(QtWidgets.QGraphicsItem):
                                                size, size))
 
     def handle_at(self, pos):
-        r"""Returns the handle at a position, or None.
+        """Returns the handle at a position, or None.
 
         Parameters
         ----------
@@ -381,7 +378,7 @@ class SelectionOutline(QtWidgets.QGraphicsItem):
 
 
 class SketchpadEditor(QtCore.QObject):
-    r"""The interaction controller of the sketchpad.
+    """The interaction controller of the sketchpad.
 
     The editor owns all interaction state: the active tool, the selection, and
     any move/ resize/ rotate operation that is in progress. The canvas
@@ -449,7 +446,7 @@ class SketchpadEditor(QtCore.QObject):
 
     @property
     def selection(self):
-        r"""The currently selected elements."""
+        """The currently selected elements."""
         return [element for element in self.sketchpad.elements if element.selected]
 
     @property
@@ -459,7 +456,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Decoration management ---------------------------------------------
 
     def attach_decorations(self):
-        r"""Adds the selection decorations to the scene."""
+        """Adds the selection decorations to the scene."""
         if self.outline.scene() is not self.canvas:
             self.canvas.addItem(self.outline)
         if self._view is None:
@@ -478,7 +475,7 @@ class SketchpadEditor(QtCore.QObject):
                 self._text_editor.cancelled.connect(self.refresh)                         
 
     def detach_decorations(self):
-        r"""Removes the selection decorations from the scene, without deleting
+        """Removes the selection decorations from the scene, without deleting
         them. This is necessary before the scene is cleared, because a clear()
         deletes all items that it contains."""
         if self.outline.scene() is self.canvas:
@@ -487,13 +484,13 @@ class SketchpadEditor(QtCore.QObject):
             self.canvas.removeItem(self._marquee_item)
 
     def refresh(self):
-        r"""Rebuilds the selection decorations after the canvas has been
+        """Rebuilds the selection decorations after the canvas has been
         redrawn."""
         self.attach_decorations()
         self.outline.update_geometry()
 
     def hide_edited_element(self):
-        r"""Hides the element that is being edited in place, if any.
+        """Hides the element that is being edited in place, if any.
 
         A canvas redraw recreates all graphics items, including that of the
         element being edited, and the new item is visible by default. This is
@@ -505,7 +502,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Tool management ---------------------------------------------------
 
     def set_tool(self, tool):
-        r"""Activates a tool.
+        """Activates a tool.
 
         Parameters
         ----------
@@ -520,11 +517,11 @@ class SketchpadEditor(QtCore.QObject):
         self.tool_changed.emit(tool)
 
     def _cancel_tool(self):
-        r"""Cancels a drawing operation, and clears the class-level state that
+        """Cancels a drawing operation, and clears the class-level state that
         the element tools use for their preview."""
         if not self._tool_active or self.tool is None:
             return
-        preview = getattr(self.tool, u'preview', None)
+        preview = getattr(self.tool, 'preview', None)
         if preview is not None:
             try:
                 self.canvas.removeItem(preview)
@@ -538,7 +535,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Geometry ----------------------------------------------------------
 
     def element_rect(self, element):
-        r"""Returns the bounding rectangle of an element in scene coordinates.
+        """Returns the bounding rectangle of an element in scene coordinates.
 
         The rectangle is derived from the element's properties where possible,
         so that it is stable and crisp, and falls back to the bounding
@@ -556,16 +553,16 @@ class SketchpadEditor(QtCore.QObject):
             The bounding rectangle.
         """
         props = element.properties
-        x, y = _numeric(props, u'x'), _numeric(props, u'y')
-        w, h = _numeric(props, u'w'), _numeric(props, u'h')
-        r = _numeric(props, u'r')
+        x, y = _numeric(props, 'x'), _numeric(props, 'y')
+        w, h = _numeric(props, 'w'), _numeric(props, 'h')
+        r = _numeric(props, 'r')
         if x is not None and y is not None:
             if w is not None and h is not None:
                 return QtCore.QRectF(x, y, w, h)
             if r is not None:
                 return QtCore.QRectF(x - r, y - r, 2 * r, 2 * r)
-        x1, y1 = _numeric(props, u'x1'), _numeric(props, u'y1')
-        x2, y2 = _numeric(props, u'x2'), _numeric(props, u'y2')
+        x1, y1 = _numeric(props, 'x1'), _numeric(props, 'y1')
+        x2, y2 = _numeric(props, 'x2'), _numeric(props, 'y2')
         if None not in (x1, y1, x2, y2):
             return QtCore.QRectF(QtCore.QPointF(x1, y1),
                                  QtCore.QPointF(x2, y2)).normalized()
@@ -584,7 +581,7 @@ class SketchpadEditor(QtCore.QObject):
         return QtCore.QRectF()
 
     def handles_for(self, element, rect):
-        r"""Returns the handles that apply to an element.
+        """Returns the handles that apply to an element.
 
         The handles are derived from the element's properties, and therefore
         from the options that the element supports: box-shaped elements get
@@ -605,26 +602,26 @@ class SketchpadEditor(QtCore.QObject):
             A list of (handle_id, (x, y)) tuples.
         """
         props = element.properties
-        if _numeric(props, u'w') is not None and _numeric(props, u'h') is not None:
+        if _numeric(props, 'w') is not None and _numeric(props, 'h') is not None:
             return [(handle, handle_pos(rect, handle)) for handle in (
                 HANDLE_TOP_LEFT, HANDLE_TOP_RIGHT, HANDLE_BOTTOM_LEFT,
                 HANDLE_BOTTOM_RIGHT, HANDLE_TOP, HANDLE_BOTTOM, HANDLE_LEFT,
                 HANDLE_RIGHT)]
-        if _numeric(props, u'r') is not None:
+        if _numeric(props, 'r') is not None:
             return [(HANDLE_RADIUS, (rect.right(), rect.center().y()))]
-        if None not in (_numeric(props, u'x1'), _numeric(props, u'y1'),
-                        _numeric(props, u'x2'), _numeric(props, u'y2')):
+        if None not in (_numeric(props, 'x1'), _numeric(props, 'y1'),
+                        _numeric(props, 'x2'), _numeric(props, 'y2')):
             return [
-                (HANDLE_ENDPOINT_1, (props[u'x1'], props[u'y1'])),
-                (HANDLE_ENDPOINT_2, (props[u'x2'], props[u'y2']))
+                (HANDLE_ENDPOINT_1, (props['x1'], props['y1'])),
+                (HANDLE_ENDPOINT_2, (props['x2'], props['y2']))
             ]
-        if _numeric(props, u'scale') is not None:
+        if _numeric(props, 'scale') is not None:
             handles = [
                 (handle, handle_pos(rect, handle)) for handle in (
                     HANDLE_TOP_LEFT, HANDLE_TOP_RIGHT, HANDLE_BOTTOM_LEFT,
                     HANDLE_BOTTOM_RIGHT)
             ]
-            if _numeric(props, u'rotation') is not None:
+            if _numeric(props, 'rotation') is not None:
                 zoom = self.outline._zoom()
                 handles.append(
                     (HANDLE_ROTATE, (rect.center().x(),
@@ -636,7 +633,7 @@ class SketchpadEditor(QtCore.QObject):
 
     @staticmethod
     def _to_point(pos):
-        r"""Normalizes a position to a QPointF.
+        """Normalizes a position to a QPointF.
 
         Parameters
         ----------
@@ -652,15 +649,15 @@ class SketchpadEditor(QtCore.QObject):
         return QtCore.QPointF(pos[0], pos[1])
 
     def _item_element(self, item):
-        r"""Returns the element that a graphics item belongs to, or None."""
+        """Returns the element that a graphics item belongs to, or None."""
         if item is self.outline or item is self._marquee_item:
             return None
         if item.group() is not None:
             item = item.group()
-        return getattr(item, u'element', None)
+        return getattr(item, 'element', None)
 
     def element_at(self, pos):
-        r"""Returns the topmost element at a position, or None.
+        """Returns the topmost element at a position, or None.
 
         Elements are hit-tested with a tolerance of
         cfg.sketchpad_select_tolerance screen pixels (scaled by the zoom
@@ -699,7 +696,7 @@ class SketchpadEditor(QtCore.QObject):
 
     @staticmethod
     def _item_contains(item, pos, tolerance=0):
-        r"""Indicates whether a graphics item encompasses a scene position, with
+        """Indicates whether a graphics item encompasses a scene position, with
         a tolerance that follows the item's shape.
 
         The test is a plain containment test on the item's shape and on the
@@ -742,7 +739,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Mouse interaction -------------------------------------------------
 
     def mouse_press(self, pos, modifiers, button):
-        r"""Processes a mouse press.
+        """Processes a mouse press.
 
         Parameters
         ----------
@@ -799,7 +796,7 @@ class SketchpadEditor(QtCore.QObject):
         self._begin_move((pos[0], pos[1]), alt)
 
     def mouse_move(self, pos, modifiers, buttons):
-        r"""Processes a mouse move.
+        """Processes a mouse move.
 
         Parameters
         ----------
@@ -834,7 +831,7 @@ class SketchpadEditor(QtCore.QObject):
         self._emit_status()
         
     def mouse_double_click(self, pos, modifiers, button):
-        r"""Processes a mouse double-click.
+        """Processes a mouse double-click.
 
         Parameters
         ----------
@@ -852,7 +849,7 @@ class SketchpadEditor(QtCore.QObject):
                 return        
 
     def _do_op(self, pos, alt):
-        r"""Dispatches a move event for the operation that is in progress. The
+        """Dispatches a move event for the operation that is in progress. The
         position is a raw (x, y) tuple."""
         pos = (pos.x(), pos.y())
         if self._op == EDIT_MOVE:
@@ -861,7 +858,7 @@ class SketchpadEditor(QtCore.QObject):
             self._do_handle_edit(pos, alt)
 
     def mouse_release(self, pos, modifiers, button):
-        r"""Processes a mouse release.
+        """Processes a mouse release.
 
         Parameters
         ----------
@@ -889,7 +886,7 @@ class SketchpadEditor(QtCore.QObject):
         self._apply_cursor(pos)
 
     def _snap_tuple(self, pos, alt):
-        r"""Snaps a position to the grid (unless snapping is disabled) and
+        """Snaps a position to the grid (unless snapping is disabled) and
         returns it as a plain (x, y) tuple.
 
         Parameters
@@ -913,8 +910,8 @@ class SketchpadEditor(QtCore.QObject):
         return x, y
 
     def _tool_snaps(self):
-        r"""Indicates whether the active tool should snap to the grid."""
-        return getattr(self.tool, u'snaps', True)
+        """Indicates whether the active tool should snap to the grid."""
+        return getattr(self.tool, 'snaps', True)
 
     # --- Tools -------------------------------------------------------------
 
@@ -935,7 +932,7 @@ class SketchpadEditor(QtCore.QObject):
             self._add_element(element)
 
     def _add_element(self, element):
-        r"""Adds a newly drawn element and selects it.
+        """Adds a newly drawn element and selects it.
 
         The element is appended directly, and the selection is routed through
         select(), so that the selection outline, the inspector, and the
@@ -956,7 +953,7 @@ class SketchpadEditor(QtCore.QObject):
             self.sketchpad.sketchpad_widget.select_pointer_tool()
 
     def _text_committed(self):
-        r"""Redraws after the in-place text editor has committed its text.
+        """Redraws after the in-place text editor has committed its text.
 
         The redraw is safe to do synchronously: canvas.clear() nulls all
         dangling graphics_item references before deleting items, so a redraw
@@ -967,7 +964,7 @@ class SketchpadEditor(QtCore.QObject):
             # because the experiment was regenerated or another file was
             # opened.
             return
-        if self.canvas is not getattr(self.sketchpad, u'canvas', None):
+        if self.canvas is not getattr(self.sketchpad, 'canvas', None):
             return
         self.sketchpad.draw()
         self.refresh()
@@ -976,7 +973,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Selection ---------------------------------------------------------
 
     def select(self, elements, add=False, silent=False):
-        r"""Changes the selection.
+        """Changes the selection.
 
         Parameters
         ----------
@@ -1000,11 +997,11 @@ class SketchpadEditor(QtCore.QObject):
         self.refresh()
 
     def select_all(self):
-        r"""Selects all elements."""
+        """Selects all elements."""
         self.select(list(self.sketchpad.elements))
 
     def remove_selection(self):
-        r"""Removes the selected elements."""
+        """Removes the selected elements."""
         selection = self.selection
         if not selection:
             return
@@ -1014,7 +1011,7 @@ class SketchpadEditor(QtCore.QObject):
         self.sketchpad.draw()
 
     def stale_elements(self):
-        r"""Returns the elements that the editor still refers to, but that are
+        """Returns the elements that the editor still refers to, but that are
         no longer part of the sketchpad, for example because they were just
         removed.
 
@@ -1028,7 +1025,7 @@ class SketchpadEditor(QtCore.QObject):
                 if element is not None and id(element) not in ids]
 
     def _forget_stale(self):
-        r"""Drops references to elements that are no longer part of the
+        """Drops references to elements that are no longer part of the
         sketchpad, so that the editor never touches a deleted graphics item.
         """
         for element in self.stale_elements():
@@ -1049,7 +1046,7 @@ class SketchpadEditor(QtCore.QObject):
         self._grab_positions = {
             id(element): {
                 var: val for var, val in element.properties.items()
-                if var in (u'x', u'y', u'x1', u'y1', u'x2', u'y2')
+                if var in ('x', 'y', 'x1', 'y1', 'x2', 'y2')
                 and _numeric(element.properties, var) is not None
             }
             for element in self.selection
@@ -1075,7 +1072,7 @@ class SketchpadEditor(QtCore.QObject):
         for element in self.selection:
             orig = self._grab_positions.get(id(element), {})
             for var, val in orig.items():
-                if var in (u'x', u'x1', u'x2'):
+                if var in ('x', 'x1', 'x2'):
                     element.properties[var] = snap(val + dx, grid)
                 else:
                     element.properties[var] = snap(val + dy, grid)
@@ -1087,7 +1084,7 @@ class SketchpadEditor(QtCore.QObject):
         self.geometry_changed.emit()
 
     def _translate_item(self, element, dx, dy):
-        r"""Moves an element's graphics item by a delta, without redrawing.
+        """Moves an element's graphics item by a delta, without redrawing.
 
         Parameters
         ----------
@@ -1136,7 +1133,7 @@ class SketchpadEditor(QtCore.QObject):
         self._op_center = (rect.center().x(), rect.center().y())
         if handle == HANDLE_ROTATE:
             self._op = EDIT_ROTATE
-        elif _numeric(element.properties, u'scale') is not None:
+        elif _numeric(element.properties, 'scale') is not None:
             self._op = EDIT_SCALE
         else:
             self._op = EDIT_RESIZE
@@ -1146,28 +1143,28 @@ class SketchpadEditor(QtCore.QObject):
         element = self._op_element
         props = self._op_props
         if self._op == EDIT_ROTATE:
-            element.properties[u'rotation'] = rotation_from_pos(
+            element.properties['rotation'] = rotation_from_pos(
                 self._op_center, pos)
         elif self._op == EDIT_SCALE:
             # The rectangle at the start of the operation is used, because the
             # current rectangle already reflects the new scale and would
             # otherwise feed back into the scale calculation.
-            element.properties[u'scale'] = scale_from_handle(
-                props[u'scale'], self._op_rect, self._op_handle, pos)
+            element.properties['scale'] = scale_from_handle(
+                props['scale'], self._op_rect, self._op_handle, pos)
         elif self._op_handle in (HANDLE_ENDPOINT_1, HANDLE_ENDPOINT_2):
-            prefix = u'1' if self._op_handle == HANDLE_ENDPOINT_1 else u'2'
+            prefix = '1' if self._op_handle == HANDLE_ENDPOINT_1 else '2'
             # Like the radius handle, endpoints snap to the grid, unless
             # snapping is disabled with Alt.
             x, y = pos
             if not alt:
                 x, y = snap(x, self.canvas.grid), snap(y, self.canvas.grid)
-            element.properties[u'x%s' % prefix] = x
-            element.properties[u'y%s' % prefix] = y
+            element.properties['x%s' % prefix] = x
+            element.properties['y%s' % prefix] = y
         elif self._op_handle == HANDLE_RADIUS:
             r = radius_from_pos(props, pos)
             if not alt:
                 r = snap(r, self.canvas.grid)
-            element.properties[u'r'] = max(MIN_SIZE, r)
+            element.properties['r'] = max(MIN_SIZE, r)
         else:
             dx, dy = pos[0] - self._grab_pos[0], pos[1] - self._grab_pos[1]
             if not alt:
@@ -1175,15 +1172,15 @@ class SketchpadEditor(QtCore.QObject):
                 # delta, so that the edge lands exactly on the grid.
                 grid = self.canvas.grid
                 if self._op_handle & (HANDLE_LEFT | HANDLE_RIGHT):
-                    edge = (props[u'x'] if self._op_handle & HANDLE_LEFT
-                            else props[u'x'] + props[u'w']) + dx
-                    dx = snap(edge, grid) - (props[u'x'] if self._op_handle & HANDLE_LEFT
-                                               else props[u'x'] + props[u'w'])
+                    edge = (props['x'] if self._op_handle & HANDLE_LEFT
+                            else props['x'] + props['w']) + dx
+                    dx = snap(edge, grid) - (props['x'] if self._op_handle & HANDLE_LEFT
+                                               else props['x'] + props['w'])
                 if self._op_handle & (HANDLE_TOP | HANDLE_BOTTOM):
-                    edge = (props[u'y'] if self._op_handle & HANDLE_TOP
-                            else props[u'y'] + props[u'h']) + dy
-                    dy = snap(edge, grid) - (props[u'y'] if self._op_handle & HANDLE_TOP
-                                               else props[u'y'] + props[u'h'])
+                    edge = (props['y'] if self._op_handle & HANDLE_TOP
+                            else props['y'] + props['h']) + dy
+                    dy = snap(edge, grid) - (props['y'] if self._op_handle & HANDLE_TOP
+                                               else props['y'] + props['h'])
             element.properties.update(
                 resize_box(props, self._op_handle, dx, dy))
         self.sketchpad.draw()
@@ -1225,7 +1222,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Hover and cursors -------------------------------------------------
 
     def _update_hover(self, pos):
-        r"""Updates the hover state for a position, and returns the element under
+        """Updates the hover state for a position, and returns the element under
         it (or None). The result can be passed on to _apply_cursor(), so that
         a mouse move requires only one hit test.
 
@@ -1246,7 +1243,7 @@ class SketchpadEditor(QtCore.QObject):
 
     def _tool_cursor(self):
         if self.tool is None:
-            return QtGui.QCursor(self.theme.qpixmap(u'os-pointer', size=32),
+            return QtGui.QCursor(self.theme.qpixmap('os-pointer', size=32),
                                  8, 4)
         cursor = self.tool.cursor()
         if isinstance(cursor, tuple):
@@ -1256,7 +1253,7 @@ class SketchpadEditor(QtCore.QObject):
         return QtGui.QCursor(cursor)
 
     def _apply_cursor(self, pos, element=Ellipsis):
-        r"""Sets the cursor for a position.
+        """Sets the cursor for a position.
 
         Parameters
         ----------
@@ -1312,7 +1309,7 @@ class SketchpadEditor(QtCore.QObject):
         self.refresh()
 
     def key_press(self, event):
-        r"""Processes a key press.
+        """Processes a key press.
 
         Parameters
         ----------
@@ -1373,7 +1370,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Clipboard and z-order ---------------------------------------------
 
     def duplicate(self):
-        r"""Duplicates the selected elements."""
+        """Duplicates the selected elements."""
         self._paste_scripts([element.to_string() for element in self.selection])
 
     def _paste_scripts(self, scripts):
@@ -1381,7 +1378,7 @@ class SketchpadEditor(QtCore.QObject):
         elements = []
         for script in scripts:
             cmd, arglist, kwdict = self.sketchpad.syntax.parse_cmd(script)
-            if cmd != u'draw' or not arglist:
+            if cmd != 'draw' or not arglist:
                 continue
             element_class = getattr(module, arglist[0], None)
             if element_class is None:
@@ -1391,8 +1388,8 @@ class SketchpadEditor(QtCore.QObject):
             except OSException:
                 continue
             # Names must be unique, so the name is not copied
-            if u'name' in element.properties:
-                element.properties[u'name'] = u''
+            if 'name' in element.properties:
+                element.properties['name'] = ''
             element.move(cfg.sketchpad_paste_offset, cfg.sketchpad_paste_offset)
             self.sketchpad.elements.append(element)
             elements.append(element)
@@ -1402,23 +1399,23 @@ class SketchpadEditor(QtCore.QObject):
         self.sketchpad.draw()
 
     def raise_to_front(self):
-        r"""Moves the selected elements to the front."""
+        """Moves the selected elements to the front."""
         try:
             z_index = self.sketchpad.min_z_index() - 1
         except ValueError:
             return
         for element in self.selection:
-            element.properties[u'z_index'] = z_index
+            element.properties['z_index'] = z_index
         self.sketchpad.draw()
 
     def lower_to_bottom(self):
-        r"""Moves the selected elements to the back."""
+        """Moves the selected elements to the back."""
         try:
             z_index = self.sketchpad.max_z_index() + 1
         except ValueError:
             return
         for element in self.selection:
-            element.properties[u'z_index'] = z_index
+            element.properties['z_index'] = z_index
         self.sketchpad.draw()
 
     # --- Status and cancellation -------------------------------------------
@@ -1428,30 +1425,30 @@ class SketchpadEditor(QtCore.QObject):
 
     def _status_text(self):
         if self._last_pos is None:
-            return u''
-        text = u'%d,%d' % (round(self._last_pos[0]), round(self._last_pos[1]))
+            return ''
+        text = '%d,%d' % (round(self._last_pos[0]), round(self._last_pos[1]))
         if self._op_element is not None:
             rect = self.element_rect(self._op_element)
             if self._op == EDIT_ROTATE:
-                text += u'  ·  %d°' % round(
-                    self._op_element.properties.get(u'rotation', 0))
+                text += '  ·  %d°' % round(
+                    self._op_element.properties.get('rotation', 0))
             elif self._op in (EDIT_RESIZE, EDIT_SCALE):
-                text += u'  ·  %d×%d' % (round(rect.width()),
+                text += '  ·  %d×%d' % (round(rect.width()),
                                          round(rect.height()))
         elif self._op == EDIT_MOVE and self.selection:
             props = self.selection[0].properties
-            x = _numeric(props, u'x')
+            x = _numeric(props, 'x')
             if x is None:
-                x = _numeric(props, u'x1')
-                y = _numeric(props, u'y1')
+                x = _numeric(props, 'x1')
+                y = _numeric(props, 'y1')
             else:
-                y = _numeric(props, u'y')
+                y = _numeric(props, 'y')
             if x is not None and y is not None:
-                text += u'  ·  %d,%d' % (round(x), round(y))
+                text += '  ·  %d,%d' % (round(x), round(y))
         return text
 
     def cancel(self):
-        r"""Cancels the operation that is in progress, restoring the elements
+        """Cancels the operation that is in progress, restoring the elements
         to their state before the operation started."""
         if self._op == EDIT_MARQUEE:
             if self._marquee_item.scene() is self.canvas:
@@ -1480,7 +1477,7 @@ class SketchpadEditor(QtCore.QObject):
     # --- Events ------------------------------------------------------------
 
     def eventFilter(self, obj, event):
-        r"""Cancels the operation in progress when the view loses focus, so
+        """Cancels the operation in progress when the view loses focus, so
         that a drag is never left in a half-finished state. The in-place text
         editor is a child of the viewport and takes focus while it is open, so
         focus changes caused by the text editor itself are ignored."""

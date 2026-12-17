@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.dialogs.text_input import TextInput
-_ = translation_context(u'logger', category=u'item')
+_ = translation_context('logger', category='item')
 
 
 class LoggerWidget(BaseWidget):
@@ -34,7 +31,7 @@ class LoggerWidget(BaseWidget):
     """
     
     def __init__(self, logger):
-        super().__init__(logger.main_window, ui=u'widgets.logger')
+        super().__init__(logger.main_window, ui='widgets.logger')
         self.logger = logger
 
     def update(self):

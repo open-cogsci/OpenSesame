@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,14 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy import QtCore, QtWidgets
 
 
 class BaseDialog(QtWidgets.QDialog, BaseSubcomponent):
 
-    r"""A base class for dialogs."""
+    """A base class for dialogs."""
     def __init__(self, main_window, ui=None, *arglist, **kwdict):
         """
         desc:

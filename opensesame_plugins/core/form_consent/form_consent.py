@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,11 +14,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp.canvas import Canvas
 from ..form_base.form_base import FormBase
 
-default_script = u"""
+default_script = """
 __form_text__
 You are about to participate in an experiment.
 
@@ -48,21 +45,21 @@ widget 1 3 1 1 button text={decline_text}
 
 class FormConsent(FormBase):
 
-    initial_view = u'controls'
+    initial_view = 'controls'
 
     def __init__(self, name, experiment, string=None):
-        if string is None or string.strip() == u'':
+        if string is None or string.strip() == '':
             string = default_script
         super().__init__(name, experiment, string)
 
     def run(self):
         while True:
             super().run()
-            if self.var.get(u'checkbox_status') == \
-                    self.var.get(u'checkbox_text') and \
-                    self.var.get(u'accept_status') == u'yes':
+            if self.var.get('checkbox_status') == \
+                    self.var.get('checkbox_text') and \
+                    self.var.get('accept_status') == 'yes':
                 break
             c = Canvas(self.experiment)
-            c.text(self.var.get(u'decline_message'))
+            c.text(self.var.get('decline_message'))
             c.show()
             self.clock.sleep(5000)

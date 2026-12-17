@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from pygame.locals import *
 import pygame
 from openexp._sampler.sampler import Sampler
@@ -36,31 +33,31 @@ import pygame.mixer as mixer
 
 class Legacy(Sampler):
 
-    r"""This is a sampler backend built on top of PyGame. For function
+    """This is a sampler backend built on top of PyGame. For function
     specifications and docstrings, see `openexp._sampler.sampler`.
     """
     # The settings variable is used by the GUI to provide a list of back-end
     # settings
     settings = {
-        u"sound_buf_size": {
-            u"name": u"Sound buffer size",
-            u"description": u"Size of the sound buffer (increase if playback is choppy)",
-            u"default": 1024
+        "sound_buf_size": {
+            "name": "Sound buffer size",
+            "description": "Size of the sound buffer (increase if playback is choppy)",
+            "default": 1024
         },
-        u"sound_freq": {
-            u"name": u"Sampling frequency",
-            u"description": u"Determines the sampling rate",
-            u"default": 48000
+        "sound_freq": {
+            "name": "Sampling frequency",
+            "description": "Determines the sampling rate",
+            "default": 48000
         },
-        u"sound_sample_size": {
-            u"name": u"Sample size",
-            u"description": u"Determines the bith depth (negative = signed)",
-            u"default": -16
+        "sound_sample_size": {
+            "name": "Sample size",
+            "description": "Determines the bith depth (negative = signed)",
+            "default": -16
         },
         "sound_channels": {
-            u"name": u"The number of sound channels",
-            u"description": u"1 = mono, 2 = stereo",
-            u"default": 2
+            "name": "The number of sound channels",
+            "description": "1 = mono, 2 = stereo",
+            "default": 2
         },
     }
 
@@ -79,17 +76,17 @@ class Legacy(Sampler):
 
     def set_config(self, **cfg):
 
-        if u'duration' in cfg and cfg[u'duration'] is None:
-            cfg[u'duration'] = 0
-        if u'fade_in' in cfg and cfg[u'fade_in'] is None:
-            cfg[u'fade_in'] = 0
+        if 'duration' in cfg and cfg['duration'] is None:
+            cfg['duration'] = 0
+        if 'fade_in' in cfg and cfg['fade_in'] is None:
+            cfg['fade_in'] = 0
         Sampler.set_config(self, **cfg)
-        if u'volume' in cfg:
-            self.sound.set_volume(cfg[u'volume'])
-        if u'pitch' in cfg:
-            self.adjust_pitch(cfg[u'pitch'])
-        if u'pan' in cfg:
-            self.adjust_pan(cfg[u'pan'])
+        if 'volume' in cfg:
+            self.sound.set_volume(cfg['volume'])
+        if 'pitch' in cfg:
+            self.adjust_pitch(cfg['pitch'])
+        if 'pan' in cfg:
+            self.adjust_pan(cfg['pan'])
 
     def adjust_pitch(self, p):
 
@@ -105,14 +102,14 @@ class Legacy(Sampler):
         for i in range(int(float(len(buf)) / p)):
             _buf.append(buf[int(float(i) * p)])
         self.sound = pygame.sndarray.make_sound(
-            numpy.array(_buf, dtype=u"int16"))
+            numpy.array(_buf, dtype="int16"))
 
     def adjust_pan(self, p):
 
         # On Android, numpy does not exist and this is not supported
         if numpy is None:
             return
-        if type(p) not in (int, float) and p not in (u"left", u"right"):
+        if type(p) not in (int, float) and p not in ("left", "right"):
             raise InvalidValue(
                 f'pan should be a number, "left" or "right", not {p}')
         if p == 0:
@@ -176,11 +173,11 @@ class Legacy(Sampler):
     def init_sound(experiment):
 
         oslogger.info(
-            u"sampling freq = %d, buffer size = %d"
+            "sampling freq = %d, buffer size = %d"
             % (experiment.var.sound_freq, experiment.var.sound_buf_size)
         )
-        if hasattr(mixer, u'get_init') and mixer.get_init():
-            oslogger.warning(u'mixer already initialized, closing')
+        if hasattr(mixer, 'get_init') and mixer.get_init():
+            oslogger.warning('mixer already initialized, closing')
             pygame.mixer.quit()
         mixer.pre_init(experiment.var.sound_freq,
                        experiment.var.sound_sample_size,
@@ -189,7 +186,7 @@ class Legacy(Sampler):
         try:
             mixer.init()
         except pygame.error:
-            oslogger.error(u'failed to initialize mixer')
+            oslogger.error('failed to initialize mixer')
 
     @staticmethod
     def close_sound(experiment):

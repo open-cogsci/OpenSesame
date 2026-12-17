@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import random
 import math
 # The classes below are unused, but imported so that they are available in the
@@ -107,7 +104,7 @@ def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
 
 
 def Form(*args, **kwargs) -> RuntimeForm:
-    r"""A factory function that creates a new `Form` object. For a
+    """A factory function that creates a new `Form` object. For a
     description
     of possible keywords, see:
 
@@ -131,7 +128,7 @@ def Form(*args, **kwargs) -> RuntimeForm:
 
 
 def Canvas(auto_prepare=True, **style_args) -> BaseCanvas:
-    r"""A factory function that creates a new `Canvas` object. For a
+    """A factory function that creates a new `Canvas` object. For a
     description of possible keywords, see:
 
     - %link:manual/python/canvas%
@@ -153,7 +150,7 @@ def Canvas(auto_prepare=True, **style_args) -> BaseCanvas:
 
 
 def Keyboard(**resp_args) -> BaseKeyboard:
-    r"""A factory function that creates a new `Keyboard` object. For a
+    """A factory function that creates a new `Keyboard` object. For a
     description of possible keywords, see:
 
     - %link:manual/python/keyboard%
@@ -173,7 +170,7 @@ def Keyboard(**resp_args) -> BaseKeyboard:
 
 
 def Mouse(**resp_args) -> BaseMouse:
-    r"""A factory function that creates a new `Mouse` object. For a
+    """A factory function that creates a new `Mouse` object. For a
     description
     of possible keywords, see:
 
@@ -194,7 +191,7 @@ def Mouse(**resp_args) -> BaseMouse:
 
 
 def Sampler(src, **playback_args) -> BaseSampler:
-    r"""A factory function that creates a new `Sampler` object. For a
+    """A factory function that creates a new `Sampler` object. For a
     description of possible keywords, see:
 
     - %link:manual/python/sampler%
@@ -254,7 +251,7 @@ def Synth(osc="sine", freq=440, length=100, attack=0, decay=5,
 
 
 def copy_sketchpad(name) -> BaseCanvas:
-    r"""Returns a copy of a `sketchpad`'s canvas.
+    """Returns a copy of a `sketchpad`'s canvas.
 
     Parameters
     ----------
@@ -277,7 +274,7 @@ def copy_sketchpad(name) -> BaseCanvas:
 
 
 def reset_feedback():
-    r"""Resets all feedback variables to their initial state.
+    """Resets all feedback variables to their initial state.
 
     Examples
     --------
@@ -287,7 +284,7 @@ def reset_feedback():
 
 
 def set_subject_nr(nr):
-    r"""Sets the subject number and parity (even/ odd). This function is called
+    """Sets the subject number and parity (even/ odd). This function is called
     automatically when an experiment is started, so you only need to call it
     yourself if you overwrite the subject number that was specified when the
     experiment was launched.
@@ -307,7 +304,7 @@ def set_subject_nr(nr):
 
 
 def sometimes(p=.5) -> float:
-    r"""Returns True with a certain probability. (For more advanced
+    """Returns True with a certain probability. (For more advanced
     randomization, use the Python `random` module.)
 
     Parameters
@@ -334,12 +331,12 @@ def sometimes(p=.5) -> float:
 
 
 def pause():
-    r"""Pauses the experiment."""
+    """Pauses the experiment."""
     experiment.pause()
 
 
 def register_cleanup_function(fnc):
-    r"""Registers a clean-up function, which is executed when the experiment
+    """Registers a clean-up function, which is executed when the experiment
     ends. Clean-up functions are executed at the very end, after the display,
     sound device, and log file have been closed. Clean-up functions are also
     executed when the experiment crashes.
@@ -354,7 +351,7 @@ def register_cleanup_function(fnc):
 
 
 def xy_from_polar(rho, phi, pole=(0, 0)) -> tuple[float, float]:
-    r"""Converts polar coordinates (distance, angle) to Cartesian coordinates
+    """Converts polar coordinates (distance, angle) to Cartesian coordinates
     (x, y).
 
     Parameters
@@ -398,7 +395,7 @@ def xy_from_polar(rho, phi, pole=(0, 0)) -> tuple[float, float]:
 
 
 def xy_to_polar(x, y, pole=(0, 0)) -> tuple[float, float]:
-    r"""Converts Cartesian coordinates (x, y) to polar coordinates (distance,
+    """Converts Cartesian coordinates (x, y) to polar coordinates (distance,
     angle).
 
     Parameters
@@ -439,7 +436,7 @@ def xy_to_polar(x, y, pole=(0, 0)) -> tuple[float, float]:
 
 
 def xy_distance(x1, y1, x2, y2) -> float:
-    r"""Gives the distance between two points.
+    """Gives the distance between two points.
 
     Parameters
     ----------
@@ -468,7 +465,7 @@ def xy_distance(x1, y1, x2, y2) -> float:
 
 
 def xy_circle(n, rho, phi0=0, pole=(0, 0)) -> list[tuple[float, float]]:
-    r"""Generates a list of points (x,y coordinates) in a circle. This can be
+    """Generates a list of points (x,y coordinates) in a circle. This can be
     used to draw stimuli in a circular arrangement.
 
     Parameters
@@ -517,7 +514,7 @@ def xy_circle(n, rho, phi0=0, pole=(0, 0)) -> list[tuple[float, float]]:
 
 
 def xy_grid(n, spacing, pole=(0, 0)) -> list[tuple[float, float]]:
-    r"""Generates a list of points (x,y coordinates) in a grid. This can be
+    """Generates a list of points (x,y coordinates) in a grid. This can be
     used to draw stimuli in a grid arrangement.
 
     Parameters
@@ -581,7 +578,7 @@ def xy_grid(n, spacing, pole=(0, 0)) -> list[tuple[float, float]]:
 
 
 def xy_random(n, width, height, min_dist=0, pole=(0, 0)) -> list[tuple[float, float]]:
-    r"""Generates a list of random points (x,y coordinates) with a minimum
+    """Generates a list of random points (x,y coordinates) with a minimum
     spacing between each pair of points. This function will raise an
     Exception when the coordinate list cannot be generated,  typically because
     there are too many points, the min_dist is set too high, or the width or

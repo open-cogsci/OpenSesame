@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -23,7 +21,7 @@ import time
 from libopensesame import misc
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import osexception
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode, safe_open, safe_yaml_load
 
 # Caching variables
 _plugin_dict = {}
@@ -33,12 +31,12 @@ _properties = {}
 # The plug-ins can be either source or bytecode. Usually they will be source,
 # but some distributions (notably the runtime for Android) will automatically
 # compile everything to bytecode.
-src_templates = [u'%s.py']
-bytecode_templates = [u'%s.pyo', u'%s.pyc']
+src_templates = ['%s.py']
+bytecode_templates = ['%s.pyo', '%s.pyc']
 
 
-def plugin_folders(only_existing=True, _type=u'plugins'):
-    r"""Returns a list of plugin folders.
+def plugin_folders(only_existing=True, _type='plugins'):
+    """Returns a list of plugin folders.
 
     Parameters
     ----------
@@ -56,46 +54,46 @@ def plugin_folders(only_existing=True, _type=u'plugins'):
     l = []
     # Build a list of default plugin/ extension folders
     for folder in misc.base_folders:
-        path = os.path.join(folder, u'opensesame_%s' % _type)
+        path = os.path.join(folder, 'opensesame_%s' % _type)
         if os.path.exists(path):
             l.append(path)
     # Get the environment variables
-    if _type == u'plugins':
-        key = u'OPENSESAME_PLUGIN_PATH'
+    if _type == 'plugins':
+        key = 'OPENSESAME_PLUGIN_PATH'
     else:
-        key = u'OPENSESAME_EXTENSION_PATH'
+        key = 'OPENSESAME_EXTENSION_PATH'
     if key in os.environ:
         for path in os.environ[key].split(';'):
             path = safe_decode(path, enc=sys.getfilesystemencoding())
             if os.path.exists(path):
                 l.insert(0, path)
-    if os.name == u'posix' and u'HOME' in os.environ:
+    if os.name == 'posix' and 'HOME' in os.environ:
         # Regular Linux distributions. TODO: How well does this apply to Mac OS?
-        path = os.path.join(os.environ[u'HOME'], u'.opensesame', _type)
+        path = os.path.join(os.environ['HOME'], '.opensesame', _type)
         if not only_existing or os.path.exists(path):
             l.append(path)
-        path = u'/usr/share/opensesame/%s' % _type
+        path = '/usr/share/opensesame/%s' % _type
         if not only_existing or os.path.exists(path):
             l.append(path)
-    elif os.name == u'posix' and u'HOME' not in os.environ:
+    elif os.name == 'posix' and 'HOME' not in os.environ:
         # Android can be recognized by the fact that the HOME variable is not
         # available. We can simply use the relative path `plugins`, which will
         # (always?) point to `/data/data/nl.cogsci.nl/opensesame/files/plugins`
         path = _type
         if not only_existing or os.path.exists(path):
             l.append(path)
-    elif os.name == u'nt':
+    elif os.name == 'nt':
         # Windows
-        path = os.path.join(safe_decode(os.environ[u'APPDATA'],
+        path = os.path.join(safe_decode(os.environ['APPDATA'],
                                         enc=sys.getfilesystemencoding()),
-                                        u'.opensesame', _type)
+                                        '.opensesame', _type)
         if not only_existing or os.path.exists(path):
             l.append(path)
     return l
 
 
-def is_plugin(item_type, _type=u'plugins'):
-    r"""Checks if a given item type corresponds to a plugin.
+def is_plugin(item_type, _type='plugins'):
+    """Checks if a given item type corresponds to a plugin.
 
     Returns
     -------
@@ -104,8 +102,8 @@ def is_plugin(item_type, _type=u'plugins'):
     return plugin_folder(item_type, _type=_type) is not None
 
 
-def plugin_disabled(plugin, _type=u'plugins'):
-    r"""Checks if a plugin has been disabled. If the config module cannot be
+def plugin_disabled(plugin, _type='plugins'):
+    """Checks if a plugin has been disabled. If the config module cannot be
     loaded the return value is False.
 
     Parameters
@@ -121,18 +119,18 @@ def plugin_disabled(plugin, _type=u'plugins'):
     """
     from libqtopensesame.misc.config import cfg
 
-    if plugin_property(plugin, u'disabled', _type=_type):
+    if plugin_property(plugin, 'disabled', _type=_type):
         return True
     # Check if disabled_plugins is not empty in which case it is a
     # QPyNullVariant which does not have split() method
-    disabled_plugins = cfg[u'disabled_%s' % _type]
-    if hasattr(disabled_plugins, u"split") and plugin in disabled_plugins.split(u';'):
+    disabled_plugins = cfg['disabled_%s' % _type]
+    if hasattr(disabled_plugins, "split") and plugin in disabled_plugins.split(';'):
         return True
     return False
 
 
-def plugin_property(plugin, _property, default=0, _type=u'plugins'):
-    r"""Returns a property of a plug-in.
+def plugin_property(plugin, _property, default=0, _type='plugins'):
+    """Returns a property of a plug-in.
 
     Parameters
     ----------
@@ -151,7 +149,7 @@ def plugin_property(plugin, _property, default=0, _type=u'plugins'):
 
 
 def set_plugin_property(plugin, property, value):
-    r"""Sets a property in the info dictionary for a plugin.
+    """Sets a property in the info dictionary for a plugin.
 
     Parameters
     ----------
@@ -166,8 +164,8 @@ def set_plugin_property(plugin, property, value):
     _properties[plugin][property] = value
 
 
-def plugin_properties(plugin, _type=u'plugins'):
-    r"""Gets the info dictionary for a plugin.
+def plugin_properties(plugin, _type='plugins'):
+    """Gets the info dictionary for a plugin.
 
     Parameters
     ----------
@@ -183,9 +181,9 @@ def plugin_properties(plugin, _type=u'plugins'):
     if plugin in _properties:
         return _properties[plugin]
     folder = plugin_folder(plugin, _type=_type)
-    info_txt = os.path.join(folder, u'info.txt')
-    info_json = os.path.join(folder, u'info.json')
-    info_yaml = os.path.join(folder, u'info.yaml')
+    info_txt = os.path.join(folder, 'info.txt')
+    info_json = os.path.join(folder, 'info.json')
+    info_yaml = os.path.join(folder, 'info.yaml')
     # First try to read json. This is used by the plugins bundled with
     # OpenSesame because it is faster (even if it's less readable)
     if os.path.exists(info_json):
@@ -194,7 +192,7 @@ def plugin_properties(plugin, _type=u'plugins'):
         try:
             _properties[plugin] = json.loads(s)
         except:
-            oslogger.error(u'Failed to parse %s' % info_json)
+            oslogger.error('Failed to parse %s' % info_json)
             _properties[plugin] = {}
     # New-style plug-ins, using info.yaml
     elif os.path.exists(info_yaml):
@@ -202,11 +200,11 @@ def plugin_properties(plugin, _type=u'plugins'):
         # because yaml doesn't accept tab-based indentation, whereas json does.
         with safe_open(info_yaml) as fd:
             s = fd.read()
-        s = s.replace(u'\t', u'    ')
+        s = s.replace('\t', '    ')
         try:
             _properties[plugin] = safe_yaml_load(s)
         except:
-            oslogger.error(u'Failed to parse %s' % info_yaml)
+            oslogger.error('Failed to parse %s' % info_yaml)
             _properties[plugin] = {}
     # Old-style plug-ins, using info.txt
     elif os.path.exists(info_txt):
@@ -225,16 +223,16 @@ def plugin_properties(plugin, _type=u'plugins'):
     else:
         _properties[plugin] = {}
         oslogger.error(
-            u'Failed to read plug-in information (%s) from info.[txt|yaml|json]'
+            'Failed to read plug-in information (%s) from info.[txt|yaml|json]'
             % plugin
         )
-    _properties[plugin][u'plugin_folder'] = folder
-    _properties[plugin][u'type'] = _type
+    _properties[plugin]['plugin_folder'] = folder
+    _properties[plugin]['type'] = _type
     return _properties[plugin]
 
 
-def plugin_category(plugin, _type=u'plugins'):
-    r"""Returns the category of a plugin.
+def plugin_category(plugin, _type='plugins'):
+    """Returns the category of a plugin.
 
     Parameters
     ----------
@@ -249,14 +247,14 @@ def plugin_category(plugin, _type=u'plugins'):
     """
     return plugin_property(
         plugin,
-        u'category',
-        default=u'Miscellaneous',
+        'category',
+        default='Miscellaneous',
         _type=_type
     )
 
 
-def list_plugins(filter_disabled=True, _type=u'plugins', mode=u'default'):
-    r"""Returns a list of plugins.
+def list_plugins(filter_disabled=True, _type='plugins', mode='default'):
+    """Returns a list of plugins.
 
     Parameters
     ----------
@@ -277,7 +275,7 @@ def list_plugins(filter_disabled=True, _type=u'plugins', mode=u'default'):
             for plugin in os.listdir(folder):
                 if is_plugin(plugin, _type=_type):
                     _plugin = plugin, plugin_property(
-                        plugin, u'priority',
+                        plugin, 'priority',
                         _type=_type
                     )
                     if _plugin not in plugins:
@@ -292,8 +290,8 @@ def list_plugins(filter_disabled=True, _type=u'plugins', mode=u'default'):
     ]
 
 
-def plugin_folder(plugin, _type=u'plugins'):
-    r"""Returns the folder of a plugin
+def plugin_folder(plugin, _type='plugins'):
+    """Returns the folder of a plugin
 
     Parameters
     ----------
@@ -318,8 +316,8 @@ def plugin_folder(plugin, _type=u'plugins'):
     return None
 
 
-def plugin_icon_large(plugin, _type=u'plugins'):
-    r"""Return the large icon for a plugin
+def plugin_icon_large(plugin, _type='plugins'):
+    """Return the large icon for a plugin
 
     Parameters
     ----------
@@ -332,15 +330,15 @@ def plugin_icon_large(plugin, _type=u'plugins'):
     -------
     The full path to an icon
     """
-    icon = plugin_property(plugin, u'icon', default=None)
+    icon = plugin_property(plugin, 'icon', default=None)
     if icon is not None:
         return icon
     return os.path.join(plugin_folder(plugin, _type=_type),
-                        u'%s_large.png' % plugin)
+                        '%s_large.png' % plugin)
 
 
-def plugin_icon_small(plugin, _type=u'plugins'):
-    r"""Return the small icon for a plugin
+def plugin_icon_small(plugin, _type='plugins'):
+    """Return the small icon for a plugin
 
     Parameters
     ----------
@@ -353,13 +351,13 @@ def plugin_icon_small(plugin, _type=u'plugins'):
     -------
     The full path to an icon
     """
-    icon = plugin_property(plugin, u'icon', default=None)
+    icon = plugin_property(plugin, 'icon', default=None)
     if icon is not None:
         return icon
-    return os.path.join(plugin_folder(plugin, _type=_type), u'%s.png' % plugin)
+    return os.path.join(plugin_folder(plugin, _type=_type), '%s.png' % plugin)
 
 
-def import_plugin(plugin, _type=u'plugins'):
+def import_plugin(plugin, _type='plugins'):
     """Imports plugin module.
 
     Parameters
@@ -396,9 +394,9 @@ def import_plugin(plugin, _type=u'plugins'):
 
 
 def load_plugin(
-        plugin, item_name, experiment, string, prefix=u'', _type=u'plugins'
+        plugin, item_name, experiment, string, prefix='', _type='plugins'
 ):
-    r"""Returns an instance of the plugin.
+    """Returns an instance of the plugin.
 
     Parameters
     ----------
@@ -423,12 +421,12 @@ def load_plugin(
     item_module = import_plugin(plugin, _type=_type)
     item_class = getattr(item_module, prefix + plugin)
     item = item_class(item_name, experiment, string)
-    set_plugin_property(plugin, u'startup_time', time.time() - t0)
+    set_plugin_property(plugin, 'startup_time', time.time() - t0)
     return item
 
 
 def load_extension(ext_name, main_window):
-    r"""Creates an instance of an extension.
+    """Creates an instance of an extension.
 
     Parameters
     ----------
@@ -442,16 +440,16 @@ def load_extension(ext_name, main_window):
     An extension object.
     """
     t0 = time.time()
-    sys.path.append(plugin_folder(ext_name, _type=u'extensions'))
-    mod = import_plugin(ext_name, _type=u'extensions')
+    sys.path.append(plugin_folder(ext_name, _type='extensions'))
+    mod = import_plugin(ext_name, _type='extensions')
     cls = getattr(mod, ext_name)
     ext = cls(main_window)
-    set_plugin_property(ext_name, u'startup_time', time.time() - t0)
+    set_plugin_property(ext_name, 'startup_time', time.time() - t0)
     return ext
 
 
 def load_cls(path, cls, mod, pkg=None):
-    r"""Dynamically loads a module from a path and return a class from the
+    """Dynamically loads a module from a path and return a class from the
     module.
 
     Parameters
@@ -477,7 +475,7 @@ def load_cls(path, cls, mod, pkg=None):
 
 
 def load_mod(path, mod, pkg=None):
-    r"""Dynamically loads a module from a path.
+    """Dynamically loads a module from a path.
 
     Parameters
     ----------

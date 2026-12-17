@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -16,20 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import OSException
 from qtpy import QtWidgets, QtGui
 from libqtopensesame.misc.translate import translation_context
 from libopensesame.misc import snake_case
 from libqtopensesame.dialogs.text_input import TextInput
-_ = translation_context(u'sketchpad', category=u'item')
+_ = translation_context('sketchpad', category='item')
 
 
 class BaseElement:
 
-    r"""A base class for the sketchpad-element GUIs."""
+    """A base class for the sketchpad-element GUIs."""
     def __init__(self, sketchpad, string=None, properties=None):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -62,14 +59,14 @@ class BaseElement:
         return self.experiment.main_window.theme
 
     def draw(self):
-        r"""Draw this element, without redrawing the entire sketchpad."""
+        """Draw this element, without redrawing the entire sketchpad."""
         self.graphics_item = super(base_element, self).draw()
         self.graphics_item.element = self
         self.graphics_item.setToolTip(self.to_string())
         self.update()
 
     def move(self, dx=0, dy=0):
-        r"""Moves the element position.
+        """Moves the element position.
 
         Parameters
         ----------
@@ -79,15 +76,15 @@ class BaseElement:
             The vertical movement.
         """
         for var, val in self.properties.items():
-            if var in [u'x', u'x1', u'x2'] and \
+            if var in ['x', 'x1', 'x2'] and \
                     isinstance(self.properties[var], (int, float)):
                 self.properties[var] += dx
-            if var in [u'y', u'y1', u'y2'] and \
+            if var in ['y', 'y1', 'y2'] and \
                     isinstance(self.properties[var], (int, float)):
                 self.properties[var] += dy
 
     def set_pos(self, x=0, y=0):
-        r"""Sets the element position.
+        """Sets the element position.
 
         Parameters
         ----------
@@ -96,23 +93,23 @@ class BaseElement:
         y, optional
             The vertical position.
         """
-        self.properties[u'x'] = x
-        self.properties[u'y'] = y
+        self.properties['x'] = x
+        self.properties['y'] = y
 
     def get_pos(self):
-        r"""Gets the element position.
+        """Gets the element position.
 
         Returns
         -------
         tuple
             An (x,y) tuple.
         """
-        if u'x' in self.properties:
-            return self.properties[u'x'], self.properties[u'y']
-        return self.properties[u'x1'], self.properties[u'y1']
+        if 'x' in self.properties:
+            return self.properties['x'], self.properties['y']
+        return self.properties['x1'], self.properties['y1']
 
     def update(self):
-        r"""Redraws this element."""
+        """Redraws this element."""
         if self.graphics_item is None:
             # Sometimes update is called before draw, and the graphics_item
             # doesn't exist yet.
@@ -125,7 +122,7 @@ class BaseElement:
             self.graphics_item.setGraphicsEffect(None)
 
     def highlight(self, highlighted=True):
-        r"""Sets the highlight status of the element and redraws.
+        """Sets the highlight status of the element and redraws.
 
         Parameters
         ----------
@@ -136,7 +133,7 @@ class BaseElement:
         self.update()
 
     def select(self, selected=True):
-        r"""Sets the selected status of the element and redraws.
+        """Sets the selected status of the element and redraws.
 
         Parameters
         ----------
@@ -147,7 +144,7 @@ class BaseElement:
         self.update()
 
     def selected_effect(self):
-        r"""Creates the selected effect.
+        """Creates the selected effect.
 
         Returns
         -------
@@ -160,7 +157,7 @@ class BaseElement:
         return effect
 
     def highlighted_effect(self):
-        r"""Creates the highlighted effect.
+        """Creates the highlighted effect.
 
         Returns
         -------
@@ -170,7 +167,7 @@ class BaseElement:
         return effect
 
     def get_property(self, name, _type=str, fallback=None):
-        r"""Gets an element property.
+        """Gets an element property.
 
         Parameters
         ----------
@@ -205,16 +202,16 @@ class BaseElement:
                 return fallback
         if _type == bool:
             if isinstance(val, str):
-                if val in (u'yes', u'1'):
+                if val in ('yes', '1'):
                     return True
-                if val in (u'no', u'0'):
+                if val in ('no', '0'):
                     return False
                 return fallback
             return bool(val)
         raise TypeError(f'{name} should be {_type} not {type(val)}')
 
     def set_property(self, name, val, yes_no=False):
-        r"""Sets an element property.
+        """Sets an element property.
 
         Parameters
         ----------
@@ -231,13 +228,13 @@ class BaseElement:
             return None
         if yes_no:
             if val:
-                val = u'yes'
+                val = 'yes'
             else:
-                val = u'no'
+                val = 'no'
         self.properties[name] = val
 
     def script_validator(self, s):
-        r"""Validates an element script.
+        """Validates an element script.
 
         Parameters
         ----------
@@ -249,13 +246,13 @@ class BaseElement:
         bool
             True if the script is valid, False otherwise.
         """
-        return u'\n' not in s
+        return '\n' not in s
 
     def show_script_edit_dialog(self):
-        r"""Shows the script-edit dialog."""
+        """Shows the script-edit dialog."""
         old_string = self.to_string()
         string = TextInput(self.sketchpad._edit_widget,
-                           msg=_(u'Element script'), content=self.to_string(),
+                           msg=_('Element script'), content=self.to_string(),
                            validator=self.script_validator).get_input()
         if string is None:
             return
@@ -268,7 +265,7 @@ class BaseElement:
         self.sketchpad.draw()
 
     def show_context_menu(self, pos=None):
-        r"""Shows a context menu for the element.
+        """Shows a context menu for the element.
 
         Parameters
         ----------
@@ -276,11 +273,11 @@ class BaseElement:
         """
         from libqtopensesame._input.popup_menu import popup_menu
         pm = popup_menu(self.main_window, [
-            (1, _(u'Raise to front'), u'go-top'),
-            (2, _(u'Lower to bottom'), u'go-bottom'),
-            (3, _(u'Specify polar coordinates'), u'accessories-calculator'),
-            (4, _(u'Duplicate'), u'edit-copy'),
-            (7, _(u'Delete'), u'edit-delete'),
+            (1, _('Raise to front'), 'go-top'),
+            (2, _('Lower to bottom'), 'go-bottom'),
+            (3, _('Specify polar coordinates'), 'accessories-calculator'),
+            (4, _('Duplicate'), 'edit-copy'),
+            (7, _('Delete'), 'edit-delete'),
         ])
         resp = pm.show()
         if resp is None:
@@ -303,7 +300,7 @@ class BaseElement:
             # cleared before the canvas is redrawn. Deleting the element
             # directly would leave the editor referring to a deleted
             # graphics item, which crashes when it is drawn.
-            editor = getattr(self.sketchpad.canvas, u'editor', None)
+            editor = getattr(self.sketchpad.canvas, 'editor', None)
             if editor is not None and self.selected:
                 editor.remove_selection()
                 return
@@ -312,7 +309,7 @@ class BaseElement:
 
     @classmethod
     def mouse_press(cls, sketchpad, pos):
-        r"""A static method that processes mouse clicks and returns an element
+        """A static method that processes mouse clicks and returns an element
         object when one has been created.
 
         Parameters
@@ -330,7 +327,7 @@ class BaseElement:
 
     @classmethod
     def mouse_release(cls, sketchpad, pos):
-        r"""A static method that processes mouse releases and returns an
+        """A static method that processes mouse releases and returns an
         element object when one has been created.
 
         Parameters
@@ -348,7 +345,7 @@ class BaseElement:
 
     @classmethod
     def mouse_move(cls, sketchpad, pos):
-        r"""A static method that processes mouse moves, and gives elements the
+        """A static method that processes mouse moves, and gives elements the
         opportunity to update their preview.
 
         Parameters
@@ -367,7 +364,7 @@ class BaseElement:
 
     @staticmethod
     def requires_text():
-        r"""Indicates whether the element requires text settings.
+        """Indicates whether the element requires text settings.
 
         Returns
         -------
@@ -377,7 +374,7 @@ class BaseElement:
 
     @staticmethod
     def requires_name():
-        r"""Indicates whether the element requires name settings.
+        """Indicates whether the element requires name settings.
 
         Returns
         -------
@@ -387,7 +384,7 @@ class BaseElement:
 
     @staticmethod
     def requires_penwidth():
-        r"""Indicates whether the element requires penwidth settings.
+        """Indicates whether the element requires penwidth settings.
 
         Returns
         -------
@@ -397,7 +394,7 @@ class BaseElement:
 
     @staticmethod
     def requires_color():
-        r"""Indicates whether the element requires color settings.
+        """Indicates whether the element requires color settings.
 
         Returns
         -------
@@ -407,7 +404,7 @@ class BaseElement:
 
     @staticmethod
     def requires_arrow_head_width():
-        r"""Indicates whether the element requires arrow_head_width settings.
+        """Indicates whether the element requires arrow_head_width settings.
 
         Returns
         -------
@@ -417,7 +414,7 @@ class BaseElement:
 
     @staticmethod
     def requires_arrow_body_width():
-        r"""Indicates whether the element requires arrow_body_width settings.
+        """Indicates whether the element requires arrow_body_width settings.
 
         Returns
         -------
@@ -427,7 +424,7 @@ class BaseElement:
 
     @staticmethod
     def requires_arrow_body_length():
-        r"""Indicates whether the element requires arrow_body_length settings.
+        """Indicates whether the element requires arrow_body_length settings.
 
         Returns
         -------
@@ -437,7 +434,7 @@ class BaseElement:
 
     @staticmethod
     def requires_scale():
-        r"""Indicates whether the element requires scale settings.
+        """Indicates whether the element requires scale settings.
 
         Returns
         -------
@@ -447,7 +444,7 @@ class BaseElement:
 
     @staticmethod
     def requires_rotation():
-        r"""Indicates whether the element requires rotation settings.
+        """Indicates whether the element requires rotation settings.
 
         Returns
         -------
@@ -457,7 +454,7 @@ class BaseElement:
 
     @staticmethod
     def requires_fill():
-        r"""Indicates whether the element requires fill settings.
+        """Indicates whether the element requires fill settings.
 
         Returns
         -------
@@ -467,7 +464,7 @@ class BaseElement:
 
     @staticmethod
     def requires_center():
-        r"""Indicates whether the element requires center settings.
+        """Indicates whether the element requires center settings.
 
         Returns
         -------
@@ -477,7 +474,7 @@ class BaseElement:
 
     @staticmethod
     def requires_show_if():
-        r"""Indicates whether the element requires show-if settings.
+        """Indicates whether the element requires show-if settings.
 
         Returns
         -------
@@ -487,7 +484,7 @@ class BaseElement:
 
     @staticmethod
     def cursor():
-        r"""Indicates which cursor should be shown when the element tool is
+        """Indicates which cursor should be shown when the element tool is
         selected.
 
         Returns
@@ -495,10 +492,10 @@ class BaseElement:
         int
             A Qt::CursorShape value
         """
-        return u'cursor-pencil', 3, 28
+        return 'cursor-pencil', 3, 28
 
     def show_polar_coordinates_dialog(self):
-        r"""The dialog for calculating cartesian coordinates from polar
+        """The dialog for calculating cartesian coordinates from polar
         coordinates.
         """
         from libqtopensesame.dialogs.polar_coordinates import polar_coordinates
@@ -507,7 +504,7 @@ class BaseElement:
         xy = d.get_xy()
         if xy is None:
             return
-        self.properties.update({u'x': xy[0], u'y': xy[1]})
+        self.properties.update({'x': xy[0], 'y': xy[1]})
         self.sketchpad.draw()
 
 

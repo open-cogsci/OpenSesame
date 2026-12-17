@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -17,7 +15,7 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame import metadata
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_open
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 import re
 import os
@@ -28,7 +26,7 @@ try:
     import markdown
     from markdown.extensions import attr_list, extra, toc
 except ImportError:
-    oslogger.error(u'Unable to import markdown, proceeding without markdown')
+    oslogger.error('Unable to import markdown, proceeding without markdown')
     markdown = None
 try:
     from pygments import highlight
@@ -38,7 +36,7 @@ try:
 except ImportError:
     highlight = None
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'markdown', category=u'core')
+_ = translation_context('markdown', category='core')
 
 
 class MarkdownParser(BaseSubcomponent):
@@ -61,25 +59,25 @@ class MarkdownParser(BaseSubcomponent):
             oslogger.error(f'failed to detect dark mode: {e}')
         oslogger.info(f'using {mode} mode')        
         
-        self.css = u'<style type="text/css">'
+        self.css = '<style type="text/css">'
         with safe_open(self.main_window.theme.resource(
             f'markdown-{mode}.css')) as fd:
-            self.css += fd.read() % {u'background_image':
+            self.css += fd.read() % {'background_image':
                                      os.path.abspath(self.main_window.theme.resource(
-                                         u'background.png'))}
+                                         'background.png'))}
         if highlight is not None:
             self.traceback_lexer = TracebackLexer()
             self.python_lexer = PythonLexer()
             self.html_formatter = HtmlFormatter()
-            self.css += self.html_formatter.get_style_defs(u'.highlight')
+            self.css += self.html_formatter.get_style_defs('.highlight')
             self.re_script = re.compile(
                 r'^~~~\s*.(?P<syntax>\w+)(?P<script>.*?)^~~~', re.S | re.M)
-        self.css += u'</style><link href="https://fonts.googleapis.com/css?family=Roboto+Slab&display=swap" rel="stylesheet">'
+        self.css += '</style><link href="https://fonts.googleapis.com/css?family=Roboto+Slab&display=swap" rel="stylesheet">'
         if markdown is not None:
             self.ext = [attr_list.AttrListExtension(), extra.ExtraExtension(),
-                        toc.TocExtension(title=u'Overview'),
-                        u'markdown.extensions.tables']
-        self.footer = u'''
+                        toc.TocExtension(title='Overview'),
+                        'markdown.extensions.tables']
+        self.footer = '''
 <p>
 <a class="dismiss-button" href="opensesame://action.close_current_tab">%s</a>
 </p>
@@ -88,10 +86,10 @@ class MarkdownParser(BaseSubcomponent):
 %s
 Copyright <a href="http://www.cogsci.nl/smathot">Sebastiaan Mathôt</a> 2010-2026
 </div>
-''' % (_(u'Dismiss this message'), metadata.identity)
+''' % (_('Dismiss this message'), metadata.identity)
 
     def highlight(self, md):
-        r"""Replaces ~~~ blocks with syntax-highlighted HTML code.
+        """Replaces ~~~ blocks with syntax-highlighted HTML code.
 
         Parameters
         ----------
@@ -110,21 +108,21 @@ Copyright <a href="http://www.cogsci.nl/smathot">Sebastiaan Mathôt</a> 2010-202
             if m is None:
                 break
             orig = m.group()
-            syntax = m.group(u'syntax')
-            script = m.group(u'script')
-            if syntax == u'traceback':
+            syntax = m.group('syntax')
+            script = m.group('script')
+            if syntax == 'traceback':
                 lexer = self.traceback_lexer
-            elif syntax == u'python':
+            elif syntax == 'python':
                 lexer = self.python_lexer
             else:
-                md = md.replace(orig, u'<code>%s</code>\n' % script)
+                md = md.replace(orig, '<code>%s</code>\n' % script)
                 continue
             new = highlight(script, lexer, self.html_formatter)
             md = md.replace(orig, new)
         return md
 
     def to_html(self, md):
-        r"""Converts Markdown to HTML.
+        """Converts Markdown to HTML.
 
         Parameters
         ----------
@@ -138,12 +136,12 @@ Copyright <a href="http://www.cogsci.nl/smathot">Sebastiaan Mathôt</a> 2010-202
         """
         md = self.highlight(md)
         if markdown is None:
-            return u'<pre>%s</pre>' % md
-        html = markdown.markdown(md, extensions=self.ext, errors=u'ignore') \
+            return '<pre>%s</pre>' % md
+        html = markdown.markdown(md, extensions=self.ext, errors='ignore') \
             + self.css + self.footer
-        if html.startswith(u'<p>title:'):
-            title, body = tuple(html.split(u'\n', 1))
-            html = u'<h1>%s</h1>\n\n%s' % (title[9:-4], body)
+        if html.startswith('<p>title:'):
+            title, body = tuple(html.split('\n', 1))
+            html = '<h1>%s</h1>\n\n%s' % (title[9:-4], body)
         return html
 
 

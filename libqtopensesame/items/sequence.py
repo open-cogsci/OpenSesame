@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from libopensesame.sequence import Sequence as SequenceRuntime
 from libqtopensesame.widgets.tree_item_item import TreeItemItem
@@ -25,7 +22,7 @@ from libqtopensesame.items.qtitem import requires_init
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.items.qtstructure_item import QtStructureItem
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'sequence', category=u'item')
+_ = translation_context('sequence', category='item')
 
 
 class Sequence(QtStructureItem, QtItem, SequenceRuntime):
@@ -41,8 +38,8 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
         A definition string.
     """
     
-    description = _(u'Runs a number of items in sequence')
-    help_url = u'manual/structure/sequence'
+    description = _('Runs a number of items in sequence')
+    help_url = 'manual/structure/sequence'
     lazy_init = True
 
     def __init__(self, name, experiment, string=None):
@@ -54,11 +51,11 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
     def init_edit_widget(self):
         super().init_edit_widget(False)
         self.checkbox_flush_keyboard = QtWidgets.QCheckBox(
-            _(u'Flush pending key presses at sequence start'))
+            _('Flush pending key presses at sequence start'))
         self.checkbox_flush_keyboard.setToolTip(
-            _(u'Flush pending key presses at sequence start'))
+            _('Flush pending key presses at sequence start'))
         self.auto_add_widget(self.checkbox_flush_keyboard,
-                             var=u'flush_keyboard')
+                             var='flush_keyboard')
         self.edit_vbox.addWidget(self.checkbox_flush_keyboard)
         self.treewidget = SequenceTree(self.main_window)
         self.treewidget.setup(self.main_window)
@@ -67,7 +64,7 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
         self.set_focus_widget(self.treewidget)
         self.edit_vbox.addWidget(self.treewidget)
         self.add_text(
-            _(u'<b>Important</b>: A sequence has <a href="http://osdoc.cogsci.nl/usage/prepare-run">a variable preparation time</a>.'))
+            _('<b>Important</b>: A sequence has <a href="http://osdoc.cogsci.nl/usage/prepare-run">a variable preparation time</a>.'))
 
     def edit_widget(self):
         super().edit_widget()
@@ -76,9 +73,9 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
         for item, cond, enabled in self.items:
             if item not in self.experiment.items:
                 self.extension_manager.fire(
-                    u'notify',
-                    message=_(u'Sequence contains non-existing item: %s') % item,
-                    category=u'warning')
+                    'notify',
+                    message=_('Sequence contains non-existing item: %s') % item,
+                    category='warning')
         self.treewidget.clear()
         self.toplevel_treeitem = self.build_item_tree(max_depth=2)
         self.treewidget.addTopLevelItem(self.toplevel_treeitem)
@@ -133,8 +130,8 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
             widget.set_draggable(False)
         return widget
 
-    def set_run_if(self, index, cond=u'always'):
-        r"""Sets the run-if statement for an item at a specific index.
+    def set_run_if(self, index, cond='always'):
+        """Sets the run-if statement for an item at a specific index.
 
         Parameters
         ----------
@@ -187,7 +184,7 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
             self.last_removed_child = self.items[index]
             del self.items[index]
         if not self.update():
-            self.extension_manager.fire(u'change_item', name=self.name)
+            self.extension_manager.fire('change_item', name=self.name)
         self.main_window.set_unsaved(True)
 
     def enable_child_item(self, item_name, index=0, enabled=True):
@@ -202,7 +199,7 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
         elif len(self.items) > index and self.items[index][0] == item_name:
             self.items[index] = item_name, self.items[index][1], enabled
         if not self.update():
-            self.extension_manager.fire(u'change_item', name=self.name)
+            self.extension_manager.fire('change_item', name=self.name)
         self.main_window.set_unsaved(True)
 
 

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,19 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.widgets.tree_base_item import TreeBaseItem
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'tree_recursion_error_item', category=u'core')
+_ = translation_context('tree_recursion_error_item', category='core')
 
 
 class TreeRecursionErrorItem(TreeBaseItem):
 
-    r"""A placeholder item that is shown when there is a recursion in the
+    """A placeholder item that is shown when there is a recursion in the
     experiment that prevents the item tree from being built.
     """
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -37,11 +34,11 @@ class TreeRecursionErrorItem(TreeBaseItem):
         """
         super().__init__()
         self.setup(main_window)
-        self.setText(0, _(u'Recursion detected'))
-        self.setIcon(0, self.theme.qicon(u'dialog-error'))
+        self.setText(0, _('Recursion detected'))
+        self.setIcon(0, self.theme.qicon('dialog-error'))
         self._droppable = False
         self._draggable = False
-        self.name = u'__recursion_error__'
+        self.name = '__recursion_error__'
 
     def open_tab(self):
 

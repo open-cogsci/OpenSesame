@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc.sketchpad_canvas import SketchpadCanvas
 from libqtopensesame.widgets.sketchpad_widget import SketchpadWidget
 from libqtopensesame.items.qtitem import QtItem
@@ -25,12 +22,12 @@ from libqtopensesame import sketchpad_elements
 
 class Feedpad:
 
-    r"""Controls for the sketchpad item."""
-    help_url = u'manual/stimuli/visual'
+    """Controls for the sketchpad item."""
+    help_url = 'manual/stimuli/visual'
     lazy_init = True
 
     def init_edit_widget(self):
-        r"""Initializes the widget."""
+        """Initializes the widget."""
         QtItem.init_edit_widget(self, False)
         self.canvas = SketchpadCanvas(self)
         self.sketchpad_widget = SketchpadWidget(self)
@@ -58,7 +55,7 @@ class Feedpad:
         return sketchpad_elements
 
     def set_focus(self):
-        r"""Allows the item to focus the most important widget.
+        """Allows the item to focus the most important widget.
 
         The sketchpad's settings are contextual (they depend on the selection
         and the active tool), so there is no single control to focus. The
@@ -66,7 +63,7 @@ class Feedpad:
         pass
 
     def edit_widget(self):
-        r"""Updates the widget."""
+        """Updates the widget."""
         QtItem.edit_widget(self)
         self.sketchpad_widget.initialize()
         self.sketchpad_widget.draw()
@@ -76,7 +73,7 @@ class Feedpad:
             self.first_refresh = False
 
     def add_element(self, element):
-        r"""Adds an element to the sketchpad.
+        """Adds an element to the sketchpad.
 
         Parameters
         ----------
@@ -92,7 +89,7 @@ class Feedpad:
         element.select()
 
     def selected_elements(self):
-        r"""Gets selected elements.
+        """Gets selected elements.
 
         Returns
         -------
@@ -106,7 +103,7 @@ class Feedpad:
         return l
 
     def remove_elements(self, elements):
-        r"""Removes elements.
+        """Removes elements.
 
         Parameters
         ----------
@@ -117,7 +114,7 @@ class Feedpad:
             self.elements.remove(element)
 
     def move_elements(self, elements, dx=0, dy=0):
-        r"""Moves elements.
+        """Moves elements.
 
         Parameters
         ----------
@@ -132,7 +129,7 @@ class Feedpad:
             element.move(dx, dy)
 
     def topleft_elements_pos(self, elements):
-        r"""Gets the top-left position of a set of elements.
+        """Gets the top-left position of a set of elements.
 
         Parameters
         ----------
@@ -153,7 +150,7 @@ class Feedpad:
         return min(lx), min(ly)
 
     def set_elements_pos(self, elements, x=0, y=0):
-        r"""Sets position of elements.
+        """Sets position of elements.
 
         Parameters
         ----------
@@ -172,7 +169,7 @@ class Feedpad:
             element.set_pos(x+dx, y+dy)
 
     def min_z_index(self):
-        r"""Gets the z-index of the top item (i.e. in front of all other
+        """Gets the z-index of the top item (i.e. in front of all other
         items).
 
         Returns
@@ -187,7 +184,7 @@ class Feedpad:
         ])
 
     def max_z_index(self):
-        r"""Gets the z-index of the bottom item (i.e. below all other items).
+        """Gets the z-index of the bottom item (i.e. below all other items).
 
         Returns
         -------

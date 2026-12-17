@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from pygame.locals import *
 from openexp._mouse.mouse import Mouse
 from openexp._coordinates.legacy import Legacy as LegacyCoordinates
@@ -27,14 +24,14 @@ import pygame
 
 class Legacy(Mouse, LegacyCoordinates):
 
-    r"""This is a mouse backend built on top of PyGame. For function
+    """This is a mouse backend built on top of PyGame. For function
     specifications and docstrings, see `openexp._mouse.mouse`.
     """
     settings = {
-        u"enable_escape": {
-            u"name": u"Enable escape",
-            u"description": u"Abort the experiment when the upper left and right corners are clicked",
-            u"default": u"no",
+        "enable_escape": {
+            "name": "Enable escape",
+            "description": "Abort the experiment when the upper left and right corners are clicked",
+            "default": "no",
         }
     }
 
@@ -67,10 +64,10 @@ class Legacy(Mouse, LegacyCoordinates):
         buttonlist = self.buttonlist
         timeout = self.timeout
         enable_escape = self.experiment.var.get(
-            u'enable_escape',
-            u'no',
-            [u'yes', u'no']
-        ) == u'yes'
+            'enable_escape',
+            'no',
+            ['yes', 'no']
+        ) == 'yes'
         pygame.mouse.set_visible(self.visible)
         start_time = pygame.time.get_ticks()
         time = start_time

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp import backend
 
 
 def Log(experiment, *arglist, **kwdict):
-    r"""A factory that returns a back-end specific log object.
+    """A factory that returns a back-end specific log object.
 
     Parameters
     ----------
@@ -32,7 +29,7 @@ def Log(experiment, *arglist, **kwdict):
     **kwdict : dict
         See clock.__init__().
     """
-    cls = backend.get_backend_class(experiment, u'log')
+    cls = backend.get_backend_class(experiment, 'log')
     return cls(experiment, *arglist, **kwdict)
 
 

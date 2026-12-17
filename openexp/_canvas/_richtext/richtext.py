@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -19,7 +17,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 import os
 import sys
 from openexp import resources
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame import misc
 from libopensesame.oslogging import oslogger
 import warnings
@@ -117,27 +115,27 @@ class RichText(Element):
         if not pyqt_initialized:
             self._init_pyqt(exp)
             pyqt_initialized = True
-        oslogger.debug(u'Registering font {}'.format(font))
+        oslogger.debug('Registering font {}'.format(font))
         try:
             path = resources[f'{font}.ttf']
         except Exception:
-            warnings.warn(u'Font %s not found' % font)
+            warnings.warn('Font %s not found' % font)
         else:
             if fd is None:
                 fd = font_database
             font_id = fd.addApplicationFont(str(path))
             if font_id < 0:
-                warnings.warn(u'Failed to load font %s' % font)
+                warnings.warn('Failed to load font %s' % font)
                 return
             font_families = fd.applicationFontFamilies(font_id)
             if not font_families:
-                warnings.warn(u'Font %s contains no families' % font)
+                warnings.warn('Font %s contains no families' % font)
                 return
             font_substitutions.append((font_families[0], font))
 
     def _register_custom_font(self, font):
 
-        if font + u'.ttf' not in self.experiment.pool:
+        if font + '.ttf' not in self.experiment.pool:
             return
         if font in (font for font_family, font in font_substitutions):
             return
@@ -167,9 +165,9 @@ class RichText(Element):
         t = QGraphicsTextItem()
         t.setDefaultTextColor(QColor(self.color.hexcolor))
         if self.html:
-            text = self.text.replace(u'\n', u'<br />')
+            text = self.text.replace('\n', '<br />')
             t.setHtml(
-                u'<div align="center">%s</div>' % text
+                '<div align="center">%s</div>' % text
                 if self.center else text
             )
         else:
@@ -249,11 +247,11 @@ class RichText(Element):
     @staticmethod
     def _setter(key, self, val):
 
-        if key == u'text':
+        if key == 'text':
             val = safe_decode(val)
         super(RichText, self)._setter(key, self, val)
 
     def _on_attribute_change(self, **kwargs):
 
         self._cached_size = None
-        super(RichText, self)._on_attribute_change(key, self, val)
+        super(RichText, self)._on_attribute_change(**kwargs)

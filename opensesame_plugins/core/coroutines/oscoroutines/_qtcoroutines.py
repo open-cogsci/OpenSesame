@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import os
 from libqtopensesame.items.sequence import Sequence
 from libqtopensesame.items.qtitem import QtItem
@@ -26,12 +24,12 @@ from libqtopensesame.widgets.tree_item_item import TreeItemItem
 from libqtopensesame.validators import DurationValidator
 from . import Coroutines, ItemsAdapter, TreeOverviewAdapter
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'coroutines', category=u'plugins')
+_ = translation_context('coroutines', category='plugins')
 
 
 class QtCoroutines(Coroutines, Sequence):
 
-    help_url = u'manual/structure/coroutines'
+    help_url = 'manual/structure/coroutines'
 
     def __init__(self, name, experiment, string=None):
         Coroutines.__init__(self, name, experiment, string)
@@ -51,14 +49,14 @@ class QtCoroutines(Coroutines, Sequence):
 
     @property
     def items(self):
-        r"""A property that maps the schedule list to an items list as expected
+        """A property that maps the schedule list to an items list as expected
         by sequence.
         """
         return self._items
 
     @items.setter
     def items(self, val):
-        r"""A setter that maps an items list to a schedule list."""
+        """A setter that maps an items list to a schedule list."""
         self.schedule = self.schedule[:len(val)]
         self._items = ItemsAdapter(self.schedule)
         for i, (item_name, cond, enabled) in enumerate(val):
@@ -72,19 +70,19 @@ class QtCoroutines(Coroutines, Sequence):
         self.treewidget.setup(self.main_window)
         self.treewidget.structure_change.connect(self.update)
         self.treewidget.text_change.connect(self.update_script)
-        self.treewidget.setHeaderLabels([_(u'Item name'), (u'Run if'),
-                                         _(u'Start time'),
-                                         _(u'End time (if applicable)')])
+        self.treewidget.setHeaderLabels([_('Item name'), ('Run if'),
+                                         _('Start time'),
+                                         _('End time (if applicable)')])
         self.set_focus_widget(self.treewidget)
         self.edit_vbox.addWidget(self.treewidget)
-        self.add_line_edit_control(u'duration', _(u'Duration'),
-            validator=DurationValidator(self.main_window, default=u'5000'))
+        self.add_line_edit_control('duration', _('Duration'),
+            validator=DurationValidator(self.main_window, default='5000'))
         self._combobox_end_after_item = self.add_combobox_control(
-            u'end_after_item', _(u'End after item (optional)'),
+            'end_after_item', _('End after item (optional)'),
             options=[s[0] for s in self.schedule]
         )
-        self.add_checkbox_control(u'flush_keyboard',
-                                  _(u'Flush pending key presses at coroutines start'))
+        self.add_checkbox_control('flush_keyboard',
+                                  _('Flush pending key presses at coroutines start'))
 
     def edit_widget(self):
         super().edit_widget()
@@ -142,18 +140,18 @@ class QtCoroutines(Coroutines, Sequence):
     def remove_child_item(self, item_name, index=0):
         super().remove_child_item(item_name, index=index)
         if item_name == self.var.end_after_item:
-            self.var.end_after_item = u''
+            self.var.end_after_item = ''
         self._refresh()
 
     def _refresh(self):
-        r"""Refreshes the GUI, which currently means updating the combobox for
+        """Refreshes the GUI, which currently means updating the combobox for
         end_after_item.
         """
         # No refresh necessary if the combobox hasn't been initialized yet
-        if not hasattr(self, u'_combobox_end_after_item'):
+        if not hasattr(self, '_combobox_end_after_item'):
             return
         self._combobox_end_after_item.clear()
-        self._combobox_end_after_item.addItem(u'')
+        self._combobox_end_after_item.addItem('')
         current_index = 0
         for i, (item_name, st, et, cond, enabled) in enumerate(self.schedule):
             if self.var.end_after_item == item_name:

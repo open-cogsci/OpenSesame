@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -27,7 +25,6 @@ design pattern).
 	cfg.my_setting = 'my_value' # set
 	print(cfg.my_setting) # get
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore
 import libopensesame.misc
 from libopensesame.oslogging import oslogger
@@ -49,48 +46,48 @@ DEFAULT_CONFIG = {
     "file_pool_size_warning": 104857600,
     "loop_wizard": None,
     "onetabmode": True,
-    "quick_run_logfile": u"quickrun.csv",
-    "recent_files": u"",
+    "quick_run_logfile": "quickrun.csv",
+    "recent_files": "",
     "reset_console_on_experiment_start": True,
-    "shortcut_itemtree": u"Ctrl+1",
-    "shortcut_tabwidget": u"Ctrl+2",
-    "shortcut_stdout": u"Ctrl+3",
-    "shortcut_pool": u"Ctrl+4",
-    "shortcut_copy_clipboard_unlinked": u"Ctrl+C",
-    "shortcut_copy_clipboard_linked": u"Ctrl+Shift+C",
-    "shortcut_paste_clipboard": u"Ctrl+V",
-    "shortcut_delete": u"Del",
-    "shortcut_permanently_delete": u"Shift+Del",
-    "shortcut_context_menu": u"+",
-    "shortcut_rename": u"F2",
-    "shortcut_edit_runif": u"F3",
-    "style": u"",
-    "theme": u"default",
+    "shortcut_itemtree": "Ctrl+1",
+    "shortcut_tabwidget": "Ctrl+2",
+    "shortcut_stdout": "Ctrl+3",
+    "shortcut_pool": "Ctrl+4",
+    "shortcut_copy_clipboard_unlinked": "Ctrl+C",
+    "shortcut_copy_clipboard_linked": "Ctrl+Shift+C",
+    "shortcut_paste_clipboard": "Ctrl+V",
+    "shortcut_delete": "Del",
+    "shortcut_permanently_delete": "Shift+Del",
+    "shortcut_context_menu": "+",
+    "shortcut_rename": "F2",
+    "shortcut_edit_runif": "F3",
+    "style": "",
+    "theme": "default",
     "toolbar_size": 32,
     "toolbar_text": False,
-    "runner": u"multiprocess",
-    "opensesamerun_exec": u"",
+    "runner": "multiprocess",
+    "opensesamerun_exec": "",
     "pos": QtCore.QPoint(200, 200),
     "size": QtCore.QSize(1000, 600),
-    "url_website": u"http://osdoc.cogsci.nl/",
-    "url_facebook": u"http://www.facebook.com/cognitivescience",
-    "url_twitter": u"http://www.twitter.com/cogscinl",
-    'sketchpad_placeholder_color': u'#00FF00',
-    'sketchpad_grid_color': u'#00FF00',
+    "url_website": "http://osdoc.cogsci.nl/",
+    "url_facebook": "http://www.facebook.com/cognitivescience",
+    "url_twitter": "http://www.twitter.com/cogscinl",
+    'sketchpad_placeholder_color': '#00FF00',
+    'sketchpad_grid_color': '#00FF00',
     'sketchpad_grid_thickness_thin': 2,
     'sketchpad_grid_thickness_thick': 4,
     'sketchpad_grid_opacity': 32,
-    'sketchpad_preview_color': u'#00FF00',
+    'sketchpad_preview_color': '#00FF00',
     'sketchpad_preview_penwidth': 2,
-    'sketchpad_selection_color': u'#0099FF',
+    'sketchpad_selection_color': '#0099FF',
     'sketchpad_handle_size': 8,
-    'sketchpad_handle_color': u'#FFFFFF',
+    'sketchpad_handle_color': '#FFFFFF',
     'sketchpad_select_tolerance': 8,
     'sketchpad_nudge_fast': 10,
     'sketchpad_paste_offset': 16,
     'sketchpad_splitter_state': b'',
-    'mode': u'default',
-    'locale': u'',
+    'mode': 'default',
+    'locale': '',
 }
 DEFAULT_CONFIG_LINUX = {}
 DEFAULT_CONFIG_MAC = {}
@@ -103,16 +100,16 @@ class Config:
         self.reset()
 
     def __str__(self):
-        s = u''
+        s = ''
         for key, val in self.config.items():
             if not isinstance(val, str) and not isinstance(val, int) \
                     and not isinstance(val, float):
                 val = type(val)
-            s += u'%s: %s\n' % (key, val)
+            s += '%s: %s\n' % (key, val)
         return s
 
     def __getattr__(self, setting):
-        r"""A getter for settings, to allow for easy access
+        """A getter for settings, to allow for easy access
 
         Parameters
         ----------
@@ -128,14 +125,14 @@ class Config:
         if setting not in self.config:
             raise KeyError(f'The setting {setting} does not exist')
         self.config[setting] = value
-        self.config[u'cfg_ver'] += 1
+        self.config['cfg_ver'] += 1
 
     def __setitem__(self, setting, value):
-        r"""Emulate dict API."""
+        """Emulate dict API."""
         self.__setattr__(setting, value)
 
     def __getitem__(self, setting):
-        r"""Emulate dict API."""
+        """Emulate dict API."""
         return self.__getattr__(setting)
 
     def __contains__(self, setting):
@@ -146,7 +143,7 @@ class Config:
         return setting in self.config
 
     def register(self, setting, default):
-        r"""Registers a new setting, if it doesn't already exist.
+        """Registers a new setting, if it doesn't already exist.
 
         Parameters
         ----------
@@ -156,8 +153,8 @@ class Config:
             A default value, which is used if the setting doesn't already
             exist.
         """
-        qsettings = QtCore.QSettings(u"cogscinl", self.mode)
-        qsettings.beginGroup(u"MainWindow")
+        qsettings = QtCore.QSettings("cogscinl", self.mode)
+        qsettings.beginGroup("MainWindow")
         if '--start-clean' in sys.argv:
             self.config[setting] = default
         elif setting not in self.config:
@@ -177,13 +174,13 @@ class Config:
         """
         if args is None:
             return
-        for arg in args.split(u";"):
-            a = arg.split(u"=")
+        for arg in args.split(";"):
+            a = arg.split("=")
             if len(a) == 2:
                 # Automagically determine the data type
-                if a[1] == u"True":
+                if a[1] == "True":
                     val = True
-                elif a[1] == u"False":
+                elif a[1] == "False":
                     val = False
                 else:
                     try:
@@ -196,12 +193,12 @@ class Config:
                 # Apply the argument
                 try:
                     self.__setattr__(a[0], val)
-                    oslogger.debug(u"%s = %s" % (a[0], val))
+                    oslogger.debug("%s = %s" % (a[0], val))
                 except:
-                    oslogger.error(u"Failed to parse argument: %s" % arg)
+                    oslogger.error("Failed to parse argument: %s" % arg)
 
     def type_qvariant(self, value, default=None):
-        r"""Typecasts a value to a normal type that matches the type of a
+        """Typecasts a value to a normal type that matches the type of a
         default value, because QSettings returns str objects.
 
         Parameters
@@ -235,9 +232,9 @@ class Config:
         return value
 
     def restore(self, mode):
-        r"""Restore settings from a QSettings."""
+        """Restore settings from a QSettings."""
         oslogger.debug('restoring config profile {}'.format(mode))
-        qsettings = QtCore.QSettings(u"cogscinl", mode)
+        qsettings = QtCore.QSettings("cogscinl", mode)
         qsettings.beginGroup('OpenSesame4')
         for setting, default in self.config.items():
             try:
@@ -257,39 +254,39 @@ class Config:
         qsettings.endGroup()
 
     def save(self):
-        r"""Save settings to a QSettings."""
+        """Save settings to a QSettings."""
         oslogger.debug('saving config profile {}'.format(self.mode))
-        qsettings = QtCore.QSettings(u"cogscinl", self.mode)
+        qsettings = QtCore.QSettings("cogscinl", self.mode)
         qsettings.beginGroup('OpenSesame4')
         for setting, value in self.config.items():
-            if setting != u"cfg_ver":
+            if setting != "cfg_ver":
                 qsettings.setValue(setting, value)
         qsettings.endGroup()
 
     def clear(self):
-        r"""Clears all settings."""
-        qsettings = QtCore.QSettings(u"cogscinl", self.mode)
+        """Clears all settings."""
+        qsettings = QtCore.QSettings("cogscinl", self.mode)
         qsettings.beginGroup('OpenSesame4')
         qsettings.clear()
         qsettings.endGroup()
 
     def version(self):
-        r"""Gets the current version of the config."""
+        """Gets the current version of the config."""
         return self.cfg_ver
 
     def reset(self):
-        r"""Resets the configution back to default."""
-        object.__setattr__(self, u'config', {})
+        """Resets the configution back to default."""
+        object.__setattr__(self, 'config', {})
         self.config.update(DEFAULT_CONFIG)
-        if platform.system() == u"Windows":
+        if platform.system() == "Windows":
             self.config.update(DEFAULT_CONFIG_WINDOWS)
-        elif platform.system() == u"Darwin":
+        elif platform.system() == "Darwin":
             self.config.update(DEFAULT_CONFIG_MAC)
-        elif platform.system() == u"Linux":
+        elif platform.system() == "Linux":
             self.config.update(DEFAULT_CONFIG_LINUX)
 
     def nuke(self):
-        r"""Clears the config."""
+        """Clears the config."""
         self.reset()
         self.clear()
         self.save()

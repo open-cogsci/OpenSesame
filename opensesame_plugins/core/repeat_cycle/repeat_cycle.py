@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.item import Item
 
 
 class RepeatCycle(Item):
 
     def reset(self):
-        self.var.condition = u'never'
+        self.var.condition = 'never'
 
     def prepare(self):
         super().prepare()
-        self._condition = self.syntax.compile_cond(self.var.get(u'condition',
+        self._condition = self.syntax.compile_cond(self.var.get('condition',
                                                                 _eval=False))
 
     def run(self):

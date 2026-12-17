@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -16,35 +14,34 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Noise as NoiseRuntime
 from libqtopensesame.widgets.sketchpad_inspector import (
     Property, ENV_OPTIONS, BG_OPTIONS
 )
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'sketchpad', category=u'item')
+_ = translation_context('sketchpad', category='item')
 
 
 class Noise(BaseElement, NoiseRuntime):
 
     EDITABLE_PROPERTIES = [
-        Property(u'name', _(u'Name'), str),
-        Property(u'show_if', _(u'Show if'), str,
-                 widget=u'condition'),
-        Property(u'x', _(u'X'), int, suffix=u' px'),
-        Property(u'y', _(u'Y'), int, suffix=u' px'),
-        Property(u'env', _(u'Envelope'), str,
-                 widget=u'choice', options=ENV_OPTIONS),
-        Property(u'size', _(u'Size'), int, min=1,
-                 suffix=u' px'),
-        Property(u'stdev', _(u'Standard deviation'), float),
-        Property(u'color1', _(u'Color 1'), str,
-                 widget=u'color'),
-        Property(u'color2', _(u'Color 2'), str,
-                 widget=u'color'),
-        Property(u'bgmode', _(u'Background'), str,
-                 widget=u'choice', options=BG_OPTIONS),
+        Property('name', _('Name'), str),
+        Property('show_if', _('Show if'), str,
+                 widget='condition'),
+        Property('x', _('X'), int, suffix=' px'),
+        Property('y', _('Y'), int, suffix=' px'),
+        Property('env', _('Envelope'), str,
+                 widget='choice', options=ENV_OPTIONS),
+        Property('size', _('Size'), int, min=1,
+                 suffix=' px'),
+        Property('stdev', _('Standard deviation'), float),
+        Property('color1', _('Color 1'), str,
+                 widget='color'),
+        Property('color2', _('Color 2'), str,
+                 widget='color'),
+        Property('bgmode', _('Background'), str,
+                 widget='choice', options=BG_OPTIONS),
     ]
 
     @classmethod

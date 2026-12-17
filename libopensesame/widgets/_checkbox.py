@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,14 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.exceptions import InvalidFormScript
 from libopensesame.widgets._button import Button
 
 
 class Checkbox(Button):
 
-    r"""The `Checkbox` widget is a checkable box accompanied by a string of
+    """The `Checkbox` widget is a checkable box accompanied by a string of
     text.
 
     __Example (OpenSesame script):__
@@ -48,9 +46,9 @@ class Checkbox(Button):
 
     [TOC]
     """
-    def __init__(self, form, text=u'checkbox', frame=False, group=None,
+    def __init__(self, form, text='checkbox', frame=False, group=None,
                  checked=False, click_accepts=False, var=None):
-        r"""Constructor to create a new `Checkbox` object. You do not generally
+        """Constructor to create a new `Checkbox` object. You do not generally
         call this constructor directly, but use the `Checkbox()` factory
         function, which is described here: [/python/common/]().
 
@@ -84,11 +82,11 @@ class Checkbox(Button):
             page.
         """
         if isinstance(checked, str):
-            checked = checked == u'yes'
+            checked = checked == 'yes'
         if isinstance(click_accepts, str):
-            click_accepts = click_accepts == u'yes'
+            click_accepts = click_accepts == 'yes'
         Button.__init__(self, form, text, frame=frame, center=False)
-        self.type = u'checkbox'
+        self.type = 'checkbox'
         self.group = group
         self.box_pad = self.x_pad
         self.x_pad += self.x_pad + self.box_size
@@ -97,7 +95,7 @@ class Checkbox(Button):
         self.checked = checked
 
     def on_mouse_click(self, pos):
-        r"""Is called whenever the user clicks on the widget. Toggles the state
+        """Is called whenever the user clicks on the widget. Toggles the state
         of the checkbox.
 
         Parameters
@@ -109,7 +107,7 @@ class Checkbox(Button):
             # If the checkbox is part of a group than checking it will uncheck
             # all other checkboxes in the group, and check the current one
             for widget in self.form.widgets:
-                if widget is not None and widget.type == u'checkbox' and \
+                if widget is not None and widget.type == 'checkbox' and \
                         widget.group == self.group and self.group is not None:
                     widget.set_checked(False)
             self.set_checked(True)
@@ -133,7 +131,7 @@ class Checkbox(Button):
         self.set_checked(self.checked)
 
     def set_checked(self, checked=True):
-        r"""Sets the checked status of the checkbox.
+        """Sets the checked status of the checkbox.
 
         Parameters
         ----------
@@ -146,7 +144,7 @@ class Checkbox(Button):
         self.set_var(checked)
 
     def set_var(self, val, var=None):
-        r"""Sets an experimental variable.
+        """Sets an experimental variable.
 
         Parameters
         ----------
@@ -172,7 +170,7 @@ class Checkbox(Button):
             # the current checkbox
             if (
                     widget is None or
-                    widget.type != u'checkbox' or
+                    widget.type != 'checkbox' or
                     widget.var != self.var
             ):
                 continue
@@ -181,7 +179,7 @@ class Checkbox(Button):
                                         'group or within the same group '
                                         'should have the same variable.')
             # Ignore the checkbox if it isn't checked
-            if not widget.checked and widget.checked != u'yes':
+            if not widget.checked and widget.checked != 'yes':
                 continue
             # The variable is normally the text on the checkbox. However, if
             # no text has been specified, then we use checkbox1, etc. as text
@@ -189,9 +187,9 @@ class Checkbox(Button):
             if not text:
                 text = 'checkbox{}'.format(widget_list.index(widget))
             l_val.append(text)
-        val = u';'.join(l_val)
-        if val == u'':
-            val = u'no'
+        val = ';'.join(l_val)
+        if val == '':
+            val = 'no'
         Button.set_var(self, val, var=var)
 
 

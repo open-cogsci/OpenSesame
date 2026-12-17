@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -17,7 +15,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from dataclasses import dataclass, field
-from libopensesame.py3compat import *
 
 
 # The default maximum combined size of the undo history, in characters. The

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import pygame
 from collections import OrderedDict
 from openexp._canvas.canvas import Canvas
@@ -28,14 +25,14 @@ from openexp._coordinates.xpyriment import Xpyriment as XpyrimentCoordinates
 
 class Xpyriment(Canvas, XpyrimentCoordinates):
 
-    r"""This is a canvas backend built on top of Expyriment. For function
+    """This is a canvas backend built on top of Expyriment. For function
     specifications and docstrings, see `openexp._canvas.canvas`.
     """
     settings = {
-        u"expyriment_opengl": {
-            u"name": u"Use OpenGL",
-            u"description": u"Use OpenGL mode for better temporal precision",
-            u"default": u"yes"
+        "expyriment_opengl": {
+            "name": "Use OpenGL",
+            "description": "Use OpenGL mode for better temporal precision",
+            "default": "yes"
         }
     }
 
@@ -55,7 +52,7 @@ class Xpyriment(Canvas, XpyrimentCoordinates):
     def set_config(self, **cfg):
 
         Canvas.set_config(self, **cfg)
-        if u'background_color' in cfg:
+        if 'background_color' in cfg:
             self._set_background()
 
     def show(self):
@@ -88,12 +85,12 @@ class Xpyriment(Canvas, XpyrimentCoordinates):
         io.defaults.mouse_track_button_events = False
         control.defaults.initialize_delay = 0
         control.defaults.event_logging = 0
-        control.defaults.window_mode = experiment.var.fullscreen != u'yes'
+        control.defaults.window_mode = experiment.var.fullscreen != 'yes'
         control.defaults.fast_quit = True
         control.defaults.window_size = experiment.resolution()
         control.defaults.auto_create_subject_id = True
-        control.defaults.open_gl = experiment.var.get(u'expyriment_opengl',
-                                                      xpyriment.settings[u'expyriment_opengl'][u'default']) == u'yes'
+        control.defaults.open_gl = experiment.var.get('expyriment_opengl',
+                                                      xpyriment.settings['expyriment_opengl']['default']) == 'yes'
         control.defaults.audiosystem_sample_rate = experiment.var.sound_freq
         control.defaults.audiosystem_bit_depth = \
             experiment.var.sound_sample_size
@@ -114,7 +111,7 @@ class Xpyriment(Canvas, XpyrimentCoordinates):
         experiment.expyriment = exp
         # TODO: In order to set the window title and to allow mouse responses we
         # need to bypass expyriment for now
-        pygame.display.set_caption(u'OpenSesame (Expyriment backend)')
+        pygame.display.set_caption('OpenSesame (Expyriment backend)')
         pygame.event.set_allowed(pygame.MOUSEBUTTONDOWN)
         pygame.event.set_allowed(pygame.MOUSEBUTTONUP)
 

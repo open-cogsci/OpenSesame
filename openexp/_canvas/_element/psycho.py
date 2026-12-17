@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import numpy as np
 from openexp._canvas import canvas
 from libopensesame.oslogging import oslogger
@@ -24,7 +21,7 @@ from libopensesame.oslogging import oslogger
 
 class PsychoElement:
 
-    r"""Together with Element, PsychoElement is the base object for all psycho
+    """Together with Element, PsychoElement is the base object for all psycho
     sketchpad elements.
     """
     @property
@@ -61,7 +58,7 @@ class PsychoElement:
         return rounded_up
 
     def _mask(self, env, size, stdev):
-        r"""Generates a PsychoPy mask for Gabor and NoisePatch stimuli.
+        """Generates a PsychoPy mask for Gabor and NoisePatch stimuli.
 
         Parameters
         ----------
@@ -79,13 +76,13 @@ class PsychoElement:
         """
         # Create a PsychoPy mask
         env = canvas._match_env(env)
-        if env == u'c':
-            return u'circle', size
-        if env == u'g':
-            return u'gauss', 6 * stdev
-        if env == u'r':
-            return u'None', size
-        if env == u'l':
+        if env == 'c':
+            return 'circle', size
+        if env == 'g':
+            return 'gauss', 6 * stdev
+        if env == 'r':
+            return 'None', size
+        if env == 'l':
             # Get the smallest power-of-two that is larger than or equal to 
             # the given size
             size = self._power_of_two(size)
@@ -102,7 +99,7 @@ class RotatingElement:
 
     def _on_attribute_change(self, **kwargs):
 
-        if u'rotation' in kwargs:
-            self._stim.ori = kwargs.pop(u'rotation')
+        if 'rotation' in kwargs:
+            self._stim.ori = kwargs.pop('rotation')
         if kwargs:
             super(RotatingElement, self)._on_attribute_change(**kwargs)

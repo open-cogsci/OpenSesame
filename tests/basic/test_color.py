@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -18,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 import unittest
-from libopensesame.py3compat import *
 from openexp._color.color import color
 from libopensesame.exceptions import OSException
 

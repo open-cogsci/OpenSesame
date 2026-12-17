@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets, QtCore
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.widgets import pool_widget
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'pool_select', category=u'core')
+_ = translation_context('pool_select', category='core')
 
 
 class PoolSelect(QtWidgets.QWidget, BaseSubcomponent):

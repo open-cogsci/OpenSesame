@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode, safe_open
 import os.path
 import sys
 import importlib.util
@@ -69,25 +67,25 @@ class Theme:
         self.theme = cfg.theme if theme is None else theme
         self.theme_folder = resources.get(f'theme/{self.theme}')
         self._icon_theme_path = self.theme_folder
-        oslogger.debug(u"theme = '%s' (%s)" % (self.theme, self.theme_folder))
+        oslogger.debug("theme = '%s' (%s)" % (self.theme, self.theme_folder))
         # The theme folder must exist, and contain a file called __theme__.py,
         # if not, we fall back to the default theme, which is assumed to always
         # exist.
         if self.theme_folder is None or not os.path.exists(
-                os.path.join(self.theme_folder, u'__theme__.py')
+                os.path.join(self.theme_folder, '__theme__.py')
         ):
             oslogger.warning(
-                u"theme '%s' does not exist, using 'default'" % theme,
+                "theme '%s' does not exist, using 'default'" % theme,
             )
-            self.theme = u"default"
+            self.theme = "default"
             self._icon_theme_path = self.theme_folder = \
                 resources[f'theme/{self.theme}']
-        self.theme_info = os.path.join(self.theme_folder, u"__theme__.py")
+        self.theme_info = os.path.join(self.theme_folder, "__theme__.py")
         if os.path.exists(self.theme_info):
             # Load the theme module from file
             spec = importlib.util.spec_from_file_location(
                 self.theme,
-                safe_str(self.theme_info, enc=sys.getfilesystemencoding()))
+                safe_decode(self.theme_info, enc=sys.getfilesystemencoding()))
             info = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(info)
             with safe_open(os.path.join(self.theme_folder, info.qss)) as fd:
@@ -115,13 +113,13 @@ class Theme:
         Arguments:
         widget -- a QWidget
         """
-        if hasattr(widget, u'setStyleSheet'):
+        if hasattr(widget, 'setStyleSheet'):
             widget.setStyleSheet(self._qss)
-        if hasattr(widget, u"ui"):
+        if hasattr(widget, "ui"):
             self.load_icons(widget.ui)
 
     def qfileicon(self, path):
-        r"""Gets an filetype icon for a file.
+        """Gets an filetype icon for a file.
 
         Parameters
         ----------
@@ -138,12 +136,12 @@ class Theme:
             return QtWidgets.QFileIconProvider().icon(QtCore.QFileInfo(path))
         filetype = fileinspector.determine_type(path, output='xdg')
         if filetype is None:
-            filetype = u'text-x-generic'
+            filetype = 'text-x-generic'
         category = fileinspector.determine_category(filetype)
         if category is None:
-            fallback = u'text-x-generic'
+            fallback = 'text-x-generic'
         else:
-            fallback = category + u'-x-generic'
+            fallback = category + '-x-generic'
         return QtGui.QIcon.fromTheme(
             filetype,
             QtGui.QIcon.fromTheme(fallback)
@@ -170,24 +168,24 @@ class Theme:
             return icon
         if os.path.isfile(icon):
             qicon = QtGui.QIcon()
-            if icon.endswith(u'_large.png'):
+            if icon.endswith('_large.png'):
                 size = 32
             else:
                 size = 16
             qicon.addFile(icon, size=QtCore.QSize(size, size))
             return qicon
         if (
-                hasattr(self, u'experiment') and
+                hasattr(self, 'experiment') and
                 (
-                    u'%s_large.png' % icon in self.experiment.resources or
+                    '%s_large.png' % icon in self.experiment.resources or
                     '%s.png' in self.experiment.resources
                 )
         ):
             qicon = QtGui.QIcon()
-            if u'%s_large.png' % icon in self.experiment.resources:
+            if '%s_large.png' % icon in self.experiment.resources:
                 qicon.addFile(resources[f'{icon}_large.png'],
                               size=QtCore.QSize(32, 32))
-            if u'%s.png' % icon in self.experiment.resources:
+            if '%s.png' % icon in self.experiment.resources:
                 qicon.addFile(resources[f'{icon}.png'],
                               size=QtCore.QSize(16, 16))
             return qicon
@@ -198,7 +196,7 @@ class Theme:
         icon = QtGui.QIcon.fromTheme(name, self.fallback_icon)
         if icon.name() != name:
             oslogger.debug(
-                u'missing icon {}, using {}'.format(name, icon.name())
+                'missing icon {}, using {}'.format(name, icon.name())
             )
         return icon
 
@@ -254,18 +252,18 @@ class Theme:
         if os.path.exists(
                 os.path.join(self._icon_theme_path, self._icon_theme)
         ):
-            oslogger.debug(u"using custom icon theme")
+            oslogger.debug("using custom icon theme")
             QtGui.QIcon.setThemeSearchPaths(
                 QtGui.QIcon.themeSearchPaths() + [self._icon_theme_path]
             )
             QtGui.QIcon.setThemeName(self._icon_theme)
         else:
-            oslogger.warning(u"using default icon theme, icons may be missing")
+            oslogger.warning("using default icon theme, icons may be missing")
         self.icon_map = {}
         path = os.path.join(self.theme_folder, self._icon_map)
         with safe_open(path) as fd:
             for line in fd:
-                line = line.split(u',')
+                line = line.split(',')
                 if len(line) != 3:
                     continue
                 try:
@@ -276,8 +274,8 @@ class Theme:
                 name = line[1].strip()
                 if alias in self.icon_map:
                     oslogger.debug(
-                        u"alias '%s' already in icon map, overwriting" % alias,
-                        reason=u"warning"
+                        "alias '%s' already in icon map, overwriting" % alias,
+                        reason="warning"
                     )
                 self.icon_map[alias] = name, size
 

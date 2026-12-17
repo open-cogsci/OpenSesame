@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -31,12 +29,11 @@ Translation logic:
   and translated when automatic controls are defined
 - UI files are extracted, and translated fully automatically
 """
-from libopensesame.py3compat import *
 from qtpy.QtCore import QCoreApplication
 
 
-def translation_context(name, category=u'core'):
-    r"""A factory that generates a translation method with a fixed context.
+def translation_context(name, category='core'):
+    """A factory that generates a translation method with a fixed context.
 
     Parameters
     ----------
@@ -50,5 +47,5 @@ def translation_context(name, category=u'core'):
     FunctionType
         A translation function.
     """
-    _context = u'%s_%s' % (category, name)
+    _context = '%s_%s' % (category, name)
     return lambda s, context=None: QCoreApplication.translate(_context, s)

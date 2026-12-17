@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,15 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtGui, QtWidgets
 
 
 class VariableInspectorCell(QtWidgets.QTableWidgetItem):
-    r"""A cell for the variable-inspector table."""
+    """A cell for the variable-inspector table."""
     
     def __init__(self, text, info):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -35,21 +33,21 @@ class VariableInspectorCell(QtWidgets.QTableWidgetItem):
         """
         a = QtCore.Qt.AlignLeft
         f = QtGui.QFont()
-        if info[u'alive']:
+        if info['alive']:
             f.setBold(True)
         if not isinstance(text, str):
             try:
                 len(text)
             except TypeError:
                 if text is None:
-                    text = u''
+                    text = ''
                 elif isinstance(text, int) or isinstance(text, float):
                     text = str(text)
                     a = QtCore.Qt.AlignRight
                 else:
-                    text = safe_decode(text, errors=u'ignore')
+                    text = safe_decode(text, errors='ignore')
             else:
-                text = u','.join([safe_decode(s) for s in text])
+                text = ','.join([safe_decode(s) for s in text])
         QtWidgets.QTableWidgetItem.__init__(self, text)
         self.setFont(f)
         self.setTextAlignment(a)

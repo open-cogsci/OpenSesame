@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,10 +14,9 @@ General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'sketchpad', category=u'item')
+_ = translation_context('sketchpad', category='item')
 
 # The opacity of the editor background (0-255). The background is translucent,
 # so that the text is shown in the context of the sketchpad.
@@ -36,7 +33,7 @@ PAD = 2
 
 class SketchpadTextEditor(QtWidgets.QTextEdit):
 
-    r"""An in-place editor for textline elements.
+    """An in-place editor for textline elements.
 
     The editor is a QTextEdit that is shown as a child of the graphics-view
     viewport, positioned on top of the text element. The element's text is
@@ -59,7 +56,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
     cancelled = QtCore.Signal()
 
     def __init__(self, editor):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -86,7 +83,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         self.textChanged.connect(self._update_geometry)
 
     def start(self, element):
-        r"""Starts editing an element.
+        """Starts editing an element.
 
         Parameters
         ----------
@@ -94,7 +91,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             A textline element.
         """
         self.element = element
-        self._original_text = element.properties.get(u'text', u'')
+        self._original_text = element.properties.get('text', '')
         self.setPlainText(self._from_script(self._original_text))
         self._apply_font()
         self._apply_colors()
@@ -105,7 +102,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         self.selectAll()
 
     def stop(self, commit=True):
-        r"""Stops editing.
+        """Stops editing.
 
         Parameters
         ----------
@@ -120,7 +117,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             if commit:
                 text = self._to_script(self.toPlainText())
                 if text != self._original_text:
-                    self.element.properties[u'text'] = text
+                    self.element.properties['text'] = text
                     self.committed.emit()
             self._set_element_visible(True)
             self.element = None
@@ -131,25 +128,25 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             self._stopping = False
 
     def _from_script(self, text):
-        r"""Converts a script text to editable text (<br /> to newline)."""
+        """Converts a script text to editable text (<br /> to newline)."""
         text = str(text)
-        text = text.replace(u'<br />', u'\n')
-        text = text.replace(u'<br/>', u'\n')
-        text = text.replace(u'<br>', u'\n')
+        text = text.replace('<br />', '\n')
+        text = text.replace('<br/>', '\n')
+        text = text.replace('<br>', '\n')
         return text
 
     def _to_script(self, text):
-        r"""Converts editable text to script text (newline to <br />), and
+        """Converts editable text to script text (newline to <br />), and
         removes quotes, which are not allowed in element scripts."""
         text = str(text)
-        text = text.replace(u'\r\n', u'\n')
-        text = text.replace(u'\r', u'\n')
-        text = text.replace(u'\n', u'<br />')
-        text = text.replace(u'"', u'')
+        text = text.replace('\r\n', '\n')
+        text = text.replace('\r', '\n')
+        text = text.replace('\n', '<br />')
+        text = text.replace('"', '')
         return text
 
     def _apply_font(self):
-        r"""Mimics the element's font as far as possible.
+        """Mimics the element's font as far as possible.
 
         The font size is scaled by the zoom factor of the view, so that the
         text in the editor has the same on-screen size as the text as it is
@@ -157,22 +154,22 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         props = self.element.eval_properties()
         font = QtGui.QFont()
         try:
-            family = props.get(u'font_family')
+            family = props.get('font_family')
             if family:
                 font.setFamily(str(family))
-            size = props.get(u'font_size')
+            size = props.get('font_size')
             if isinstance(size, int) and size > 0:
                 font.setPixelSize(max(1, int(round(size * self._zoom()))))
-            weight = QtGui.QFont.Bold if props.get(u'font_bold') in (
-                u'yes', True) else QtGui.QFont.Normal
+            weight = QtGui.QFont.Bold if props.get('font_bold') in (
+                'yes', True) else QtGui.QFont.Normal
             font.setWeight(weight)
-            font.setItalic(props.get(u'font_italic') in (u'yes', True))
+            font.setItalic(props.get('font_italic') in ('yes', True))
         except Exception:
             pass
         self.setFont(font)
 
     def _apply_colors(self):
-        r"""Uses a translucent background and the element's text color, so
+        """Uses a translucent background and the element's text color, so
         that the editor blends in with the sketchpad.
 
         The background contrasts with the text: a light translucent
@@ -198,11 +195,11 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         palette.setColor(QtGui.QPalette.Base, QtGui.QColor(0, 0, 0, 0))
         self.setPalette(palette)
         self.setStyleSheet(
-            u'SketchpadTextEditor {'
-            u'color: rgba(%d, %d, %d, 255);'
-            u'background-color: rgba(%d, %d, %d, %d);'
-            u'selection-color: rgba(%d, %d, %d, 255);'
-            u'selection-background-color: rgba(%d, %d, %d, %d);}'
+            'SketchpadTextEditor {'
+            'color: rgba(%d, %d, %d, 255);'
+            'background-color: rgba(%d, %d, %d, %d);'
+            'selection-color: rgba(%d, %d, %d, 255);'
+            'selection-background-color: rgba(%d, %d, %d, %d);}'
             % (color.red(), color.green(), color.blue(),
                bg.red(), bg.green(), bg.blue(), BACKGROUND_ALPHA,
                color.red(), color.green(), color.blue(),
@@ -211,7 +208,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
 
     @staticmethod
     def _background_color(text_color):
-        r"""Returns a background color that contrasts with a text color.
+        """Returns a background color that contrasts with a text color.
 
         Parameters
         ----------
@@ -231,7 +228,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             else QtGui.QColor(0, 0, 0)
 
     def _text_color(self):
-        r"""Returns the text color of the element.
+        """Returns the text color of the element.
 
         Returns
         -------
@@ -239,7 +236,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         """
         try:
             props = self.element.eval_properties()
-            return self.editor.canvas._color(props.get(u'color'))
+            return self.editor.canvas._color(props.get('color'))
         except Exception:
             # The fallback is independent of the palette, which may not yet
             # reflect the colors that were set. The background color is
@@ -248,7 +245,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             return QtGui.QColor(255, 255, 255)
 
     def _set_element_visible(self, visible):
-        r"""Shows or hides the graphics item of the element being edited.
+        """Shows or hides the graphics item of the element being edited.
 
         The element is hidden while it is being edited, so that the text
         being edited does not overlap the text as drawn on the sketchpad.
@@ -270,22 +267,22 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             pass
 
     def hide_element(self):
-        r"""Hides the element being edited, if any. Called after every canvas
+        """Hides the element being edited, if any. Called after every canvas
         redraw, which recreates (and shows) the element's graphics item."""
         self._set_element_visible(False)
 
     def show_element(self):
-        r"""Shows the element being edited again."""
+        """Shows the element being edited again."""
         self._set_element_visible(True)
 
     def _zoom(self):
-        r"""Returns the zoom factor of the view."""
+        """Returns the zoom factor of the view."""
         transform = self.editor._view.transform()
         zoom = transform.m11()
         return zoom if zoom > 0 else 1.
 
     def _anchor(self):
-        r"""Returns the anchor position of the editor in scene coordinates, and
+        """Returns the anchor position of the editor in scene coordinates, and
         whether the text is centered.
 
         For centered text, the anchor is the center of the text (the
@@ -298,8 +295,8 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             An (x, y, centered) tuple.
         """
         props = self.element.eval_properties()
-        centered = props.get(u'center') in (1, u'1', u'yes', True)
-        x, y = props.get(u'x'), props.get(u'y')
+        centered = props.get('center') in (1, '1', 'yes', True)
+        x, y = props.get('x'), props.get('y')
         if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
             # The position is variably defined. Fall back to the position of
             # the element's graphics item, if any.
@@ -309,7 +306,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         return x, y, centered
 
     def _content_size(self):
-        r"""Returns the size of the text in viewport coordinates.
+        """Returns the size of the text in viewport coordinates.
 
         The text is measured without line wrapping, so that the width
         reflects the longest line of the text rather than the current width
@@ -328,7 +325,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         return QtCore.QSizeF(doc.idealWidth(), doc.size().height())
 
     def _update_geometry(self):
-        r"""Sizes and positions the editor to match its content.
+        """Sizes and positions the editor to match its content.
 
         For centered text, the editor grows symmetrically around the
         element's (x, y) position, so that the text in the editor is aligned
@@ -352,7 +349,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         ))
 
     def keyPressEvent(self, event):
-        r"""Enter commits, Shift+Enter inserts a newline, Escape cancels."""
+        """Enter commits, Shift+Enter inserts a newline, Escape cancels."""
         if event.key() in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter) and \
                 not event.modifiers() & QtCore.Qt.ShiftModifier:
             self.stop(commit=True)
@@ -366,7 +363,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         super().keyPressEvent(event)
 
     def focusOutEvent(self, event):
-        r"""Commits the text when the editor loses focus."""
+        """Commits the text when the editor loses focus."""
         if self.element is not None and not self._stopping:
             self.stop(commit=True)
         super().focusOutEvent(event)

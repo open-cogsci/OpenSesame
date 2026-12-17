@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets
 from qtpy.QtGui import QColor, QBrush
 from libqtopensesame.widgets.tree_base_item import TreeBaseItem
@@ -40,7 +38,7 @@ class TreeItemItem(TreeBaseItem):
         super().__init__()
         self.setup(item.main_window)
         self.item = item
-        tooltip = _(u"Type: %s\nDescription: %s") % (item.item_type,
+        tooltip = _("Type: %s\nDescription: %s") % (item.item_type,
                                                      item.var.description)
         self.setText(0, item.name)
         self.set_extra_info(extra_info)

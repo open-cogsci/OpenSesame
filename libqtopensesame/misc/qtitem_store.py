@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -21,7 +19,7 @@ from libopensesame.cistr import CIStr
 from libqtopensesame.misc.translate import translation_context
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import ItemTypeDoesNotExist
-_ = translation_context(u'qtitem_store', category=u'core')
+_ = translation_context('qtitem_store', category='core')
 
 
 class QtItemStore(ItemStore):
@@ -56,7 +54,7 @@ class QtItemStore(ItemStore):
         name : str, unicode
             The name of the item to be deleted.
         """
-        self.extension_manager.fire(u'prepare_delete_item', name=name)
+        self.extension_manager.fire('prepare_delete_item', name=name)
         # Rebuilding the overview area once, after the item has been removed
         # from all parents, is sufficient. During the removal itself, the
         # rebuild is suppressed to avoid recursively rebuilding the tree
@@ -69,7 +67,7 @@ class QtItemStore(ItemStore):
             for _name in self:
                 self[_name].remove_child_item(name, index=-1)
         self.experiment.build_item_tree()
-        self.extension_manager.fire(u'delete_item', name=name)
+        self.extension_manager.fire('delete_item', name=name)
 
     def new(self, _type, name=None, script=None, allow_rename=True):
         try:
@@ -105,7 +103,7 @@ class QtItemStore(ItemStore):
             otherwise.
         """
         if from_name not in self:
-            self.main_window.notify(_(u'Item "%s" doesn\'t exist' % from_name))
+            self.main_window.notify(_('Item "%s" doesn\'t exist' % from_name))
             return None
         if from_name == to_name:
             return None
@@ -113,12 +111,12 @@ class QtItemStore(ItemStore):
             self[from_name].item_type, suggestion=to_name)
         if to_name in self:
             self.main_window.notify(
-                _(u'An item with that name already exists.'))
+                _('An item with that name already exists.'))
             return None
-        if to_name == u'':
-            self.main_window.notify(_(u'An item name cannot be empty.'))
+        if to_name == '':
+            self.main_window.notify(_('An item name cannot be empty.'))
             return None
-        self.extension_manager.fire(u'prepare_rename_item',
+        self.extension_manager.fire('prepare_rename_item',
                                     from_name=from_name, to_name=to_name)
         # Copy the item in the __items__dictionary. The store is keyed by
         # CIStr objects (case-insensitive), so the names are converted first;
@@ -132,7 +130,7 @@ class QtItemStore(ItemStore):
         self.experiment.rename(from_name, to_name)
         self.itemtree.rename(from_name, to_name)
         self.main_window.set_unsaved(True)
-        self.extension_manager.fire(u'rename_item', from_name=from_name,
+        self.extension_manager.fire('rename_item', from_name=from_name,
                                     to_name=to_name)
         return to_name
 

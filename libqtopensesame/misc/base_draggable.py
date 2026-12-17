@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc import drag_and_drop
 from libqtopensesame.misc.base_component import BaseComponent
 
 
 class BaseDraggable:
 
-    r"""A base class for components that support drag and drop."""
+    """A base class for components that support drag and drop."""
     def set_supported_drop_types(self, types=None):
 
-        if not hasattr(self, u'setAcceptDrops'):
-            raise TypeError(u'Object does not support drops')
+        if not hasattr(self, 'setAcceptDrops'):
+            raise TypeError('Object does not support drops')
         if types is None:
             self.setAcceptDrops(False)
             self.supported_drop_types = None
@@ -36,14 +33,14 @@ class BaseDraggable:
         self.supported_drop_types = types
 
     def dragEnterEvent(self, e):
-        r"""Handles drag-enter events to see if they are supported
+        """Handles drag-enter events to see if they are supported
 
         Parameters
         ----------
         e : QDragEnterEvent
             A drag-enter event.
         """
-        if not hasattr(self, u'supported_drop_types'):
+        if not hasattr(self, 'supported_drop_types'):
             e.ignore()
             return
         data = drag_and_drop.receive(e)
@@ -53,14 +50,14 @@ class BaseDraggable:
             e.ignore()
 
     def dropEvent(self, e):
-        r"""Handles drop events and accepts them if supported.
+        """Handles drop events and accepts them if supported.
 
         Parameters
         ----------
         e : QDropEvent
             A drop event.
         """
-        if not hasattr(self, u'supported_drop_types'):
+        if not hasattr(self, 'supported_drop_types'):
             e.ignore()
             return
         data = drag_and_drop.receive(e)
@@ -71,7 +68,7 @@ class BaseDraggable:
             e.ignore()
 
     def accept_drop(self, data):
-        r"""Is called after a supported drop type. Should be re-implemented.
+        """Is called after a supported drop type. Should be re-implemented.
 
         Parameters
         ----------

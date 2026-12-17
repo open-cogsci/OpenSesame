@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -23,7 +21,7 @@ import markdown
 
 
 class AbortCoroutines(Exception):
-    r"""A messaging Exception to indicate that coroutines should be aborted.
+    """A messaging Exception to indicate that coroutines should be aborted.
     That is, if a task raises an AbortCoroutines, then the currently running
     coroutines should abort.
     """

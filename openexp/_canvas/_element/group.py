@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -17,7 +15,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-from libopensesame.py3compat import *
 from openexp._canvas._element.element import Element
 from openexp.canvas_elements import ElementFactory
 
@@ -62,6 +59,6 @@ class Group(Element):
     @staticmethod
     def _setter(key, self, val):
 
-        if key == u'visible':
+        if key == 'visible':
             return Element._setter(key, self, val)
-        raise TypeError(u'Properties of element groups cannot be changed')
+        raise TypeError('Properties of element groups cannot be changed')

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp.backend import Backend, configurable
 from libopensesame.exceptions import InvalidValue
 import warnings
@@ -127,7 +124,7 @@ class Mouse(Backend):
     ~~~
     """
     def __init__(self, experiment, **resp_args):
-        r"""Constructor to create a new `Mouse` object. You do not generally
+        """Constructor to create a new `Mouse` object. You do not generally
         call this constructor directly, but use the `Mouse()` function,
         which
         is described here: [/python/common/]().
@@ -148,19 +145,19 @@ class Mouse(Backend):
         self.experiment = experiment
         self._cursor_shown = False
         Backend.__init__(self, configurables={
-            u'timeout': self.assert_numeric_or_None,
-            u'buttonlist': self.assert_list_or_None,
-            u'visible': self.assert_bool,
+            'timeout': self.assert_numeric_or_None,
+            'buttonlist': self.assert_list_or_None,
+            'visible': self.assert_bool,
         }, **resp_args
         )
 
     def set_config(self, **cfg):
 
         # Add synonyms to buttonlist
-        if u'buttonlist' in cfg and isinstance(cfg[u'buttonlist'], list):
+        if 'buttonlist' in cfg and isinstance(cfg['buttonlist'], list):
             try:
-                cfg[u'buttonlist'] = \
-                    [int(button) for button in cfg[u'buttonlist']]
+                cfg['buttonlist'] = \
+                    [int(button) for button in cfg['buttonlist']]
             except:
                 raise InvalidValue(f'buttonlist must be a list of numbers or '
                                    f'None, not {cfg["buttonlist"]}')
@@ -169,13 +166,13 @@ class Mouse(Backend):
     def default_config(self):
 
         return {
-            u'timeout': None,
-            u'buttonlist': None,
-            u'visible': False
+            'timeout': None,
+            'buttonlist': None,
+            'visible': False
         }
 
     def show_cursor(self, show=True):
-        r"""Immediately changes the visibility of the mouse cursor.
+        """Immediately changes the visibility of the mouse cursor.
 
         __Note:__
         In most cases, you will want to use the `visible`
@@ -198,7 +195,7 @@ class Mouse(Backend):
         self._cursor_shown = show
 
     def set_pos(self, pos=(0, 0)):
-        r"""Sets the position of the mouse cursor.
+        """Sets the position of the mouse cursor.
 
         __Warning:__ `set_pos()` is
         unreliable and will silently fail on
@@ -218,7 +215,7 @@ class Mouse(Backend):
 
     @configurable
     def get_click(self, **resp_args):
-        r"""Collects a mouse click.
+        """Collects a mouse click.
 
         Parameters
         ----------
@@ -246,7 +243,7 @@ class Mouse(Backend):
 
     @configurable
     def get_click_release(self, **resp_args):
-        r"""*New in v3.2.0*
+        """*New in v3.2.0*
 
         Collects a mouse-click release.
 
@@ -279,7 +276,7 @@ class Mouse(Backend):
         raise NotImplementedError()
 
     def get_pos(self):
-        r"""Returns the current position of the cursor.
+        """Returns the current position of the cursor.
 
         Returns
         -------
@@ -295,7 +292,7 @@ class Mouse(Backend):
         raise NotImplementedError()
 
     def get_pressed(self):
-        r"""Returns the current state of the mouse buttons. A True value means
+        """Returns the current state of the mouse buttons. A True value means
         the button is currently being pressed.
 
         Returns
@@ -313,7 +310,7 @@ class Mouse(Backend):
         raise NotImplementedError()
 
     def flush(self):
-        r"""Clears all pending input, not limited to the mouse.
+        """Clears all pending input, not limited to the mouse.
 
         Returns
         -------
@@ -330,7 +327,7 @@ class Mouse(Backend):
         raise NotImplementedError()
 
     def synonyms(self, button):
-        r"""Gives a list of synonyms for a mouse button. For example, 1 and
+        """Gives a list of synonyms for a mouse button. For example, 1 and
         'left_button' are synonyms.
 
         Parameters
@@ -344,11 +341,11 @@ class Mouse(Backend):
             A list of synonyms.
         """
         button_map = [
-            (1, u"left_button"),
-            (2, u"middle_button"),
-            (3, u"right_button"),
-            (4, u"scroll_up"),
-            (5, u"scroll_down")
+            (1, "left_button"),
+            (2, "middle_button"),
+            (3, "right_button"),
+            (4, "scroll_up"),
+            (5, "scroll_down")
         ]
         for bm in button_map:
             if button in bm:

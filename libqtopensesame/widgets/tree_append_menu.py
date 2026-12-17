@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,21 +14,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy import QtWidgets, QtGui
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc.config import cfg
-_ = translation_context(u'tree_append_menu', category=u'core')
+_ = translation_context('tree_append_menu', category='core')
 
 
 class AppendExistingAction(BaseSubcomponent, QtWidgets.QAction):
-    r"""An action for appending existing items, either as linked or unlinked
+    """An action for appending existing items, either as linked or unlinked
     copies.
     """
     
     def __init__(self, append_menu, menu, item_name):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -49,7 +46,7 @@ class AppendExistingAction(BaseSubcomponent, QtWidgets.QAction):
             self.theme.qicon(self.experiment.items[item_name].item_icon()))
 
     def append_item(self, target_item_name):
-        r"""Performs the append operation.
+        """Performs the append operation.
 
         Parameters
         ----------
@@ -87,7 +84,7 @@ class AppendNewAction(BaseSubcomponent, QtWidgets.QAction):
         self.setIcon(icon)
 
     def append_item(self, target_item_name):
-        r"""Performs the append operation.
+        """Performs the append operation.
 
         Parameters
         ----------
@@ -120,11 +117,11 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
         self.target_treeitem = target_treeitem
         self.tree_overview = tree_overview
         self.action_new_items = QtWidgets.QAction(
-            self.theme.qicon(u'list-add'), _(u'Append new item'), self)
+            self.theme.qicon('list-add'), _('Append new item'), self)
         self.addAction(self.action_new_items)
         self.action_linked_copy = QtWidgets.QAction(
-            self.theme.qicon(u'edit-copy'),
-            _(u'Append existing item (linked)'), self)
+            self.theme.qicon('edit-copy'),
+            _('Append existing item (linked)'), self)
         self.addAction(self.action_linked_copy)
         self.aboutToShow.connect(self.refresh)
         self.triggered.connect(self.append_item)
@@ -132,7 +129,7 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
         self.extension_manager.register_extension(self)
 
     def append_item(self, action):
-        r"""Performs the append action.
+        """Performs the append action.
 
         Parameters
         ----------
@@ -148,7 +145,7 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
             self.experiment.items[target_item_name].update()
 
     def refresh(self):
-        r"""Refreshes the menu before it is shown. This is necessary because
+        """Refreshes the menu before it is shown. This is necessary because
         the structure of the experiment may change.
         """
         self._items = None
@@ -158,7 +155,7 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
         self.action_new_items.setMenu(self.new_items_menu())
 
     def existing_items_menu(self):
-        r"""Generates a menu with existing items.
+        """Generates a menu with existing items.
 
         Parameters
         ----------
@@ -185,7 +182,7 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
         return m
 
     def new_items_menu(self):
-        r"""Generates a menu with new items.
+        """Generates a menu with new items.
 
         Returns
         -------

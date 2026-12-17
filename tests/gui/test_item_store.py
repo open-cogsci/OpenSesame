@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -188,21 +186,21 @@ class check_markdown_parser(unittest.TestCase):
 
     def test_to_html(self):
         """to_html() should convert Markdown to HTML."""
-        html = self.parser.to_html(u'# Title\n\nSome **bold** text.')
+        html = self.parser.to_html('# Title\n\nSome **bold** text.')
         self.assertIn('<h1', html)
         self.assertIn('Title', html)
         self.assertIn('<strong>', html)
 
     def test_to_html_title(self):
         """A 'title:' line at the start should become an <h1> heading."""
-        html = self.parser.to_html(u'title: My Page\n\nBody text.')
+        html = self.parser.to_html('title: My Page\n\nBody text.')
         self.assertIn('<h1', html)
         self.assertIn('My Page', html)
 
     def test_highlight_python(self):
         """~~~python blocks should be syntax-highlighted to HTML."""
         html = self.parser.to_html(
-            u'~~~ python\nvar.x = 1\n~~~')
+            '~~~ python\nvar.x = 1\n~~~')
         self.assertIn('var.x', html)
         self.assertNotIn('~~~', html)
 

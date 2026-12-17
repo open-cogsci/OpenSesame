@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import os
 import functools
 import traceback
@@ -31,12 +29,12 @@ from libqtopensesame.misc.translate import translation_context
 
 class BaseExtension(BaseSubcomponent):
 
-    r"""A base class for GUI extensions."""
+    """A base class for GUI extensions."""
     extension_filter = None
     preferences_ui = None
 
     def __init__(self, main_window, info=None):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -45,7 +43,7 @@ class BaseExtension(BaseSubcomponent):
         info, optional
             deprecated
         """
-        oslogger.debug(u'creating %s' % self.name())
+        oslogger.debug('creating %s' % self.name())
         if info is not None:
             oslogger.warning('the info keyword is deprecated')
         if main_window.options.profile:
@@ -90,7 +88,7 @@ class BaseExtension(BaseSubcomponent):
 
     @staticmethod
     def as_thread(wait):
-        r"""A decorator to execute events in a separate thread, optionally
+        """A decorator to execute events in a separate thread, optionally
         after a delay.
         """
         def inner(fnc):
@@ -134,7 +132,7 @@ class BaseExtension(BaseSubcomponent):
         return self._unloaded_extension.folder
 
     def label(self):
-        r"""Gives the label that is used for the menu and toolbar entry.
+        """Gives the label that is used for the menu and toolbar entry.
         Normally, this is specified in info.json, but you can override this
         function to implement custom logic.
 
@@ -149,7 +147,7 @@ class BaseExtension(BaseSubcomponent):
         return self._label
 
     def tooltip(self):
-        r"""Gives the tooltip that is used for the menu and toolbar entry.
+        """Gives the tooltip that is used for the menu and toolbar entry.
         Normally, this is specified in info.json, but you can override this
         function to implement custom logic.
 
@@ -159,7 +157,7 @@ class BaseExtension(BaseSubcomponent):
             A tooltip text.
         """
         if not hasattr(self, '_tooltip'):
-            tooltip = self._(self.extension_attribute(u'tooltip', None))
+            tooltip = self._(self.extension_attribute('tooltip', None))
             if not tooltip:
                 self._tooltip = None
             else:
@@ -171,7 +169,7 @@ class BaseExtension(BaseSubcomponent):
         return self._tooltip
 
     def checkable(self):
-        r"""Indicates whether the extension action is checkable or not.
+        """Indicates whether the extension action is checkable or not.
         Normally, this is specified in info.json, but you can override this
         function to implement custom logic.
 
@@ -179,10 +177,10 @@ class BaseExtension(BaseSubcomponent):
         -------
         bool
         """
-        return self.extension_attribute(u'checkable', False)
+        return self.extension_attribute('checkable', False)
 
     def set_checked(self, checked):
-        r"""Sets the checked status of the action. If there is no action, or if
+        """Sets the checked status of the action. If there is no action, or if
         the action is not checkable, this is silently ignored.
 
         Parameters
@@ -195,7 +193,7 @@ class BaseExtension(BaseSubcomponent):
         self.action.setChecked(checked)
 
     def set_enabled(self, enabled=True):
-        r"""Enables/ disables the action. If there is no action, this is
+        """Enables/ disables the action. If there is no action, this is
         silently ignored.
 
         Parameters
@@ -208,7 +206,7 @@ class BaseExtension(BaseSubcomponent):
         self.action.setEnabled(enabled)
 
     def icon(self):
-        r"""Gives the name of the icon that is used for the menu and toolbar
+        """Gives the name of the icon that is used for the menu and toolbar
         entry. Normally, this is specified in info.json, but you can override
         this function to implement custom logic.
 
@@ -217,10 +215,10 @@ class BaseExtension(BaseSubcomponent):
         unicode
             The name of an icon.
         """
-        return self.extension_attribute(u'icon', u'applications-utilities')
+        return self.extension_attribute('icon', 'applications-utilities')
 
     def shortcut(self):
-        r"""Gives the keyboard shortcut that activates the extension. Normally,
+        """Gives the keyboard shortcut that activates the extension. Normally,
         this is specified in info.json, but you can override this function to
         implement custom logic. A shortcut only works if the extension has
         either a toolbar or menu entry.
@@ -230,10 +228,10 @@ class BaseExtension(BaseSubcomponent):
         unicode
             The keyboard shortcut.
         """
-        return self.extension_attribute(u'shortcut', None)
+        return self.extension_attribute('shortcut', None)
 
     def menu_pos(self):
-        r"""Describes the position of the extension in the menu. Normally, this
+        """Describes the position of the extension in the menu. Normally, this
         is specified in info.json, but you can override this function to
         implement custom logic.
 
@@ -243,16 +241,16 @@ class BaseExtension(BaseSubcomponent):
             A (submenu, menuindex, separator_before, separator_after) tuple, or
             None if the extension has no menu entry.
         """
-        menu_pos = self.extension_attribute(u'menu', None)
+        menu_pos = self.extension_attribute('menu', None)
         if menu_pos is None:
             return None
-        return (menu_pos.get(u'submenu', None),
-                menu_pos.get(u'index', -1),
-                menu_pos.get(u'separator_before', False),
-                menu_pos.get(u'separator_after', False))
+        return (menu_pos.get('submenu', None),
+                menu_pos.get('index', -1),
+                menu_pos.get('separator_before', False),
+                menu_pos.get('separator_after', False))
 
     def toolbar_pos(self):
-        r"""Describes the position of the extension in the toolbar. Normally,
+        """Describes the position of the extension in the toolbar. Normally,
         this is specified in info.json, but you can override this function to
         implement custom logic.
 
@@ -262,22 +260,22 @@ class BaseExtension(BaseSubcomponent):
             An (index, separator_before, separator_after) tuple, or None if the
             extension has no toolbar entry.
         """
-        toolbar_pos = self.extension_attribute(u'toolbar', None)
+        toolbar_pos = self.extension_attribute('toolbar', None)
         if toolbar_pos is None:
             return None
-        return (toolbar_pos.get(u'index', -1),
-                toolbar_pos.get(u'separator_before', False),
-                toolbar_pos.get(u'separator_after', False))
+        return (toolbar_pos.get('index', -1),
+                toolbar_pos.get('separator_before', False),
+                toolbar_pos.get('separator_after', False))
 
     def activate(self):
-        r"""Is called when the extension is activated through a keyboard
+        """Is called when the extension is activated through a keyboard
         shortcut, or a menu/ toolbar click. Override this function to implement
         your extension's behavior.
         """
         pass
 
     def _activate(self):
-        r"""A wrapper around [activate] to catch Exceptions."""
+        """A wrapper around [activate] to catch Exceptions."""
         try:
             self.activate()
         except Exception as e:
@@ -291,7 +289,7 @@ class BaseExtension(BaseSubcomponent):
 
     def add_action(self, widget, action, index, separator_before,
                    separator_after):
-        r"""Adds an action to a widget that supports actions (i.e. a QMenu or a
+        """Adds an action to a widget that supports actions (i.e. a QMenu or a
         QToolBar).
 
         Parameters
@@ -328,7 +326,7 @@ class BaseExtension(BaseSubcomponent):
             widget.insertSeparator(action)
 
     def get_submenu(self, menu_text):
-        r"""Gets the submenu that matches the menu text. If no match is found a
+        """Gets the submenu that matches the menu text. If no match is found a
         new submenu is created.
 
         Parameters
@@ -341,20 +339,20 @@ class BaseExtension(BaseSubcomponent):
         -------
         QMenu
         """
-        menu_name = u'menu_%s' % menu_text.lower()
+        menu_name = 'menu_%s' % menu_text.lower()
         if not hasattr(self.main_window.ui, menu_name):
-            menu_name = u'menu_custom_{}'.format(len(self.menubar.actions()))
+            menu_name = 'menu_custom_{}'.format(len(self.menubar.actions()))
             menu = QtWidgets.QMenu(menu_text)
             self.menubar.addMenu(menu)
             setattr(self.main_window.ui, menu_name, menu)
         return getattr(self.main_window.ui, menu_name)
 
     def register_ui_files(self):
-        r"""Registers all .ui files in the extension folder so that they can be
+        """Registers all .ui files in the extension folder so that they can be
         retrieved as extensions.[extension name].[ui name].
         """
         for path in os.listdir(self.extension_folder):
-            if path.endswith(u'.ui'):
+            if path.endswith('.ui'):
                 basename = os.path.splitext(path)[0]
                 resource_path = os.path.join(self.extension_folder, path)
                 name = self.name()
@@ -377,7 +375,7 @@ class BaseExtension(BaseSubcomponent):
         return action
 
     def create_action(self):
-        r"""Creates a QAction for the extension, and adds it to the menubar
+        """Creates a QAction for the extension, and adds it to the menubar
         and/ or the toolbar.
         """
         label = self.label()
@@ -402,14 +400,14 @@ class BaseExtension(BaseSubcomponent):
                             separator_before, separator_after)
 
     def register_config(self):
-        r"""Registers the extension settings in the config object."""
-        for setting, default in self.extension_attribute(u'settings', {}).items():
+        """Registers the extension settings in the config object."""
+        for setting, default in self.extension_attribute('settings', {}).items():
             if isinstance(default, dict):
-                default = default.get(self.main_window.mode, u'')
+                default = default.get(self.main_window.mode, '')
             cfg.register(setting, default=default)
 
     def _settings_widget_from_ui(self, ui):
-        r"""Generates a standard preferences widget based on a ui file.
+        """Generates a standard preferences widget based on a ui file.
 
         Parameters
         ----------
@@ -422,7 +420,7 @@ class BaseExtension(BaseSubcomponent):
         return BasePreferencesWidget(self.main_window, ui)
 
     def settings_widget(self):
-        r"""Creates a settings QWidget for the extension, or returns None if no
+        """Creates a settings QWidget for the extension, or returns None if no
         settings have been defined. Override this function to implement a more
         fancy non-default settings menu.
 
@@ -437,7 +435,7 @@ class BaseExtension(BaseSubcomponent):
         if settings is None:
             return
         group = QtWidgets.QGroupBox(
-            self._(u'Extension: %s') % self.name(),
+            self._('Extension: %s') % self.name(),
             self.main_window
         )
         group.__advanced__ = True
@@ -477,11 +475,11 @@ class BaseExtension(BaseSubcomponent):
         return group
 
     def apply_settings_widget(self):
-        r"""Applies the settings widget. This function is called automatically
+        """Applies the settings widget. This function is called automatically
         when a default settings widget is created by [settings_widget].
         """
         
-        for setting, default in self.extension_attribute(u'settings', {}).items():
+        for setting, default in self.extension_attribute('settings', {}).items():
             control = self.settings_controls[setting]
             if isinstance(default, bool):
                 cfg[setting] = control.isChecked()
@@ -491,7 +489,7 @@ class BaseExtension(BaseSubcomponent):
                 cfg[setting] = str(control.text())
 
     def ext_resource(self, resource):
-        r"""Finds an extension resource, i.e. a file in the extension folder,
+        """Finds an extension resource, i.e. a file in the extension folder,
         and returns the full path to the resource. An FileNotFoundError is 
         raised if the resource does not exist.
 
@@ -505,7 +503,7 @@ class BaseExtension(BaseSubcomponent):
         unicode
             The full path to the resource.
         """
-        path = os.path.join(self.extension_folder, u'locale', self.locale,
+        path = os.path.join(self.extension_folder, 'locale', self.locale,
                             resource)
         if os.path.exists(path):
             return path

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.oslogging import oslogger
 import warnings
 
@@ -37,7 +34,7 @@ class Log:
     [TOC]
     """
     def __init__(self, experiment, path):
-        r"""Constructor to create a new `log` object. You do not generally call
+        """Constructor to create a new `log` object. You do not generally call
         this constructor directly, because a `log` object is created
         automatically when the experiment is launched.
 
@@ -56,7 +53,7 @@ class Log:
         self.write(msg)
 
     def close(self):
-        r"""Closes the current log.
+        """Closes the current log.
 
         Examples
         --------
@@ -81,7 +78,7 @@ class Log:
         return all_vars
 
     def open(self, path):
-        r"""Opens the current log. If a log was already open, it is closed
+        """Opens the current log. If a log was already open, it is closed
         automatically, and re-opened.
 
         Parameters
@@ -98,7 +95,7 @@ class Log:
         pass
 
     def write(self, msg, newline=True):
-        r"""Write one message to the log.
+        """Write one message to the log.
 
         Parameters
         ----------
@@ -117,7 +114,7 @@ class Log:
         pass
 
     def write_vars(self, var_list=None):
-        r"""Writes variables to the log.
+        """Writes variables to the log.
 
         Parameters
         ----------

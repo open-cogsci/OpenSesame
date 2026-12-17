@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp import backend
 
 
 def Sampler(experiment, *arglist, **kwdict):
-    r"""A factory that returns a back-end specific sampler object.
+    """A factory that returns a back-end specific sampler object.
 
     Parameters
     ----------
@@ -32,12 +29,12 @@ def Sampler(experiment, *arglist, **kwdict):
     **kwdict : dict
         See sampler.__init__().
     """
-    cls = backend.get_backend_class(experiment, u'sampler')
+    cls = backend.get_backend_class(experiment, 'sampler')
     return cls(experiment, *arglist, **kwdict)
 
 
 def init_sound(experiment):
-    r"""Calls the back-end specific init_sound function.
+    """Calls the back-end specific init_sound function.
 
     Parameters
     ----------
@@ -46,12 +43,12 @@ def init_sound(experiment):
     type
         experiment
     """
-    cls = backend.get_backend_class(experiment, u'sampler')
+    cls = backend.get_backend_class(experiment, 'sampler')
     cls.init_sound(experiment)
 
 
 def close_sound(experiment):
-    r"""Calls the back-end specific close_sound function.
+    """Calls the back-end specific close_sound function.
 
     Parameters
     ----------
@@ -60,7 +57,7 @@ def close_sound(experiment):
     type
         experiment
     """
-    cls = backend.get_backend_class(experiment, u'sampler')
+    cls = backend.get_backend_class(experiment, 'sampler')
     cls.close_sound(experiment)
 
 

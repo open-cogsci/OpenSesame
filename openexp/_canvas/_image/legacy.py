@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import os
 import pygame
 from libopensesame.exceptions import UnsupportedImageFormat, ImageDoesNotExist
@@ -33,7 +31,7 @@ class Legacy(LegacyElement, Image):
             fname = safe_decode(self.fname)
             if not os.path.isfile(fname):
                 raise ImageDoesNotExist(fname)
-            with open(fname, u'rb') as fd:
+            with open(fname, 'rb') as fd:
                 try:
                     self._image_surface = pygame.image.load(fd)
                 except pygame.error:

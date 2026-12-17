@@ -15,7 +15,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 
-from libopensesame.py3compat import *
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.extensions import BaseExtension
 from libopensesame.oslogging import oslogger
@@ -26,7 +25,7 @@ from libqtopensesame.misc.translate import translation_context
 from pyqt_code_editor.components.jupyter_console import JupyterConsole as JupyterDock
 import sys
 import json
-_ = translation_context(u'JupyterConsole', category=u'extension')
+_ = translation_context('JupyterConsole', category='extension')
 
 SERIABLE_TYPES = int, str, float, bool, type(None)
 ITERABLES = list, tuple

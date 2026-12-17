@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,21 +14,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy.QtWidgets import QDockWidget
 from libqtopensesame.items.qtitem import qtitem
 
 
 class DockTab(QDockWidget):
 
-    r"""A dockwidget that holds a tab."""
+    """A dockwidget that holds a tab."""
     def __init__(self, tab_to_dockwidget, widget, name):
 
         super().__init__(name, tab_to_dockwidget.main_window)
         self._tab_to_dockwidget = tab_to_dockwidget
         self.setWidget(widget)
         self.setObjectName(str(widget))
-        if hasattr(widget, u'__item__'):
+        if hasattr(widget, '__item__'):
             self._item = tab_to_dockwidget.experiment.items[widget.__item__]
         else:
             self._item = None

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import textwrap
 from libopensesame.widgets._widget import Widget
 from openexp.canvas_elements import RichText
@@ -24,7 +22,7 @@ from openexp.canvas_elements import RichText
 
 class Label(Widget):
 
-    r"""The `Label` widget is a non-interactive string of text.
+    """The `Label` widget is a non-interactive string of text.
 
     __Example
     (OpenSesame script):__
@@ -44,8 +42,8 @@ class Label(Widget):
 
     [TOC]
     """
-    def __init__(self, form, text=u'label', frame=False, center=True):
-        r"""Constructor to create a new `Label` object. You do not generally
+    def __init__(self, form, text='label', frame=False, center=True):
+        """Constructor to create a new `Label` object. You do not generally
         call this constructor directly, but use the `Label()` factory
         function,
         which is described here: [/python/common/]().
@@ -62,18 +60,18 @@ class Label(Widget):
             Indicates whether the text should be centered.
         """
         if isinstance(frame, str):
-            frame = frame == u'yes'
+            frame = frame == 'yes'
         if isinstance(center, str):
-            center = center == u'yes'
+            center = center == 'yes'
         Widget.__init__(self, form)
-        self.type = u'label'
+        self.type = 'label'
         self.text = text
         self.frame = frame
         self.html = True
         self.center = center
         self.x_pad = 8
         self.y_pad = 8
-        self.tab_str = u'    '  # Replace tab characters by four spaces
+        self.tab_str = '    '  # Replace tab characters by four spaces
 
     def _init_canvas_elements(self):
 
@@ -91,7 +89,7 @@ class Label(Widget):
         Widget._init_canvas_elements(self)
 
     def _update_text(self, text):
-        r"""Draws text inside the widget.
+        """Draws text inside the widget.
 
         Parameters
         ----------
@@ -99,11 +97,11 @@ class Label(Widget):
             The text to draw.
         """
         text = self.form.experiment.syntax.eval_text(text)
-        text = safe_decode(text).replace(u'\t', self.tab_str)
+        text = safe_decode(text).replace('\t', self.tab_str)
         self._text_element.text = text
 
     def _update(self):
-        r"""Draws the widget."""
+        """Draws the widget."""
         if self.frame:
             self._update_frame(self.rect)
         self._update_text(self.text)

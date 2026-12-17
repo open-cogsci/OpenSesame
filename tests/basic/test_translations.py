@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -20,7 +18,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 import os
 import re
 import unittest
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 
 
 PUNCTUATION_CHECK = ['nl', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'tr']

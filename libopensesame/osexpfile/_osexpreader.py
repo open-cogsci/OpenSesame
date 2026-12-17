@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode, safe_open
 import os
 import sys
 import tarfile
@@ -26,9 +24,9 @@ from libopensesame.osexpfile import OSExpBase
 
 class OSExpReader(OSExpBase):
 
-    r"""A reader for osexp files of any format."""
+    """A reader for osexp files of any format."""
     def __init__(self, exp, src):
-        r"""Constructor. A side effect of calling this constructor is that all
+        """Constructor. A side effect of calling this constructor is that all
         files in the file pool of src are extracted to the file pool folder of
         the experiment.
 
@@ -41,16 +39,16 @@ class OSExpReader(OSExpBase):
         """
         super().__init__(exp)
         self._src = safe_decode(src)
-        if self.format == u'script':
+        if self.format == 'script':
             self._read_script()
-        elif self.format == u'scriptfile':
+        elif self.format == 'scriptfile':
             self._read_scriptfile()
-        elif self.format == u'targz':
-            self._read_tarfile(format=u'r:gz')
-        elif self.format == u'tar':
-            self._read_tarfile(format=u'r')
+        elif self.format == 'targz':
+            self._read_tarfile(format='r:gz')
+        elif self.format == 'tar':
+            self._read_tarfile(format='r')
         else:
-            raise TypeError(u'"%s" is not an OpenSesame experiment')
+            raise TypeError('"%s" is not an OpenSesame experiment')
 
     @property
     def script(self):
@@ -64,33 +62,33 @@ class OSExpReader(OSExpBase):
             # ValueError when src is too long. Therefore, we use this awkward
             # construction.
             if not os.path.exists(self._src):
-                raise ValueError(u'Path doesn\'t exist)')
+                raise ValueError('Path doesn\'t exist)')
         except ValueError:
-            return u'script'
+            return 'script'
         try:
-            tarfile.open(self._src, u'r:gz')
+            tarfile.open(self._src, 'r:gz')
             return 'targz'
         except tarfile.ReadError:
             pass
         try:
-            tarfile.open(self._src, u'r')
+            tarfile.open(self._src, 'r')
             return 'tar'
         except tarfile.ReadError:
             return 'scriptfile'
 
     def _read_script(self):
-        r"""Reads a script (ie. not a file)"""
+        """Reads a script (ie. not a file)"""
         self._script = self._src
         self._experiment_path = None
 
     def _read_scriptfile(self):
-        r"""Reads a plain-text script file."""
+        """Reads a plain-text script file."""
         self._experiment_path = os.path.dirname(self._src)
         with safe_open(self._src) as fd:
             self._script = fd.read()
 
     def _read_tarfile(self, format):
-        r"""Reads a tar or targz archive.
+        """Reads a tar or targz archive.
 
         Parameters
         ----------
@@ -104,12 +102,12 @@ class OSExpReader(OSExpBase):
             uname = safe_decode(name)
             folder, fname = os.path.split(uname)
             # Ignore everything except the pool folder
-            if folder != u'pool':
+            if folder != 'pool':
                 continue
             # Filenames are encoded with U+XXXX notation in the archive. This is
             # necessary to deal with absence of good unicode support in .tar.gz.
             fname = self._syntax.from_ascii(fname)
-            pool_folder = safe_str(
+            pool_folder = safe_decode(
                 self._pool.folder(),
                 enc=sys.getfilesystemencoding()
             )
@@ -120,8 +118,8 @@ class OSExpReader(OSExpBase):
             os.rmdir(os.path.join(self._pool.folder(), folder))
         # Temporarily extract the script file to the file pool, and remove it
         # right away
-        script_path = os.path.join(self._pool.folder(), u'script.opensesame')
-        tar.extract(u'script.opensesame', self._pool.folder())
+        script_path = os.path.join(self._pool.folder(), 'script.opensesame')
+        tar.extract('script.opensesame', self._pool.folder())
         with safe_open(script_path) as fd:
             self._script = fd.read()
         os.remove(script_path)

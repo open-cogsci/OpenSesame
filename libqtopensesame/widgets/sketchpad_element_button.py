@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,19 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy.QtWidgets import QPushButton
 from libqtopensesame.misc.translate import translation_context
 from libopensesame.misc import snake_case
-_ = translation_context(u'sketchpad', category=u'item')
+_ = translation_context('sketchpad', category='item')
 
 
 class SketchpadElementButton(BaseSubcomponent, QPushButton):
 
-    r"""A element-tool button for the sketchpad widget."""
+    """A element-tool button for the sketchpad widget."""
     def __init__(self, sketchpad_widget, element):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -41,12 +38,12 @@ class SketchpadElementButton(BaseSubcomponent, QPushButton):
         self.setup(sketchpad_widget)
         self.setFlat(True)
         self.setCheckable(True)
-        self.setIcon(self.theme.qicon(u'os-%s' % self.name))
-        self.setToolTip(_(u'Draw %s element') % self.name)
+        self.setIcon(self.theme.qicon('os-%s' % self.name))
+        self.setToolTip(_('Draw %s element') % self.name)
         self.clicked.connect(self.select)
 
     def select(self, checked):
-        r"""Select this element tool."""
+        """Select this element tool."""
         self.sketchpad_widget.unselect_all_tools()
         self.setChecked(True)
         self.sketchpad_widget.select_element_tool(self.element)

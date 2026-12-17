@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import InvalidValue, MissingDependency
 from openexp.sampler import Sampler
 try:
@@ -64,7 +61,7 @@ def Synth(experiment, osc="sine", freq=440, length=100, attack=0, decay=5,
 
 
 def key_to_freq(key):
-    r"""Converts a key (e.g., A1) to a frequency.
+    """Converts a key (e.g., A1) to a frequency.
 
     Parameters
     ----------
@@ -145,7 +142,7 @@ def osc_gen(_type, freq, length, rate):
 
 
 def envelope(length, attack, decay, rate):
-    r"""An envelope generator that determines the volume profile of the sound."""
+    """An envelope generator that determines the volume profile of the sound."""
     length *= .001
     attack *= .001
     decay *= .001
@@ -160,7 +157,7 @@ def envelope(length, attack, decay, rate):
 
 
 def to_int_16(a):
-    r"""Converts the float array to an 16 bit int array, which is a more
+    """Converts the float array to an 16 bit int array, which is a more
     typical sound format.
     """
     a *= 32767

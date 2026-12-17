@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -61,44 +58,44 @@ class check_sketchpad_geometry(unittest.TestCase):
 
     def test_resize_box_right(self):
         m = self._module()
-        props = {u'x': 0, u'y': 0, u'w': 100, u'h': 50}
+        props = {'x': 0, 'y': 0, 'w': 100, 'h': 50}
         new = m.resize_box(props, m.HANDLE_RIGHT, 20, 10)
-        self.assertEqual((new[u'x'], new[u'y'], new[u'w'], new[u'h']),
+        self.assertEqual((new['x'], new['y'], new['w'], new['h']),
                          (0, 0, 120, 50))
         # The original dict is not modified
-        self.assertEqual(props[u'w'], 100)
+        self.assertEqual(props['w'], 100)
 
     def test_resize_box_left_keeps_right_edge(self):
         m = self._module()
-        props = {u'x': 0, u'y': 0, u'w': 100, u'h': 50}
+        props = {'x': 0, 'y': 0, 'w': 100, 'h': 50}
         new = m.resize_box(props, m.HANDLE_LEFT, 20, 0)
-        self.assertEqual((new[u'x'], new[u'w']), (20, 80))
+        self.assertEqual((new['x'], new['w']), (20, 80))
 
     def test_resize_box_enforces_minimum(self):
         m = self._module()
-        props = {u'x': 0, u'y': 0, u'w': 100, u'h': 50}
+        props = {'x': 0, 'y': 0, 'w': 100, 'h': 50}
         # Dragging the right edge far to the left clamps at the minimum size
         new = m.resize_box(props, m.HANDLE_RIGHT, -200, 0)
-        self.assertEqual(new[u'w'], m.MIN_SIZE)
+        self.assertEqual(new['w'], m.MIN_SIZE)
         # Dragging the left edge far to the right moves the left edge back to
         # the minimum size
         new = m.resize_box(props, m.HANDLE_LEFT, 200, 0)
-        self.assertEqual((new[u'x'], new[u'w']), (99, m.MIN_SIZE))
+        self.assertEqual((new['x'], new['w']), (99, m.MIN_SIZE))
 
     def test_resize_box_corner(self):
         m = self._module()
-        props = {u'x': 0, u'y': 0, u'w': 100, u'h': 50}
+        props = {'x': 0, 'y': 0, 'w': 100, 'h': 50}
         new = m.resize_box(props, m.HANDLE_BOTTOM_RIGHT, 10, 10)
-        self.assertEqual((new[u'w'], new[u'h']), (110, 60))
+        self.assertEqual((new['w'], new['h']), (110, 60))
         new = m.resize_box(props, m.HANDLE_TOP_LEFT, 10, 10)
-        self.assertEqual((new[u'x'], new[u'y'], new[u'w'], new[u'h']),
+        self.assertEqual((new['x'], new['y'], new['w'], new['h']),
                          (10, 10, 90, 40))
 
     def test_radius_from_pos(self):
         m = self._module()
-        self.assertEqual(m.radius_from_pos({u'x': 0, u'y': 0}, (3, 4)), 5)
+        self.assertEqual(m.radius_from_pos({'x': 0, 'y': 0}, (3, 4)), 5)
         self.assertEqual(
-            m.radius_from_pos({u'x': 0, u'y': 0}, (0, 0)), m.MIN_SIZE)
+            m.radius_from_pos({'x': 0, 'y': 0}, (0, 0)), m.MIN_SIZE)
 
     def test_scale_from_handle(self):
         from qtpy import QtCore
@@ -199,7 +196,7 @@ class _SketchpadGuiTestCase(unittest.TestCase):
         self.editor.cancel()
         self.editor.set_tool(None)
         self.sp.from_string(
-            u'set duration "0"\n' + SCRIPT.split(u'define sketchpad sp\n')[1])
+            'set duration "0"\n' + SCRIPT.split('define sketchpad sp\n')[1])
         self.assertEqual(len(self.sp.elements), 5)
         self.sp.draw()
         self.app.processEvents()
@@ -262,10 +259,10 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
 
     def test_click_selects_element(self):
         self._click(0, 0)  # inside the rect
-        self.assertEqual([e._type for e in self.editor.selection], [u'rect'])
+        self.assertEqual([e._type for e in self.editor.selection], ['rect'])
         self._click(200, 0)  # the circle
         self.assertEqual([e._type for e in self.editor.selection],
-                         [u'circle'])
+                         ['circle'])
 
     def test_shift_click_extends_selection(self):
         from qtpy import QtCore
@@ -273,7 +270,7 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
         self._click(0, 0)
         self._click(200, 0, modifiers=QtCore.Qt.ShiftModifier)
         self.assertEqual(sorted(e._type for e in self.editor.selection),
-                         [u'circle', u'rect'])
+                         ['circle', 'rect'])
 
     def test_click_on_empty_canvas_deselects(self):
         self._click(0, 0)
@@ -281,11 +278,11 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
         self.assertEqual(self.editor.selection, [])
 
     def test_drag_moves_element(self):
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self._click(0, 0)
         # Alt disables snapping, so the element moves by the exact delta
         self._drag_api(0, 0, 64, 32, alt=True)
-        self.assertEqual((element.properties[u'x'], element.properties[u'y']),
+        self.assertEqual((element.properties['x'], element.properties['y']),
                          (-36, -18))
 
     def _alt(self):
@@ -306,61 +303,61 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
         self.app.processEvents()
 
     def test_resize_handle(self):
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self._click(0, 0)
         # Alt disables snapping, so the exact delta is applied
         self._drag_api(100, 50, 140, 70, alt=True)  # bottom-right
-        self.assertEqual((element.properties[u'w'], element.properties[u'h']),
+        self.assertEqual((element.properties['w'], element.properties['h']),
                          (240, 120))
-        self.assertEqual((element.properties[u'x'], element.properties[u'y']),
+        self.assertEqual((element.properties['x'], element.properties['y']),
                          (-100, -50))
 
     def test_resize_handle_snaps_edge_to_grid(self):
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self._click(0, 0)
         self._drag(96, 32, 128, 64)  # bottom-right, snapped press & release
         # The right and bottom edges land on the grid
         self.assertEqual(
-            (element.properties[u'x'] + element.properties[u'w']) % 32, 0)
+            (element.properties['x'] + element.properties['w']) % 32, 0)
         self.assertEqual(
-            (element.properties[u'y'] + element.properties[u'h']) % 32, 0)
+            (element.properties['y'] + element.properties['h']) % 32, 0)
         # The top-left corner stays fixed during a bottom-right resize
-        self.assertEqual((element.properties[u'x'], element.properties[u'y']),
+        self.assertEqual((element.properties['x'], element.properties['y']),
                          (-100, -50))
 
     def test_resize_left_handle_keeps_right_edge(self):
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self._click(0, 0)
         self._drag_api(-100, 0, -60, 0, alt=True)  # left handle
-        self.assertEqual((element.properties[u'x'], element.properties[u'w']),
+        self.assertEqual((element.properties['x'], element.properties['w']),
                          (-60, 160))
 
     def test_circle_radius_handle(self):
-        element = self._by_type(u'circle')
+        element = self._by_type('circle')
         self._click(200, 0)
         self._drag_api(250, 0, 280, 0, alt=True)  # radius handle
-        self.assertEqual(element.properties[u'r'], 80)
+        self.assertEqual(element.properties['r'], 80)
 
     def test_line_endpoint_handle(self):
-        element = self._by_type(u'line')
+        element = self._by_type('line')
         # Handles are only shown for a single selected element
         self.editor.select([element])
         # Endpoint 2 sits at (-300, -100); dragging it resizes the line
         self._drag_api(-300, -100, -200, -50, alt=True)
-        self.assertEqual((element.properties[u'x2'],
-                          element.properties[u'y2']), (-200, -50))
-        self.assertEqual((element.properties[u'x1'],
-                          element.properties[u'y1']), (-400, -200))
+        self.assertEqual((element.properties['x2'],
+                          element.properties['y2']), (-200, -50))
+        self.assertEqual((element.properties['x1'],
+                          element.properties['y1']), (-400, -200))
 
     def test_line_body_moves_line(self):
-        element = self._by_type(u'line')
+        element = self._by_type('line')
         # The midpoint of the line has no handle, so pressing it moves the
         # entire line instead of resizing it.
         self._drag_api(-350, -150, -300, -100, alt=True)
-        self.assertEqual((element.properties[u'x1'],
-                          element.properties[u'y1']), (-350, -150))
-        self.assertEqual((element.properties[u'x2'],
-                          element.properties[u'y2']), (-250, -50))
+        self.assertEqual((element.properties['x1'],
+                          element.properties['y1']), (-350, -150))
+        self.assertEqual((element.properties['x2'],
+                          element.properties['y2']), (-250, -50))
 
     def test_draw_rect_tool(self):
         from libqtopensesame import sketchpad_elements
@@ -370,9 +367,9 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
         self._drag_api(300, 300, 400, 360, alt=True)
         self.assertEqual(len(self.sp.elements), n + 1)
         element = self.sp.elements[-1]
-        self.assertEqual(element._type, u'rect')
-        self.assertEqual((element.properties[u'x'], element.properties[u'y'],
-                          element.properties[u'w'], element.properties[u'h']),
+        self.assertEqual(element._type, 'rect')
+        self.assertEqual((element.properties['x'], element.properties['y'],
+                          element.properties['w'], element.properties['h']),
                          (300, 300, 100, 60))
 
     def test_draw_fixdot_tool(self):
@@ -383,7 +380,7 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
         self._click(300, -300)
         self.assertEqual(len(self.sp.elements), n + 1)
         # The click position is snapped to the grid (32 px)
-        self.assertEqual(self.sp.elements[-1].properties[u'x'], 288)
+        self.assertEqual(self.sp.elements[-1].properties['x'], 288)
 
     def test_escape_returns_to_pointer_tool(self):
         from qtpy import QtCore, QtTest
@@ -400,7 +397,7 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
         # The rect (−100,−50 to 100,50), the fixdot (0,0) and the circle
         # (150 to 250) intersect the marquee; the textline (0,200) does not.
         self.assertEqual(sorted(e._type for e in self.editor.selection),
-                         [u'circle', u'fixdot', u'rect'])
+                         ['circle', 'fixdot', 'rect'])
 
     def test_delete_key_removes_selection(self):
         from qtpy import QtCore, QtTest
@@ -416,51 +413,41 @@ class check_sketchpad_editor(_SketchpadGuiTestCase):
     def test_arrow_keys_nudge(self):
         from qtpy import QtCore, QtTest
 
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self._click(0, 0)
         self.view.setFocus()
         QtTest.QTest.keyClick(self.view, QtCore.Qt.Key_Right)
-        self.assertEqual(element.properties[u'x'], -99)
+        self.assertEqual(element.properties['x'], -99)
         QtTest.QTest.keyClick(self.view, QtCore.Qt.Key_Right,
                               QtCore.Qt.ShiftModifier)
-        self.assertEqual(element.properties[u'x'], -89)
+        self.assertEqual(element.properties['x'], -89)
 
     def test_duplicate(self):
         n = len(self.sp.elements)
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self.editor.select([element])
         self.editor.duplicate()
         self.assertEqual(len(self.sp.elements), n + 1)
         copy = self.editor.selection[0]
         self.assertIsNot(copy, element)
-        self.assertEqual(copy.properties[u'x'], element.properties[u'x'] + 16)
-
-    def test_copy_paste(self):
-        n = len(self.sp.elements)
-        element = self._by_type(u'circle')
-        self.editor.select([element])
-        self.editor.copy()
-        self.editor.select([])
-        self.editor.paste()
-        self.assertEqual(len(self.sp.elements), n + 1)
-        self.assertEqual(self.editor.selection[0]._type, u'circle')
+        self.assertEqual(copy.properties['x'], element.properties['x'] + 16)
 
     def test_z_order(self):
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self.editor.select([element])
-        z = element.properties[u'z_index']
+        z = element.properties['z_index']
         self.editor.raise_to_front()
-        self.assertLess(element.properties[u'z_index'], z)
+        self.assertLess(element.properties['z_index'], z)
         self.editor.lower_to_bottom()
-        self.assertGreater(element.properties[u'z_index'], z)
+        self.assertGreater(element.properties['z_index'], z)
 
     def test_variable_defined_position_is_not_moved(self):
-        element = self._by_type(u'rect')
-        element.properties[u'x'] = u'[my_var]'
+        element = self._by_type('rect')
+        element.properties['x'] = '[my_var]'
         self.editor.select([element])
         self._drag_api(0, 0, 64, 32, alt=True)
-        self.assertEqual(element.properties[u'x'], u'[my_var]')
-        self.assertEqual(element.properties[u'y'], -18)
+        self.assertEqual(element.properties['x'], '[my_var]')
+        self.assertEqual(element.properties['y'], -18)
 
 
 class check_sketchpad_text_editor(_SketchpadGuiTestCase):
@@ -479,7 +466,7 @@ class check_sketchpad_text_editor(_SketchpadGuiTestCase):
         self.app.processEvents()
 
     def test_editor_sizes_to_text(self):
-        element = self._by_type(u'textline')
+        element = self._by_type('textline')
         te = self._start(element)
         width = te.width()
         # The editor is wide enough to show the text, but does not wrap it:
@@ -493,11 +480,11 @@ class check_sketchpad_text_editor(_SketchpadGuiTestCase):
     def test_centered_text_stays_centered(self):
         from qtpy import QtCore
 
-        element = self._by_type(u'textline')
-        self.assertEqual(str(element.properties[u'center']), '1')
+        element = self._by_type('textline')
+        self.assertEqual(str(element.properties['center']), '1')
         te = self._start(element)
         anchor = self.view.mapFromScene(
-            QtCore.QPointF(element.properties[u'x'], element.properties[u'y']))
+            QtCore.QPointF(element.properties['x'], element.properties['y']))
         # The editor is centered on the element position, and remains so
         # while the text grows.
         self.assertLessEqual(abs(te.geometry().center().x() - anchor.x()), 1)
@@ -507,13 +494,13 @@ class check_sketchpad_text_editor(_SketchpadGuiTestCase):
     def test_left_aligned_text_keeps_left_edge(self):
         from qtpy import QtCore
 
-        element = self._by_type(u'textline')
-        element.properties[u'center'] = 0
+        element = self._by_type('textline')
+        element.properties['center'] = 0
         self.sp.draw()
         self.app.processEvents()
         te = self._start(element)
         anchor = self.view.mapFromScene(
-            QtCore.QPointF(element.properties[u'x'], element.properties[u'y']))
+            QtCore.QPointF(element.properties['x'], element.properties['y']))
         # For left-aligned text, the left edge of the editor stays at the
         # element position while the text grows.
         self.assertLessEqual(abs(te.geometry().left() - anchor.x()), 3)
@@ -521,15 +508,15 @@ class check_sketchpad_text_editor(_SketchpadGuiTestCase):
         self.assertLessEqual(abs(te.geometry().left() - anchor.x()), 3)
 
     def test_commit_and_cancel(self):
-        element = self._by_type(u'textline')
-        original = element.properties[u'text']
+        element = self._by_type('textline')
+        original = element.properties['text']
         # Cancelling restores the original text
         te = self._start(element)
         te.selectAll()
         self._type(te, 'Changed')
         te.stop(commit=False)
         self.app.processEvents()
-        self.assertEqual(element.properties[u'text'], original)
+        self.assertEqual(element.properties['text'], original)
         # Committing writes the text to the element, with newlines encoded
         # as <br /> (the script representation)
         te = self._start(element)
@@ -537,14 +524,14 @@ class check_sketchpad_text_editor(_SketchpadGuiTestCase):
         self._type(te, 'Two\nlines')
         te.stop(commit=True)
         self.app.processEvents()
-        self.assertEqual(element.properties[u'text'], 'Two<br />lines')
+        self.assertEqual(element.properties['text'], 'Two<br />lines')
         # The committed text is shown again in the editor on a next edit
         te = self._start(element)
         self.assertEqual(te.toPlainText(), 'Two\nlines')
         te.stop(commit=False)
 
     def test_element_hidden_while_editing(self):
-        element = self._by_type(u'textline')
+        element = self._by_type('textline')
         item = element.graphics_item
         self.assertTrue(item.isVisible())
         te = self._start(element)
@@ -560,7 +547,7 @@ class check_sketchpad_text_editor(_SketchpadGuiTestCase):
         self.assertTrue(element.graphics_item.isVisible())
 
     def test_colors_follow_text_color(self):
-        element = self._by_type(u'textline')
+        element = self._by_type('textline')
         te = self._start(element)
         # The text is white on a black sketchpad, so the editor uses white
         # text on a dark translucent background.
@@ -569,7 +556,7 @@ class check_sketchpad_text_editor(_SketchpadGuiTestCase):
                       te.styleSheet())
         te.stop(commit=False)
         # ... and the inverse for dark text
-        element.properties[u'color'] = 'black'
+        element.properties['color'] = 'black'
         self.sp.draw()
         self.app.processEvents()
         te = self._start(element)

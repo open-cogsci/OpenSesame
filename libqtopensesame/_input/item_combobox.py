@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,16 +14,16 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from qtpy import QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'item_combobox', category=u'core')
+_ = translation_context('item_combobox', category='core')
 
 
 class ItemComboBox(QtWidgets.QComboBox, BaseSubcomponent):
 
-    r"""A combobox to select existing items."""
+    """A combobox to select existing items."""
     def __init__(self, parent=None, filter_fnc=None):
 
         QtWidgets.QComboBox.__init__(self, parent)
@@ -54,7 +52,7 @@ class ItemComboBox(QtWidgets.QComboBox, BaseSubcomponent):
     def currentText(self):
 
         if self.currentIndex() == 0:
-            return u''
+            return ''
         return QtWidgets.QComboBox.currentText(self)
 
     def findText(self, item):
@@ -82,8 +80,8 @@ class ItemComboBox(QtWidgets.QComboBox, BaseSubcomponent):
         prev_selected = self.selected_item
         while self.count():
             self.removeItem(0)
-        self.addItem(_(u'No item selected'))
-        self.setItemIcon(0, self.theme.qicon(u'go-down'))
+        self.addItem(_('No item selected'))
+        self.setItemIcon(0, self.theme.qicon('go-down'))
         for i, item_name in enumerate(self.items):
             self.addItem(item_name)
             self.setItemIcon(i+1,

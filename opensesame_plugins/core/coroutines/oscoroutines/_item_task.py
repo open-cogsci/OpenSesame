@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import OSException
 from ._base_task import BaseTask
 from libopensesame.item_stack import item_stack_singleton
@@ -27,20 +24,20 @@ class ItemTask(BaseTask):
 
     def __init__(self, coroutines, _item, start_time, end_time,
                  abort_on_end=False):
-        if not hasattr(_item, u'coroutine'):
+        if not hasattr(_item, 'coroutine'):
             raise OSException(f'{_item.item_type} not supported by coroutines')
         self._item = _item
         super().__init__(coroutines, start_time, end_time, abort_on_end)
-        self.coroutines.event(u'initialize %s' % _item.coroutine)
+        self.coroutines.event('initialize %s' % _item.coroutine)
 
     def step(self):
-        item_stack_singleton.push(self._item.name, u'coroutines_step')
+        item_stack_singleton.push(self._item.name, 'coroutines_step')
         retval = super().step()
         item_stack_singleton.pop()
         return retval
 
     def launch(self):
-        item_stack_singleton.push(self._item.name, u'coroutines_prepare')
+        item_stack_singleton.push(self._item.name, 'coroutines_prepare')
         self._item.prepare()
         item_stack_singleton.pop()
         # New-style coroutines take a coroutines keyword, which is used to
@@ -50,6 +47,6 @@ class ItemTask(BaseTask):
         except TypeError:
             self.coroutine = self._item.coroutine()
         self.coroutines.event('launch %s' % self._item)
-        item_stack_singleton.push(self._item.name, u'coroutines_launch')
+        item_stack_singleton.push(self._item.name, 'coroutines_launch')
         self.coroutine.send(None)
         item_stack_singleton.pop()

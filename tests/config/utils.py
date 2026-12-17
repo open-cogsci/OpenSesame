@@ -1,5 +1,3 @@
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -23,7 +21,7 @@ PROJECT_PATH = os.path.dirname(TESTS_PATH)
 
 # The data folder contains example experiments and other resource files that
 # are used by the basic and headless test groups.
-DATA_PATH = os.path.join(TESTS_PATH, u'data')
+DATA_PATH = os.path.join(TESTS_PATH, 'data')
 
 
 def data_path(basename):

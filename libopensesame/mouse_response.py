@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import OSException, ItemDoesNotExist, InvalidValue
 from libopensesame.base_response_item import BaseResponseItem
 from openexp._canvas.canvas import Canvas
@@ -25,20 +22,20 @@ from openexp.mouse import Mouse
 
 class MouseResponseMixin:
 
-    r"""A mixin class that should be inherited along with base_response_item by
+    """A mixin class that should be inherited along with base_response_item by
     all classes that want to collect mouse responses.
     """
     _resp_codes = {
-        u'none': None,
-        u'timeout': None,
-        u'left_button': 1,
-        u'middle_button': 2,
-        u'right_button': 3,
-        u'left': 1,
-        u'middle': 2,
-        u'right': 3,
-        u'scroll_up': 4,
-        u'scroll_down': 5
+        'none': None,
+        'timeout': None,
+        'left_button': 1,
+        'middle_button': 2,
+        'right_button': 3,
+        'left': 1,
+        'middle': 2,
+        'right': 3,
+        'scroll_up': 4,
+        'scroll_down': 5
     }
 
     def button_code(self, response):
@@ -61,9 +58,9 @@ class MouseResponseMixin:
             timeout=self._timeout,
             buttonlist=buttonlist
         )
-        if self.var.get(u'event_type', default=u'mouseclick') == u'mouseclick':
+        if self.var.get('event_type', default='mouseclick') == 'mouseclick':
             return self._mouse.get_click
-        if self.var.event_type == u'mouserelease':
+        if self.var.event_type == 'mouserelease':
             return self._mouse.get_click_release
         raise InvalidValue(
             f'event_type should be "mouseclick" or "mouserelease", not '
@@ -73,43 +70,43 @@ class MouseResponseMixin:
         """See base_response_item."""
         response, pos, t1 = response_args
         if pos is None:
-            self.experiment.var.cursor_x = u'NA'
-            self.experiment.var.cursor_y = u'NA'
+            self.experiment.var.cursor_x = 'NA'
+            self.experiment.var.cursor_y = 'NA'
         else:
             self.experiment.var.cursor_x, self.experiment.var.cursor_y = pos
-        if self.var.get(u'linked_sketchpad', default=u'') and pos is not None:
+        if self.var.get('linked_sketchpad', default='') and pos is not None:
             if self.var.linked_sketchpad not in self.experiment.items:
                 raise ItemDoesNotExist(self.var.linked_sketchpad)
             item = self.experiment.items[self.var.linked_sketchpad]
-            if not hasattr(item, u'canvas') or \
+            if not hasattr(item, 'canvas') or \
                     not isinstance(item.canvas, Canvas):
                 raise OSException(
                     f'Linked sketchpad does not have a canvas: '
                     f'{self.var.linked_sketchpad}')
-            self.experiment.var.cursor_roi = u';'.join(
+            self.experiment.var.cursor_roi = ';'.join(
                 item.canvas.elements_at(*pos)
             )
         else:
-            self.experiment.var.cursor_roi = u'undefined'
+            self.experiment.var.cursor_roi = 'undefined'
         BaseResponseItem.process_response(self, (response, t1))
 
 
 class MouseResponse(MouseResponseMixin, BaseResponseItem):
 
-    r"""An item for collecting mouse responses."""
-    description = u'Collects mouse responses'
+    """An item for collecting mouse responses."""
+    description = 'Collects mouse responses'
     process_feedback = True
 
     def reset(self):
         """See item."""
-        self.var.flush = u'yes'
-        self.var.show_cursor = u'yes'
-        self.var.timeout = u'infinite'
-        self.var.duration = u'mouseclick'
-        self.var.linked_sketchpad = u''
-        self.var.event_type = u'mouseclick'
-        self.var.unset(u'allowed_responses')
-        self.var.unset(u'correct_response')
+        self.var.flush = 'yes'
+        self.var.show_cursor = 'yes'
+        self.var.timeout = 'infinite'
+        self.var.duration = 'mouseclick'
+        self.var.linked_sketchpad = ''
+        self.var.event_type = 'mouseclick'
+        self.var.unset('allowed_responses')
+        self.var.unset('correct_response')
 
     def validate_response(self, response):
         """See base_response_item."""
@@ -126,14 +123,14 @@ class MouseResponse(MouseResponseMixin, BaseResponseItem):
     def prepare(self):
         """See item."""
         super().prepare()
-        self._flush = self.var.flush == u'yes'
+        self._flush = self.var.flush == 'yes'
 
     def run(self):
         """See item."""
         if self._flush:
             self._mouse.flush()
         # Show cursor if necessary
-        if self.var.show_cursor == u'yes':
+        if self.var.show_cursor == 'yes':
             self._mouse.visible = True
         super().run()
         self._mouse.visible = False
@@ -146,7 +143,7 @@ class MouseResponse(MouseResponseMixin, BaseResponseItem):
         self._t0 = self.set_item_onset()
         if self._flush:
             self._mouse.flush()
-        if self.var.show_cursor == u'yes':
+        if self.var.show_cursor == 'yes':
             self._mouse.visible = True
         while alive:
             button, pos, time = self._mouse.get_click()
@@ -159,9 +156,9 @@ class MouseResponse(MouseResponseMixin, BaseResponseItem):
     def var_info(self):
         """See item."""
         return super().var_info() + [
-            (u'cursor_x', u'[Depends on response]'),
-            (u'cursor_y', u'[Depends on response]'),
-            (u'cursor_roi', u'[Depends on response]')
+            ('cursor_x', '[Depends on response]'),
+            ('cursor_y', '[Depends on response]'),
+            ('cursor_roi', '[Depends on response]')
         ]
 
 

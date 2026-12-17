@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode, safe_open
 import os
 import sys
 from openexp import resources
@@ -24,11 +22,11 @@ from libopensesame import misc, metadata
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc import template_info
-_ = translation_context(u'get_started', category=u'extension')
+_ = translation_context('get_started', category='extension')
 
 
 class GetStarted(BaseExtension):
-    r"""Shows the get-started tab and opens an experiment on startup, if one
+    """Shows the get-started tab and opens an experiment on startup, if one
     was passed on the command line.
     """
     
@@ -41,39 +39,39 @@ class GetStarted(BaseExtension):
             except:
                 continue
             if not i:
-                cls = u'important-button'
+                cls = 'important-button'
             else:
-                cls = u'button'
+                cls = 'button'
             # We need to use forward slashes, also on Windows, otherwise it
             # leads to an invalid URL when prefixed with opensesame://
-            path = os.path.abspath(path).replace(u'\\', u'/')
-            md = u'<a href="opensesame://%s" class="%s">%s</a><br />' \
+            path = os.path.abspath(path).replace('\\', '/')
+            md = '<a href="opensesame://%s" class="%s">%s</a><br />' \
                 % (path, cls, desc)
             templates.append(md)
         # Initialize recent experiments
         if not self.main_window.recent_files:
             recent = []
         else:
-            recent = [_(u'Continue with a recent experiment:')+u'<br />']
+            recent = [_('Continue with a recent experiment:')+'<br />']
             for i, path in enumerate(self.main_window.recent_files):
-                cls = u'important-button' if not i else u'button'
-                md = u'<a href="opensesame://event.open_recent_%d" class="%s">%s</a><br />' % \
+                cls = 'important-button' if not i else 'button'
+                md = '<a href="opensesame://event.open_recent_%d" class="%s">%s</a><br />' % \
                     (i, cls, self._unambiguous_path(path))
                 recent.append(md)
         # Create markdown
-        with safe_open(self.ext_resource(u'get_started.md')) as fd:
+        with safe_open(self.ext_resource('get_started.md')) as fd:
             md = fd.read()
         md = md % {
-            u'version': metadata.__version__,
-            u'codename': metadata.codename,
-            u'templates': u'  \n'.join(templates),
-            u'recent_experiments': u'  \n'.join(recent)
+            'version': metadata.__version__,
+            'codename': metadata.codename,
+            'templates': '  \n'.join(templates),
+            'recent_experiments': '  \n'.join(recent)
         }
-        self.tabwidget.open_markdown(md, title=_(u'Get started!'),
-                                     icon=u'document-new')
+        self.tabwidget.open_markdown(md, title=_('Get started!'),
+                                     icon='document-new')
 
     def _unambiguous_path(self, path):
-        r"""If the path basename is unique among the resent experiments, this
+        """If the path basename is unique among the resent experiments, this
         is used. Otherwise, the full path is used.
 
         Parameters
@@ -112,7 +110,7 @@ class GetStarted(BaseExtension):
         # argument and suppress the new wizard in that case.
         if len(sys.argv) >= 2 and os.path.isfile(sys.argv[1]):
             path = safe_decode(sys.argv[1], enc=sys.getfilesystemencoding(),
-                               errors=u'ignore')
+                               errors='ignore')
             self.main_window.open_file(path=path)
             return
         self.activate()

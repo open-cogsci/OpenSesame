@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import OSException
 from libqtopensesame.runners import BaseRunner
@@ -42,11 +39,11 @@ class InprocessRunner(BaseRunner):
         try:
             self.experiment.end()
         except Exception as _e:
-            oslogger.error(u'exception during experiment.end(): %s' % _e)
+            oslogger.error('exception during experiment.end(): %s' % _e)
         return retval
 
     def workspace_globals(self):
         """See base_runner."""
-        if not hasattr(self, u'experiment'):
+        if not hasattr(self, 'experiment'):
             return {}
         return self.experiment.python_workspace._globals

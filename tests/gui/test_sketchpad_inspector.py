@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -64,7 +62,7 @@ class check_schema(unittest.TestCase):
                                cls.__name__)
 
     def test_schema_names_are_valid_keywords(self):
-        r"""Every schema property must be a keyword of the element's runtime
+        """Every schema property must be a keyword of the element's runtime
         class, or an item-level keyword."""
         from libqtopensesame import sketchpad_elements
 
@@ -78,15 +76,15 @@ class check_schema(unittest.TestCase):
 
     def test_widget_kind_deduction(self):
         m = self._module()
-        self.assertEqual(m.Property(u'x', u'X', int).widget_kind(), u'int')
-        self.assertEqual(m.Property(u'x', u'X', float).widget_kind(),
-                         u'float')
-        self.assertEqual(m.Property(u'x', u'X', bool).widget_kind(), u'bool')
-        self.assertEqual(m.Property(u'x', u'X', str).widget_kind(), u'str')
+        self.assertEqual(m.Property('x', 'X', int).widget_kind(), 'int')
+        self.assertEqual(m.Property('x', 'X', float).widget_kind(),
+                         'float')
+        self.assertEqual(m.Property('x', 'X', bool).widget_kind(), 'bool')
+        self.assertEqual(m.Property('x', 'X', str).widget_kind(), 'str')
         # An explicit widget overrides the type
         self.assertEqual(
-            m.Property(u'x', u'X', str, widget=u'color').widget_kind(),
-            u'color')
+            m.Property('x', 'X', str, widget='color').widget_kind(),
+            'color')
 
     def test_common_schema_intersection(self):
         from libqtopensesame import sketchpad_elements
@@ -96,19 +94,19 @@ class check_schema(unittest.TestCase):
             [sketchpad_elements.rect, sketchpad_elements.gabor])
         names = set(prop.name for prop in common)
         # Both have name, show_if, x and y; w/h/penwidth are rect-only
-        self.assertIn(u'name', names)
-        self.assertIn(u'show_if', names)
-        self.assertIn(u'x', names)
-        self.assertIn(u'y', names)
-        self.assertNotIn(u'w', names)
-        self.assertNotIn(u'penwidth', names)
+        self.assertIn('name', names)
+        self.assertIn('show_if', names)
+        self.assertIn('x', names)
+        self.assertIn('y', names)
+        self.assertNotIn('w', names)
+        self.assertNotIn('penwidth', names)
 
     def test_common_schema_empty(self):
         m = self._module()
         self.assertEqual(m.common_schema([]), [])
 
     def test_fallback_schema_for_extension_elements(self):
-        r"""An element class without EDITABLE_PROPERTIES gets a schema that is
+        """An element class without EDITABLE_PROPERTIES gets a schema that is
         generated from its requires_*() methods, so extensions keep working."""
 
         class FakeElement:
@@ -132,10 +130,10 @@ class check_schema(unittest.TestCase):
         m = self._module()
         schema = m.fallback_schema(FakeElement)
         names = [prop.name for prop in schema]
-        self.assertIn(u'name', names)
-        self.assertIn(u'color', names)
-        self.assertIn(u'penwidth', names)
-        self.assertIn(u'fill', names)
+        self.assertIn('name', names)
+        self.assertIn('color', names)
+        self.assertIn('penwidth', names)
+        self.assertIn('fill', names)
 
 
 class check_inspector(unittest.TestCase):
@@ -198,7 +196,7 @@ class check_inspector(unittest.TestCase):
         self.editor.cancel()
         self.editor.set_tool(None)
         self.sp.from_string(
-            u'set duration "0"\n' + SCRIPT.split(u'define sketchpad sp\n')[1])
+            'set duration "0"\n' + SCRIPT.split('define sketchpad sp\n')[1])
         self.sp.draw()
         self.app.processEvents()
         self.editor.select([])
@@ -228,81 +226,81 @@ class check_inspector(unittest.TestCase):
         self.app.processEvents()
         # Duration is an item-level setting and must be present when nothing
         # is selected.
-        self.assertIn(u'duration', self._fields())
+        self.assertIn('duration', self._fields())
 
     def test_duration_is_not_shown_for_element(self):
-        self._select(u'rect')
-        self.assertNotIn(u'duration', self._fields())
+        self._select('rect')
+        self.assertNotIn('duration', self._fields())
 
     def test_duration_writes_to_item_variable(self):
         self.editor.select([])
         self.app.processEvents()
-        self.widget.apply_property(u'duration', u'500')
+        self.widget.apply_property('duration', '500')
         # var.set auto-types numeric values, so 500 and '500' are equivalent
         self.assertEqual(int(self.sp.var.duration), 500)
 
     def test_rect_fields(self):
-        self._select(u'rect')
-        for name in (u'x', u'y', u'w', u'h', u'color', u'penwidth', u'fill',
-                     u'name', u'show_if'):
+        self._select('rect')
+        for name in ('x', 'y', 'w', 'h', 'color', 'penwidth', 'fill',
+                     'name', 'show_if'):
             self.assertIn(name, self._fields())
 
     def test_gabor_fields_are_inline(self):
-        r"""Gabor parameters appear in the inspector, not in a dialog."""
-        self._select(u'gabor')
-        for name in (u'orient', u'freq', u'env', u'size', u'stdev', u'phase',
-                     u'color1', u'color2', u'bgmode'):
+        """Gabor parameters appear in the inspector, not in a dialog."""
+        self._select('gabor')
+        for name in ('orient', 'freq', 'env', 'size', 'stdev', 'phase',
+                     'color1', 'color2', 'bgmode'):
             self.assertIn(name, self._fields(), name)
 
     def test_noise_fields_are_inline(self):
-        self._select(u'noise')
-        for name in (u'env', u'size', u'stdev', u'color1', u'color2',
-                     u'bgmode'):
+        self._select('noise')
+        for name in ('env', 'size', 'stdev', 'color1', 'color2',
+                     'bgmode'):
             self.assertIn(name, self._fields(), name)
 
     def test_line_fields_use_endpoints(self):
-        self._select(u'line')
-        for name in (u'x1', u'y1', u'x2', u'y2'):
+        self._select('line')
+        for name in ('x1', 'y1', 'x2', 'y2'):
             self.assertIn(name, self._fields())
 
     def test_property_round_trip_rect(self):
-        element = self._select(u'rect')
-        self.widget.apply_property(u'w', 320)
-        self.assertEqual(element.properties[u'w'], 320)
-        self.widget.apply_property(u'fill', True)
-        self.assertTrue(element.properties[u'fill'])
+        element = self._select('rect')
+        self.widget.apply_property('w', 320)
+        self.assertEqual(element.properties['w'], 320)
+        self.widget.apply_property('fill', True)
+        self.assertTrue(element.properties['fill'])
 
     def test_property_round_trip_gabor(self):
-        element = self._select(u'gabor')
-        self.widget.apply_property(u'freq', .2)
-        self.assertEqual(element.properties[u'freq'], .2)
-        self.widget.apply_property(u'env', u'linear')
-        self.assertEqual(element.properties[u'env'], u'linear')
+        element = self._select('gabor')
+        self.widget.apply_property('freq', .2)
+        self.assertEqual(element.properties['freq'], .2)
+        self.widget.apply_property('env', 'linear')
+        self.assertEqual(element.properties['env'], 'linear')
 
     def test_property_applies_to_all_selected(self):
-        a = self._by_type(u'rect')
-        b = self._by_type(u'circle')
+        a = self._by_type('rect')
+        b = self._by_type('circle')
         self.editor.select([a, b])
         self.app.processEvents()
         # Both are shapes with a color
-        self.widget.apply_property(u'color', u'red')
-        self.assertEqual(a.properties[u'color'], u'red')
-        self.assertEqual(b.properties[u'color'], u'red')
+        self.widget.apply_property('color', 'red')
+        self.assertEqual(a.properties['color'], 'red')
+        self.assertEqual(b.properties['color'], 'red')
 
     def test_text_round_trip(self):
-        element = self._select(u'textline')
-        field = self._fields()[u'text']
-        field.setPlainText(u'Hello\nworld')
+        element = self._select('textline')
+        field = self._fields()['text']
+        field.setPlainText('Hello\nworld')
         self.app.processEvents()
-        self.assertEqual(element.properties[u'text'], u'Hello<br />world')
+        self.assertEqual(element.properties['text'], 'Hello<br />world')
 
     def test_variable_defined_value_disables_field(self):
-        element = self._select(u'rect')
-        element.properties[u'w'] = u'[width]'
+        element = self._select('rect')
+        element.properties['w'] = '[width]'
         self.editor.select([])
         self.editor.select([element])
         self.app.processEvents()
-        field = self._fields()[u'w']
+        field = self._fields()['w']
         self.assertFalse(field.isEnabled())
 
     def test_tool_mode_shows_defaults(self):
@@ -310,15 +308,15 @@ class check_inspector(unittest.TestCase):
 
         self.editor.set_tool(sketchpad_elements.rect)
         self.app.processEvents()
-        self.assertIn(u'color', self._fields())
-        self.assertNotIn(u'duration', self._fields())
+        self.assertIn('color', self._fields())
+        self.assertNotIn('duration', self._fields())
 
     def test_tool_defaults_are_used_when_drawing(self):
         from libqtopensesame import sketchpad_elements
 
         self.editor.set_tool(sketchpad_elements.rect)
         self.app.processEvents()
-        self.widget.apply_property(u'penwidth', 7)
+        self.widget.apply_property('penwidth', 7)
         # Draw a rect with the tool
         from qtpy import QtCore
 
@@ -330,8 +328,8 @@ class check_inspector(unittest.TestCase):
                                   QtCore.Qt.LeftButton)
         self.app.processEvents()
         element = self.sp.elements[-1]
-        self.assertEqual(element._type, u'rect')
-        self.assertEqual(element.properties[u'penwidth'], 7)
+        self.assertEqual(element._type, 'rect')
+        self.assertEqual(element.properties['penwidth'], 7)
 
     def test_scroll_area_present(self):
         from qtpy import QtWidgets
@@ -342,17 +340,17 @@ class check_inspector(unittest.TestCase):
         self.assertTrue(scroll_areas)
 
     def test_content_fits_or_scrolls_for_gabor(self):
-        self._select(u'gabor')
+        self._select('gabor')
         # The body must be resizable and managed by the scroll area
         self.assertIsNotNone(self.inspector._body)
 
     def test_multi_selection_shows_common_properties(self):
-        a = self._by_type(u'rect')
-        b = self._by_type(u'gabor')
+        a = self._by_type('rect')
+        b = self._by_type('gabor')
         self.editor.select([a, b])
         self.app.processEvents()
-        self.assertIn(u'x', self._fields())
-        self.assertNotIn(u'w', self._fields())
+        self.assertIn('x', self._fields())
+        self.assertNotIn('w', self._fields())
 
     # --- Phase 3 ------------------------------------------------------
 
@@ -364,18 +362,18 @@ class check_inspector(unittest.TestCase):
         return False
 
     def test_fields_are_in_the_displayed_hierarchy(self):
-        r"""Regression test: the fields must live inside the scroll area that
+        """Regression test: the fields must live inside the scroll area that
         is actually displayed. An earlier version of attach() rebuilt the
         layout, which orphaned the visible scroll area, so that the inspector
         appeared empty even though its fields existed."""
-        self._select(u'rect')
+        self._select('rect')
         self.assertTrue(
             self._descends_from(self.inspector._scroll_area, self.inspector))
         for name, field in self._fields().items():
             self.assertTrue(self._descends_from(field, self.inspector), name)
 
     def test_sketchpad_widget_fills_the_tab(self):
-        r"""The sketchpad widget must claim the vertical space of the item tab,
+        """The sketchpad widget must claim the vertical space of the item tab,
         instead of collapsing to its size hint at the bottom."""
         from qtpy import QtWidgets
 
@@ -386,39 +384,39 @@ class check_inspector(unittest.TestCase):
                          QtWidgets.QSizePolicy.Expanding)
 
     def test_variable_badge_is_shown(self):
-        element = self._select(u'rect')
-        element.properties[u'w'] = u'[width]'
+        element = self._select('rect')
+        element.properties['w'] = '[width]'
         self.editor.select([])
         self.editor.select([element])
         self.app.processEvents()
-        badge = self._fields()[u'w']._variable_badge
+        badge = self._fields()['w']._variable_badge
         self.assertFalse(badge.isHidden())
-        self.assertEqual(badge.text(), u'[width]')
+        self.assertEqual(badge.text(), '[width]')
         # A numeric value hides the badge again
-        element.properties[u'w'] = 200
+        element.properties['w'] = 200
         self.editor.select([])
         self.editor.select([element])
         self.app.processEvents()
-        badge = self._fields()[u'w']._variable_badge
+        badge = self._fields()['w']._variable_badge
         self.assertTrue(badge.isHidden())
 
     def test_feedback_reset_variables(self):
-        fb = self.win.experiment.items.new(u'feedback', u'fb_inspector_test')
+        fb = self.win.experiment.items.new('feedback', 'fb_inspector_test')
         fb.open_tab()
         self.app.processEvents()
         inspector = fb.sketchpad_widget.ui.inspector
-        self.assertIn(u'reset_variables', inspector._fields)
-        fb.sketchpad_widget.apply_property(u'reset_variables', True)
-        self.assertEqual(str(fb.var.reset_variables), u'yes')
-        fb.sketchpad_widget.apply_property(u'reset_variables', False)
-        self.assertEqual(str(fb.var.reset_variables), u'no')
+        self.assertIn('reset_variables', inspector._fields)
+        fb.sketchpad_widget.apply_property('reset_variables', True)
+        self.assertEqual(str(fb.var.reset_variables), 'yes')
+        fb.sketchpad_widget.apply_property('reset_variables', False)
+        self.assertEqual(str(fb.var.reset_variables), 'no')
 
     def test_one_drag_is_one_undo_entry(self):
         from qtpy import QtCore
 
         ext = self.win.extension_manager['undo_manager_ng']
         n = len(ext.stack)
-        element = self._by_type(u'rect')
+        element = self._by_type('rect')
         self.editor.select([element])
         mod = QtCore.Qt.NoModifier
         self.editor.mouse_press((0, 0), mod, QtCore.Qt.LeftButton)
@@ -429,7 +427,7 @@ class check_inspector(unittest.TestCase):
         self.assertEqual(len(ext.stack), n + 1)
 
     def test_status_bar_buttons_have_icons(self):
-        for name in (u'button_zoom_fit', u'button_zoom_1'):
+        for name in ('button_zoom_fit', 'button_zoom_1'):
             button = getattr(self.widget.ui, name)
             self.assertFalse(button.icon().isNull(), name)
 

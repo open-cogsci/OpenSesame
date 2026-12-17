@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import re
 import webcolors
 import colorsys
@@ -47,12 +44,12 @@ def _is_rgb(colorspec):
 
 class Color:
 
-    r"""Converts various color specifications to a back-end specific format.
+    """Converts various color specifications to a back-end specific format.
     Valid color specifications are described in more detail in
     openexp._canvas.canvas.canvas.
     """
     def __init__(self, experiment, colorspec):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -76,7 +73,7 @@ class Color:
 
     @staticmethod
     def to_hex(colorspec):
-        r"""Converts a color specification to a seven-character lowercase
+        """Converts a color specification to a seven-character lowercase
         hexadecimal color string, such as '#ff0000'.
 
         Parameters
@@ -175,7 +172,7 @@ class Color:
         raise InvalidColor(colorspec)
 
     def to_backend_color(self, hexcolor):
-        r"""Converts a hexadecimal color string to a backend-specific color
+        """Converts a hexadecimal color string to a backend-specific color
         object.
 
         Parameters

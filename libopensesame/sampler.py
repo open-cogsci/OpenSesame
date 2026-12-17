@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.exceptions import InvalidValue
 from openexp.sampler import Sampler as OpenExpSampler
 from libopensesame.item import Item
@@ -27,23 +25,23 @@ from libopensesame.mouse_response import MouseResponseMixin
 
 class Sampler(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
 
-    r"""An item for sound-file playback."""
-    description = u'Plays a sound file in .wav or .ogg format'
+    """An item for sound-file playback."""
+    description = 'Plays a sound file in .wav or .ogg format'
     is_oneshot_coroutine = True
 
     def reset(self):
         """See item."""
-        self.var.sample = u''
+        self.var.sample = ''
         self.var.pan = 0
         self.var.pitch = 1
         self.var.fade_in = 0
         self.var.stop_after = 0
         self.var.volume = 1.0
-        self.var.duration = u'sound'
+        self.var.duration = 'sound'
 
     def process_response(self, response_args):
         """See base_response_item."""
-        if self.var.duration == u'mouseclick':
+        if self.var.duration == 'mouseclick':
             MouseResponseMixin.process_response(self, response_args)
             return
         super().process_response(response_args)
@@ -52,32 +50,32 @@ class Sampler(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
         """See base_response_item."""
         if isinstance(self.var.duration, (int, float)):
             return self._prepare_sleep_func(self.var.duration)
-        if self.var.duration == u'keypress':
+        if self.var.duration == 'keypress':
             return KeyboardResponseMixin.prepare_response_func(self)
-        if self.var.duration == u'mouseclick':
+        if self.var.duration == 'mouseclick':
             return MouseResponseMixin.prepare_response_func(self)
-        if self.var.duration == u'sound':
+        if self.var.duration == 'sound':
             return lambda: None
         raise InvalidValue(f'Invalid duration: {self.var.duration}')
 
     def prepare(self):
         """See item."""
         super().prepare()
-        if safe_decode(self.var.sample).strip() == u'':
+        if safe_decode(self.var.sample).strip() == '':
             raise InvalidValue(f'No sample has been specified')
         sample = self.experiment.pool[self.var.sample]
         self.sampler = OpenExpSampler(self.experiment, sample)
         pan = self.var.pan
         if pan == -20:
-            pan = u'left'
+            pan = 'left'
         elif pan == 20:
-            pan = u'right'
+            pan = 'right'
         self.sampler.pan = pan
         self.sampler.volume = self.var.volume
         self.sampler.pitch = self.var.pitch
         self.sampler.fade_in = self.var.fade_in
         self.sampler.duration = self.var.stop_after
-        self.sampler.block = self.var.duration == u'sound'
+        self.sampler.block = self.var.duration == 'sound'
 
     def run(self):
         """See item."""
@@ -94,8 +92,8 @@ class Sampler(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
 
     def var_info(self):
         """See item."""
-        if self.var.get(u'duration', _eval=False, default=u'') in \
-                [u'keypress', u'mouseclick']:
+        if self.var.get('duration', _eval=False, default='') in \
+                ['keypress', 'mouseclick']:
             return super().var_info()
         return Item.var_info(self)
 

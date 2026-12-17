@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame import sketchpad_elements
 from libqtopensesame.widgets.sketchpad_element_button import \
@@ -105,7 +102,7 @@ class SketchpadWidget(BaseWidget):
         self.draw(refresh=True)
 
     def zoom_fit(self):
-        r"""Sets the best-fitting zoom level."""
+        """Sets the best-fitting zoom level."""
         w = self.sketchpad.var.width
         h = self.sketchpad.var.height
         l = -w/2
@@ -116,12 +113,12 @@ class SketchpadWidget(BaseWidget):
         self.ui.spinbox_zoom.setValue(zoom)
 
     def zoom_1(self):
-        r"""Sets the zoom level to 1 (no zoom)."""
+        """Sets the zoom level to 1 (no zoom)."""
         self.zoom(1)
         self.ui.spinbox_zoom.setValue(1)
 
     def zoom(self, value):
-        r"""Sets the canvas zoom level.
+        """Sets the canvas zoom level.
 
         Parameters
         ----------
@@ -133,7 +130,7 @@ class SketchpadWidget(BaseWidget):
         self.ui.graphics_view.setTransform(t, combine=False)
 
     def zoom_diff(self, diff, adjust=.0005):
-        r"""Changes the zoom level by a given proportion. This function is used
+        """Changes the zoom level by a given proportion. This function is used
         mostly for zoom-by-scroll.
 
         Parameters
@@ -150,7 +147,7 @@ class SketchpadWidget(BaseWidget):
     # --- Inspector ----------------------------------------------------------
 
     def refresh_inspector(self):
-        r"""Shows the inspector for the current context: the selection if there
+        """Shows the inspector for the current context: the selection if there
         is one, otherwise the defaults of the active tool, and otherwise the
         settings of the sketchpad item itself.
 
@@ -167,36 +164,36 @@ class SketchpadWidget(BaseWidget):
         self.ui.inspector.fit_to_content()
 
     def _on_tool_changed(self, tool):
-        r"""Refreshes the inspector and picks up the tool defaults when the
+        """Refreshes the inspector and picks up the tool defaults when the
         active tool changes."""
         self.refresh_inspector()
 
     def _load_tool_defaults(self, tool):
-        r"""Fills the tool defaults from the experiment variables and the
+        """Fills the tool defaults from the experiment variables and the
         current values of the properties that the tool applies."""
         var = self.sketchpad.var
         self._tool_defaults = {
-            u'color': var.get(u'foreground', _eval=False),
-            u'penwidth': 1,
-            u'fill': 0,
-            u'center': 1,
-            u'scale': 1.,
-            u'rotation': 0,
-            u'arrow_head_width': 30,
-            u'arrow_body_width': .5,
-            u'arrow_body_length': .8,
-            u'show_if': u'always',
-            u'html': u'yes',
-            u'font_family': var.get(u'font_family', _eval=False),
-            u'font_size': var.get(u'font_size', _eval=False),
-            u'font_bold': var.get(u'font_bold', _eval=False),
-            u'font_italic': var.get(u'font_italic', _eval=False),
+            'color': var.get('foreground', _eval=False),
+            'penwidth': 1,
+            'fill': 0,
+            'center': 1,
+            'scale': 1.,
+            'rotation': 0,
+            'arrow_head_width': 30,
+            'arrow_body_width': .5,
+            'arrow_body_length': .8,
+            'show_if': 'always',
+            'html': 'yes',
+            'font_family': var.get('font_family', _eval=False),
+            'font_size': var.get('font_size', _eval=False),
+            'font_bold': var.get('font_bold', _eval=False),
+            'font_italic': var.get('font_italic', _eval=False),
         }
 
     # --- Property application ----------------------------------------------
 
     def apply_property(self, name, value, update_default=True):
-        r"""Applies a property change to the selection.
+        """Applies a property change to the selection.
 
         Parameters
         ----------
@@ -209,12 +206,12 @@ class SketchpadWidget(BaseWidget):
         """
         if update_default:
             self._tool_defaults[name] = value
-        if name in (u'duration', u'reset_variables'):
+        if name in ('duration', 'reset_variables'):
             # Item-level settings belong to the sketchpad item itself, not to
             # an element or a tool default.
             if isinstance(value, bool):
                 # The script uses yes/ no, not True/ False.
-                value = u'yes' if value else u'no'
+                value = 'yes' if value else 'no'
             self.sketchpad.var.set(name, str(value))
             self.sketchpad.apply_edit_changes()
             return
@@ -231,19 +228,19 @@ class SketchpadWidget(BaseWidget):
             self.ui.inspector.refresh()
 
     def _set_element_property(self, element, name, value):
-        r"""Sets a property on an element, casting it to the type that the
+        """Sets a property on an element, casting it to the type that the
         element script expects."""
-        if name == u'font_family':
+        if name == 'font_family':
             element.set_property(name, str(value))
             return
-        if name in (u'html', u'center', u'fill'):
+        if name in ('html', 'center', 'fill'):
             element.set_property(name, bool(value),
-                                 yes_no=(name == u'html'))
+                                 yes_no=(name == 'html'))
             return
-        if name == u'font_bold' or name == u'font_italic':
+        if name == 'font_bold' or name == 'font_italic':
             element.set_property(name, bool(value), yes_no=True)
             return
-        if name == u'font_size':
+        if name == 'font_size':
             element.set_property(name, int(value))
             return
         element.set_property(name, value)
@@ -251,17 +248,17 @@ class SketchpadWidget(BaseWidget):
     # --- Compatibility with the old settings API ---------------------------
 
     def initialize(self):
-        r"""Initializes the sketchpad widget."""
+        """Initializes the sketchpad widget."""
         if self.initialized:
             return
         self.initialized = True
 
     def init_settings(self):
-        r"""Fills the controls with the correct starting values."""
+        """Fills the controls with the correct starting values."""
         self._load_tool_defaults(self.editor.tool or sketchpad_elements.textline)
 
     def build_toolbar(self):
-        r"""Builds the element-tool toolbar."""
+        """Builds the element-tool toolbar."""
         self.element_buttons = [self.ui.button_pointer]
         layout = self.ui.layout_tools
         # A separator between the pointer tool and the drawing tools
@@ -272,7 +269,7 @@ class SketchpadWidget(BaseWidget):
             self.element_buttons.append(b)
 
     def select_pointer_tool(self):
-        r"""Selects the pointer tool."""
+        """Selects the pointer tool."""
         self.unselect_all_tools()
         self.ui.button_pointer.setChecked(True)
         self.editor.set_tool(None)
@@ -280,7 +277,7 @@ class SketchpadWidget(BaseWidget):
         self.ui.graphics_view.setCursor(self.arrow_cursor)
 
     def select_element_tool(self, element):
-        r"""Selects an element tool."""
+        """Selects an element tool."""
         self.editor.set_tool(element)
         cursor = element.cursor()
         if isinstance(cursor, tuple):
@@ -290,13 +287,13 @@ class SketchpadWidget(BaseWidget):
         self.ui.graphics_view.setCursor(cursor)
 
     def unselect_all_tools(self):
-        r"""Unselects all tools."""
+        """Unselects all tools."""
         self.editor.set_tool(None)
         for b in self.element_buttons:
             b.setChecked(False)
 
     def sizeHint(self):
-        r"""Provides a size hint for the widget, so that it can become small.
+        """Provides a size hint for the widget, so that it can become small.
 
         Returns
         -------
@@ -306,14 +303,14 @@ class SketchpadWidget(BaseWidget):
         return QtCore.QSize(0, 0)
 
     def set_size(self):
-        r"""Sets the size of the QGraphicsView to the experiment resolution."""
+        """Sets the size of the QGraphicsView to the experiment resolution."""
         w = self.sketchpad.var.width
         h = self.sketchpad.var.height
         self.ui.graphics_view.setSceneRect(-self.margin-w/2, -self.margin-h/2,
                                            w+2*self.margin, h+2*self.margin)
 
     def draw(self, refresh=False):
-        r"""Clears and redraws the sketchpad canvas.
+        """Clears and redraws the sketchpad canvas.
 
         Parameters
         ----------
@@ -344,11 +341,11 @@ class SketchpadWidget(BaseWidget):
         self.sketchpad.apply_edit_changes()
 
     def center(self):
-        r"""Centers the canvas view."""
+        """Centers the canvas view."""
         self.ui.graphics_view.centerOn(0, 0)
 
     def set_cursor_pos(self, xy):
-        r"""Updates the cursor-position indicator.
+        """Updates the cursor-position indicator.
 
         Parameters
         ----------
@@ -368,53 +365,53 @@ class SketchpadWidget(BaseWidget):
         return self._tool_defaults.get(name, fallback)
 
     def current_color(self):
-        return str(self._default(u'color', u'white'))
+        return str(self._default('color', 'white'))
 
     def current_penwidth(self):
-        return self._default(u'penwidth', 1)
+        return self._default('penwidth', 1)
 
     def current_scale(self):
-        return self._default(u'scale', 1.)
+        return self._default('scale', 1.)
 
     def current_rotation(self):
-        return self._default(u'rotation', 0)
+        return self._default('rotation', 0)
 
     def current_arrow_body_width(self):
-        return self._default(u'arrow_body_width', .5)
+        return self._default('arrow_body_width', .5)
 
     def current_arrow_body_length(self):
-        return self._default(u'arrow_body_length', .8)
+        return self._default('arrow_body_length', .8)
 
     def current_arrow_head_width(self):
-        return self._default(u'arrow_head_width', 30)
+        return self._default('arrow_head_width', 30)
 
     def current_fill(self):
-        return int(self._default(u'fill', 0))
+        return int(self._default('fill', 0))
 
     def current_center(self):
-        return int(self._default(u'center', 1))
+        return int(self._default('center', 1))
 
     def current_show_if(self):
-        return self._default(u'show_if', u'always')
+        return self._default('show_if', 'always')
 
     def current_font_family(self):
-        return self._default(u'font_family', u'sans')
+        return self._default('font_family', 'sans')
 
     def current_font_size(self):
-        return self._default(u'font_size', 18)
+        return self._default('font_size', 18)
 
     def current_font_bold(self):
-        return self._default(u'font_bold', u'no')
+        return self._default('font_bold', 'no')
 
     def current_font_italic(self):
-        return self._default(u'font_italic', u'no')
+        return self._default('font_italic', 'no')
 
     def current_html(self):
-        return self._default(u'html', u'yes')
+        return self._default('html', 'yes')
 
 
 def _vline():
-    r"""Returns a vertical separator line for the tool bar."""
+    """Returns a vertical separator line for the tool bar."""
     line = QtWidgets.QFrame()
     line.setFrameShape(QtWidgets.QFrame.VLine)
     line.setFrameShadow(QtWidgets.QFrame.Sunken)

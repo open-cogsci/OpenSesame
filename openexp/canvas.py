@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp import backend
 from libopensesame.oslogging import oslogger
 import tempfile
@@ -27,7 +24,7 @@ temp_files = []
 
 
 def Canvas(experiment, *arglist, **kwdict):
-    r"""A factory that returns a back-end specific canvas object.
+    """A factory that returns a back-end specific canvas object.
 
     Parameters
     ----------
@@ -38,12 +35,12 @@ def Canvas(experiment, *arglist, **kwdict):
     **kwdict : dict
         See canvas.__init__().
     """
-    cls = backend.get_backend_class(experiment, u'canvas')
+    cls = backend.get_backend_class(experiment, 'canvas')
     return cls(experiment, *arglist, **kwdict)
 
 
 def init_display(experiment):
-    r"""Calls the back-end specific init_display function.
+    """Calls the back-end specific init_display function.
 
     Parameters
     ----------
@@ -52,12 +49,12 @@ def init_display(experiment):
     type
         experiment
     """
-    cls = backend.get_backend_class(experiment, u'canvas')
+    cls = backend.get_backend_class(experiment, 'canvas')
     cls.init_display(experiment)
 
 
 def close_display(experiment):
-    r"""Calls the back-end specific close_display function.
+    """Calls the back-end specific close_display function.
 
     Parameters
     ----------
@@ -66,12 +63,12 @@ def close_display(experiment):
     type
         experiment
     """
-    cls = backend.get_backend_class(experiment, u'canvas')
+    cls = backend.get_backend_class(experiment, 'canvas')
     cls.close_display(experiment)
 
 
 def clean_up(verbose=False):
-    r"""Cleans up temporary pool folders.
+    """Cleans up temporary pool folders.
 
     Parameters
     ----------
@@ -80,19 +77,19 @@ def clean_up(verbose=False):
     """
     global temp_files
     if verbose:
-        oslogger.debug(u"cleaning up temporary pool folders")
+        oslogger.debug("cleaning up temporary pool folders")
     for path in temp_files:
         if verbose:
-            oslogger.debug(u"removing '%s'" % path)
+            oslogger.debug("removing '%s'" % path)
         try:
             os.remove(path)
         except Exception as e:
             if verbose:
-                oslogger.error(u"failed to remove '%s': %s" % (path, e))
+                oslogger.error("failed to remove '%s': %s" % (path, e))
 
 
 def gabor_file(*arglist, **kwdict):
-    r"""Creates a temporary file containing a Gabor patch.
+    """Creates a temporary file containing a Gabor patch.
 
     Parameters
     ----------
@@ -107,7 +104,7 @@ def gabor_file(*arglist, **kwdict):
     A path to the image file.
     """
     from openexp._canvas import canvas as _canvas
-    fd, fname = tempfile.mkstemp(suffix=u'.png')
+    fd, fname = tempfile.mkstemp(suffix='.png')
     temp_files.append(fname)
     im = _canvas._gabor(*arglist, **kwdict)
     im.save(fname)
@@ -116,7 +113,7 @@ def gabor_file(*arglist, **kwdict):
 
 
 def noise_file(*arglist, **kwdict):
-    r"""Creates a temporary file containing a noise patch.
+    """Creates a temporary file containing a noise patch.
 
     Parameters
     ----------
@@ -131,7 +128,7 @@ def noise_file(*arglist, **kwdict):
     A path to the image file.
     """
     from openexp._canvas import canvas as _canvas
-    fd, fname = tempfile.mkstemp(suffix=u'.png')
+    fd, fname = tempfile.mkstemp(suffix='.png')
     temp_files.append(fname)
     im = _canvas._noise_patch(*arglist, **kwdict)
     im.save(fname)

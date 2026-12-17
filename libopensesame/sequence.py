@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import ItemDoesNotExist, \
     ConditionalExpressionError
 from libopensesame.item import Item
@@ -38,7 +35,7 @@ class Sequence(Item):
         if self._keyboard is not None:
             self._keyboard.flush()
         for _item, cond in self._items:
-            self.python_workspace[u'self'] = self
+            self.python_workspace['self'] = self
             try:
                 run = self.python_workspace._eval(cond)
             except Exception as e:
@@ -58,7 +55,7 @@ class Sequence(Item):
         self.reset()
         if string is None:
             return
-        for s in string.split(u'\n'):
+        for s in string.split('\n'):
             self.parse_variable(s)
             cmd, arglist, kwdict = self.syntax.parse_cmd(s)
             if cmd != 'run' or not len(arglist):

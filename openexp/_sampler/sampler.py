@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp.backend import Backend, configurable
 from libopensesame.exceptions import InvalidValue
 
 
 class Sampler(Backend):
-    r"""The `Sampler` class provides functionality to play sound samples. You 
+    """The `Sampler` class provides functionality to play sound samples. You 
     generally create a `Sampler` object with the `Sampler()` factory function, 
     as described in the section [Creating a Sampler](#creating-a-sampler).
     
@@ -112,7 +109,7 @@ class Sampler(Backend):
     ~~~
     """
     def __init__(self, experiment, src, **playback_args):
-        r"""Constructor to create a new SAMPLER object. You do not generally
+        """Constructor to create a new SAMPLER object. You do not generally
         call this constructor directly, but use the `Sampler()` function,
         which
         is described here: [/python/sampler/]().
@@ -163,7 +160,7 @@ class Sampler(Backend):
 
     @configurable
     def play(self, **playback_args):
-        r"""Plays the sound.
+        """Plays the sound.
 
         Parameters
         ----------
@@ -182,7 +179,7 @@ class Sampler(Backend):
         raise NotImplementedError()
 
     def stop(self):
-        r"""Stops the currently playing sound (if any).
+        """Stops the currently playing sound (if any).
 
         Examples
         --------
@@ -195,7 +192,7 @@ class Sampler(Backend):
         raise NotImplementedError()
 
     def pause(self):
-        r"""Pauses playback (if any).
+        """Pauses playback (if any).
 
         Examples
         --------
@@ -210,7 +207,7 @@ class Sampler(Backend):
         raise NotImplementedError()
 
     def resume(self):
-        r"""Resumes playback (if any).
+        """Resumes playback (if any).
 
         Examples
         --------
@@ -225,7 +222,7 @@ class Sampler(Backend):
         raise NotImplementedError()
 
     def is_playing(self):
-        r"""Checks if a sound is currently playing.
+        """Checks if a sound is currently playing.
 
         Returns
         -------
@@ -244,7 +241,7 @@ class Sampler(Backend):
         raise NotImplementedError()
 
     def wait(self):
-        r"""Blocks until the sound has finished playing or returns right away
+        """Blocks until the sound has finished playing or returns right away
         if no sound is playing.
 
         Examples
@@ -259,7 +256,7 @@ class Sampler(Backend):
 
     @staticmethod
     def init_sound(experiment):
-        r"""Initializes the pygame mixer before the experiment begins.
+        """Initializes the pygame mixer before the experiment begins.
 
         Parameters
         ----------
@@ -270,7 +267,7 @@ class Sampler(Backend):
 
     @staticmethod
     def close_sound(experiment):
-        r"""Closes the mixer after the experiment is finished.
+        """Closes the mixer after the experiment is finished.
 
         Parameters
         ----------

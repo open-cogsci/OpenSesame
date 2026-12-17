@@ -14,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import os
 import mimetypes
 import textwrap
@@ -33,7 +33,7 @@ _ = translation_context('qtitem', category='core')
 
 
 def requires_init(fnc):
-    r"""A decorator that makes sure that an item's controls are initialized
+    """A decorator that makes sure that an item's controls are initialized
     before a function is called.
     """
     def inner(self, *args, **kwargs):
@@ -46,7 +46,7 @@ def requires_init(fnc):
 
 
 def wait_cursor(fnc):
-    r"""A decorator that shows a waiting cursor during the function"""
+    """A decorator that shows a waiting cursor during the function"""
     def inner(self, *args, **kwargs):
 
         if self.main_window.is_busy():
@@ -60,7 +60,7 @@ def wait_cursor(fnc):
 
 
 class QtItem:
-    r"""Base class for the GUI controls of items, both built-in items and
+    """Base class for the GUI controls of items, both built-in items and
     plugins.
     
     Parameters
@@ -183,16 +183,16 @@ class QtItem:
             )
 
     def close_tab(self):
-        r"""Closes the tab if it was open."""
+        """Closes the tab if it was open."""
         self.tabwidget.remove(self.widget())
 
     def set_focus(self):
-        r"""Gives focus to the most important widget."""
+        """Gives focus to the most important widget."""
         if hasattr(self, 'focus_widget') and self.focus_widget is not None:
             self.focus_widget.setFocus()
 
     def set_focus_widget(self, widget, override=False):
-        r"""Sets the widget that receives focus when the tab is opened.
+        """Sets the widget that receives focus when the tab is opened.
 
         Parameters
         ----------
@@ -207,14 +207,14 @@ class QtItem:
             self.focus_widget = widget
 
     def update_item_icon(self):
-        r"""Updates the item icon."""
+        """Updates the item icon."""
         self.tabwidget.set_icon(self.widget(), self.item_icon())
         self.experiment.items.set_icon(self.name, self.item_icon())
         self.header_item_icon.setPixmap(
             self.theme.qpixmap(self.item_icon(), 32))
 
     def init_item_icon(self):
-        r"""Builds the item icon from the icon specified by the plugin, which
+        """Builds the item icon from the icon specified by the plugin, which
         is either a theme icon or a pair of png files (small and large).
         """
 
@@ -272,7 +272,7 @@ class QtItem:
         return self.container_widget
 
     def init_edit_widget(self, stretch=True):
-        r"""Builds the UI.
+        """Builds the UI.
 
         Parameters
         ----------
@@ -301,9 +301,9 @@ class QtItem:
         self.header_hbox.addWidget(self.button_view)
         # Help button
         self.button_help = QtWidgets.QPushButton(
-            self.theme.qicon(u"help"), u"")
+            self.theme.qicon("help"), "")
         self.button_help.setToolTip(
-            _(u"Tell me more about the %s item") % self.item_type)
+            _("Tell me more about the %s item") % self.item_type)
         self.button_help.setIconSize(QtCore.QSize(16, 16))
         self.button_help.clicked.connect(self.open_help_tab)
         self.header_hbox.addWidget(self.button_help)
@@ -382,7 +382,7 @@ class QtItem:
         self.update_script(use_cache=False)
 
     def _script_focus_out(self, event):
-        r"""Is called when the script editor loses focus, so that changes can
+        """Is called when the script editor loses focus, so that changes can
         be applied.
 
         Parameters
@@ -401,7 +401,7 @@ class QtItem:
             self.apply_script_changes()
 
     def splitter_moved(self, pos, index):
-        r"""Is called when the splitter handle is manually moved.
+        """Is called when the splitter handle is manually moved.
 
         Parameters
         ----------
@@ -422,19 +422,19 @@ class QtItem:
             self.button_view.set_view_icon('split')
 
     def set_view_controls(self):
-        r"""Puts the splitter in control view."""
+        """Puts the splitter in control view."""
         self.splitter.setSizes([self.splitter.width(), 0])
         self.button_view.set_view_icon('controls')
 
     def set_view_script(self):
-        r"""Puts the splitter in script view."""
+        """Puts the splitter in script view."""
         if self._script_widget is None:
             self.init_script_widget()
         self.splitter.setSizes([0, self.splitter.width()])
         self.button_view.set_view_icon('script')
 
     def set_view_split(self):
-        r"""Puts the splitter in split view."""
+        """Puts the splitter in split view."""
         if self._script_widget is None:
             self.init_script_widget()
         width = self.splitter.width() // 2
@@ -442,7 +442,7 @@ class QtItem:
         self.button_view.set_view_icon('split')
 
     def update(self):
-        r"""Updates both the script and the controls."""
+        """Updates both the script and the controls."""
         # Items are updated when they are shown in a tab, or as a maximized
         # window, or in a dockwidget. If items are not shown, we don't need to
         # update them, thus improving performance.
@@ -460,7 +460,7 @@ class QtItem:
         return True
 
     def update_script(self, use_cache=True):
-        r"""Regenerates the script and updates the script widget."""
+        """Regenerates the script and updates the script widget."""
         script = self.to_string()
         if use_cache and self.cached_script == script:
             return  # nothing changed
@@ -475,19 +475,19 @@ class QtItem:
         self.extension_manager.fire('change_item', name=self.name)
 
     def edit_widget(self):
-        r"""This function updates the controls based on the item state."""
+        """This function updates the controls based on the item state."""
         self.auto_edit_widget()
         self.header.refresh()
 
     def apply_edit_changes(self):
-        r"""Applies changes to the graphical controls."""
+        """Applies changes to the graphical controls."""
         self.auto_apply_edit_changes()
         self.update_script()
         self.set_clean()
         return True
 
     def apply_script_changes(self):
-        r"""Applies changes to the script."""
+        """Applies changes to the script."""
         if not self.validate_script():
             self.set_view_script()
             return
@@ -500,7 +500,7 @@ class QtItem:
         self.edit_widget()
 
     def apply_script_changes_and_switch_view(self):
-        r"""Applies changes to the script if possible. If so, switches to the
+        """Applies changes to the script if possible. If so, switches to the
         controls view.
         """
         if not self.validate_script():
@@ -510,7 +510,7 @@ class QtItem:
         self.set_view_controls()
 
     def validate_script(self):
-        r"""Checks whether the script is syntactically valid. If not, the
+        """Checks whether the script is syntactically valid. If not, the
         offending line is highlighted if QProgEdit supports setInvalid().
 
         Returns
@@ -550,7 +550,7 @@ class QtItem:
             return False
 
     def set_validator(self):
-        r"""Sets the validator class, that is, the class that is used to parse
+        """Sets the validator class, that is, the class that is used to parse
         scripts to see if they are syntactically correct. Currently, we use the
         class that defines from_string().
         """
@@ -563,7 +563,7 @@ class QtItem:
         self.validator = cls
 
     def rename(self, from_name, to_name):
-        r"""Handles renaming of an item (not necessarily the current item).
+        """Handles renaming of an item (not necessarily the current item).
 
         Parameters
         ----------
@@ -584,14 +584,14 @@ class QtItem:
             self.tabwidget.setTabText(index, to_name)
 
     def open_help_tab(self):
-        r"""Opens a help tab."""
+        """Opens a help tab."""
         if self.help_url is None:
             self.tabwidget.open_help(self.item_type)
         else:
             self.tabwidget.open_osdoc(self.help_url)
 
     def toggle_maximize(self):
-        r"""Toggles edit-widget maximization."""
+        """Toggles edit-widget maximization."""
         if not self.maximized:
             # Always ignore close events. This is necessary, because otherwise
             # the pop-out widget can be closed without re-enabling the main
@@ -618,7 +618,7 @@ class QtItem:
         self.main_window.setDisabled(self.maximized)
 
     def delete(self, item_name, item_parent=None, index=None):
-        r"""Is called when an item is deleted (not necessarily the current
+        """Is called when an item is deleted (not necessarily the current
         one).
 
         Parameters
@@ -639,7 +639,7 @@ class QtItem:
             max_depth=-1,
             extra_info=None
     ):
-        r"""Constructs an item tree.
+        """Constructs an item tree.
 
         Parameters
         ----------
@@ -671,7 +671,7 @@ class QtItem:
         return l
 
     def get_ready(self):
-        r"""Applies pending changes to the controls, such as changes that have
+        """Applies pending changes to the controls, such as changes that have
         been made to the script or to an editor control.
 
         Returns
@@ -681,7 +681,7 @@ class QtItem:
         """
         for var, editor in self.auto_editor.items():
             if editor.document().isModified():
-                oslogger.debug(u'applying pending editor changes')
+                oslogger.debug('applying pending editor changes')
                 self.apply_edit_changes()
                 return True
         if self._dirty:
@@ -690,7 +690,7 @@ class QtItem:
         return False
 
     def auto_edit_widget(self):
-        r"""Updates the GUI controls based on the auto-widgets."""
+        """Updates the GUI controls based on the auto-widgets."""
         for var, edit in self.auto_line_edit.items():
             if isinstance(var, int):
                 continue
@@ -740,7 +740,7 @@ class QtItem:
                         spinbox.setValue(val)
                     except Exception as e:
                         self.main_window.notify(
-                            _(u"Failed to set control '%s': %s") % (var, e))
+                            _("Failed to set control '%s': %s") % (var, e))
                 else:
                     if not spinbox.isEnabled():
                         continue
@@ -778,7 +778,7 @@ class QtItem:
                 editor.setPlainText(val)
 
     def auto_apply_edit_changes(self):
-        r"""Applies the auto-widget controls."""
+        """Applies the auto-widget controls."""
         for var, edit in self.auto_line_edit.items():
             if isinstance(var, int):
                 continue
@@ -827,7 +827,7 @@ class QtItem:
         return True
 
     def auto_add_widget(self, widget, var=None, apply_func=None):
-        r"""Adds a widget to the list of auto-widgets.
+        """Adds a widget to the list of auto-widgets.
 
         Parameters
         ----------
@@ -869,7 +869,7 @@ class QtItem:
             widget.clicked.connect(apply_func)
             self.auto_checkbox[var] = widget
         else:
-            raise TypeError(u"Cannot auto-add widget of type %s" % widget)
+            raise TypeError("Cannot auto-add widget of type %s" % widget)
 
     def add_control(self, label, widget, tooltip=None, min_width=200,
                     info=None):
@@ -906,7 +906,7 @@ class QtItem:
             hbox.setSpacing(12)
             hbox.addWidget(widget)
             info = QtWidgets.QLabel(info)
-            info.setObjectName(u'control-info')
+            info.setObjectName('control-info')
             hbox.addWidget(info)
             container = QtWidgets.QWidget()
             container.setLayout(hbox)
@@ -993,7 +993,7 @@ class QtItem:
         """
         checkbox = QtWidgets.QCheckBox(label)
         checkbox.clicked.connect(self.apply_edit_changes)
-        self.add_control(u'', checkbox, **kwdict)
+        self.add_control('', checkbox, **kwdict)
         if var is not None:
             self.auto_checkbox[var] = checkbox
         return checkbox
@@ -1063,7 +1063,7 @@ class QtItem:
         return self._add_spinbox_control(QtWidgets.QSpinBox, *args, **kwdict)
 
     def _add_spinbox_control(self, cls, var, label, min_val, max_val,
-                             prefix=u'', suffix=u'', **kwdict):
+                             prefix='', suffix='', **kwdict):
         """Adds a QSpinBox or QDoubleSpinBox control that is linked to a
         variable.
 
@@ -1091,17 +1091,17 @@ class QtItem:
         spinbox.editingFinished.connect(self.apply_edit_changes)
         spinbox.valueChanged.connect(self.set_dirty)
         spinbox.setMinimumWidth(200)
-        if prefix != u'':
+        if prefix != '':
             spinbox.setPrefix(prefix)
-        if suffix != u'':
+        if suffix != '':
             spinbox.setSuffix(suffix)
         self.add_control(label, spinbox, **kwdict)
         if var is not None:
             self.auto_spinbox[var] = spinbox
         return spinbox
 
-    def add_slider_control(self, var, label, min_val, max_val, left_label=u'',
-                           right_label=u'', **kwdict):
+    def add_slider_control(self, var, label, min_val, max_val, left_label='',
+                           right_label='', **kwdict):
         """
         Adds a QSlider control that is linked to a variable.
 
@@ -1268,13 +1268,13 @@ class QtItem:
         self.edit_vbox.addStretch()
 
     def set_dirty(self):
-        r"""Indicates that the item's controls have changed since being last
+        """Indicates that the item's controls have changed since being last
         applied.
         """
         self._dirty = True
 
     def set_clean(self):
-        r"""Indicates that the item's controls have all been applied."""
+        """Indicates that the item's controls have all been applied."""
         self._dirty = False
 
     def children(self):
@@ -1295,7 +1295,7 @@ class QtItem:
         return []
 
     def is_child_item(self, item_name):
-        r"""Checks if an item is somewhere downstream from the current item in
+        """Checks if an item is somewhere downstream from the current item in
         the experimental hierarchy.
 
         Parameters
@@ -1311,7 +1311,7 @@ class QtItem:
         return False
 
     def insert_child_item(self, item_name, index=0):
-        r"""Inserts a child item, if applicable to the item type.
+        """Inserts a child item, if applicable to the item type.
 
         Parameters
         ----------
@@ -1323,7 +1323,7 @@ class QtItem:
         pass
 
     def remove_child_item(self, item_name, index=0):
-        r"""Removes a child item, if applicable to the item type.
+        """Removes a child item, if applicable to the item type.
 
         Parameters
         ----------
@@ -1336,7 +1336,7 @@ class QtItem:
         pass
     
     def enable_child_item(self, item_name, index=0, enabled=True):
-        r"""Enables a child item, if applicable to the item type.
+        """Enables a child item, if applicable to the item type.
 
         Parameters
         ----------

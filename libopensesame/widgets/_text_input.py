@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.widgets._label import Label
 
 
 class TextInput(Label):
 
-    r"""The text_input widget allows the participant to enter multi-character
+    """The text_input widget allows the participant to enter multi-character
     responses. (This widget has no relation to the text_input plug-in, which
     was created before forms where added to OpenSesame.)
 
@@ -48,15 +46,15 @@ class TextInput(Label):
     def __init__(
             self,
             form,
-            text=u'',
+            text='',
             frame=True,
             center=False,
-            stub=u'Type here ...',
+            stub='Type here ...',
             return_accepts=False,
             var=None,
             key_filter=None
     ):
-        r"""Constructor to create a new `TextInput` object. You do not
+        """Constructor to create a new `TextInput` object. You do not
         generally
         call this constructor directly, but use the `TextInput()`
         factory
@@ -86,11 +84,11 @@ class TextInput(Label):
             filter out keys such as return and backspace, but not Escape.
         """
         if isinstance(return_accepts, str):
-            return_accepts = return_accepts == u'yes'
+            return_accepts = return_accepts == 'yes'
         Label.__init__(self, form, text, frame=frame, center=center)
-        self.type = u'text_input'
+        self.type = 'text_input'
         self.stub = safe_decode(stub)
-        self.prompt = u'\u2038'
+        self.prompt = '\u2038'
         self.html = False
         self.return_accepts = return_accepts
         self.var = var
@@ -101,12 +99,12 @@ class TextInput(Label):
             lambda k: True) if key_filter is None else key_filter
 
     def _update(self):
-        r"""Draws the widget."""
+        """Draws the widget."""
         if self.frame:
             if self.focus:
-                self._update_frame(self.rect, style=u'active')
+                self._update_frame(self.rect, style='active')
             else:
-                self._update_frame(self.rect, style=u'light')
+                self._update_frame(self.rect, style='light')
         if self.text == '' and not self.focus:
             self._update_text(self.stub)
         elif self.focus:
@@ -128,44 +126,44 @@ class TextInput(Label):
         self.caret_pos += len(txt)
 
     def coroutine(self):
-        r"""Implements the interaction."""
+        """Implements the interaction."""
         self.caret_pos = len(self.text)
         retval = None
         while True:
             d = yield retval
             retval = None
-            if d[u'type'] == u'stop':
+            if d['type'] == 'stop':
                 break
-            if d[u'type'] != u'key':
+            if d['type'] != 'key':
                 continue
-            key = d[u'key']
+            key = d['key']
             if not self._key_filter(key):
                 continue
-            if key == u'space':
-                self._insert(u' ')
-            elif key == u'backspace':
+            if key == 'space':
+                self._insert(' ')
+            elif key == 'backspace':
                 self.text = (
                     self.text[:self.caret_pos - 1] +
                     self.text[self.caret_pos:]
                 )
                 self.caret_pos = max(0, self.caret_pos - 1)
-            elif key == u'delete':
+            elif key == 'delete':
                 self.text = (
                     self.text[:self.caret_pos] +
                     self.text[self.caret_pos + 1:]
                 )
-            elif key in (u'return', u'enter'):
+            elif key in ('return', 'enter'):
                 if self.return_accepts:
                     retval = self.text
                 else:
-                    self._insert(u'\n')
-            elif key in (u'home', u'page up'):
+                    self._insert('\n')
+            elif key in ('home', 'page up'):
                 self.caret_pos = 0
-            elif key in (u'end', u'page down'):
+            elif key in ('end', 'page down'):
                 self.caret_pos = len(self.text)
-            elif key == u'left':
+            elif key == 'left':
                 self.caret_pos = max(0, self.caret_pos - 1)
-            elif key == u'right':
+            elif key == 'right':
                 self.caret_pos = min(len(self.text), self.caret_pos + 1)
             elif len(key) == 1:
                 self._insert(key)

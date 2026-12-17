@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Fixdot(BaseElement):
 
-    r"""A fixation-dot element for the sketchpad."""
+    """A fixation-dot element for the sketchpad."""
     def __init__(self, sketchpad, string):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -34,19 +31,19 @@ class Fixdot(BaseElement):
             A definition string.
         """
         defaults = [
-            (u'x', None),
-            (u'y', None),
-            (u'color', sketchpad.var.get(u'foreground')),
-            (u'style', u'default'),
+            ('x', None),
+            ('y', None),
+            ('color', sketchpad.var.get('foreground')),
+            ('style', 'default'),
         ]
         super().__init__(sketchpad, string, defaults=defaults)
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.fixdot(properties[u'x'], properties[u'y'],
-                                  style=properties[u'style'],
-                                  color=properties[u'color'])
+        return self.canvas.fixdot(properties['x'], properties['y'],
+                                  style=properties['style'],
+                                  color=properties['color'])
 
 # Alias for backwards compatibility
 fixdot = Fixdot

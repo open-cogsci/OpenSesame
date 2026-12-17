@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,16 +14,15 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 
 
 class QtStructureItem:
 
-    r"""A base class for items that control the structure of the experiment,
+    """A base class for items that control the structure of the experiment,
     i.e. those that require rebuilding of the item tree when they are changed.
     """
     def __init__(self):
-        r"""Constructor."""
+        """Constructor."""
         self._children = None
 
     def update(self):
@@ -46,7 +43,7 @@ class QtStructureItem:
 
     @staticmethod
     def clears_children_cache(fnc):
-        r"""A decorator for functions that change the structure of the
+        """A decorator for functions that change the structure of the
         experiment, and thus need a clearing of the children cache.
         """
         def inner(self, *args, **kwargs):
@@ -62,7 +59,7 @@ class QtStructureItem:
 
     @staticmethod
     def cached_children(fnc):
-        r"""A decorator for the children function, which is cached to speed up
+        """A decorator for the children function, which is cached to speed up
         performance.
         """
         def inner(self, *args, **kwargs):

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,19 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'confirmation', category=u'core')
+_ = translation_context('confirmation', category='core')
 
 
 class Confirmation(QtWidgets.QMessageBox, BaseSubcomponent):
 
-    r"""A simple yes/ no/ cancel confirmation dialog."""
+    """A simple yes/ no/ cancel confirmation dialog."""
     def __init__(self, main_window, msg, title=None, allow_cancel=False,
-                 default=u'no'):
-        r"""Constructor.
+                 default='no'):
+        """Constructor.
 
         Parameters
         ----------
@@ -52,19 +49,19 @@ class Confirmation(QtWidgets.QMessageBox, BaseSubcomponent):
             self.cancel = self.addButton(QtWidgets.QMessageBox.Cancel)
         else:
             self.cancel = None
-        if default == u'no':
+        if default == 'no':
             self.setDefaultButton(QtWidgets.QMessageBox.No)
-        elif default == u'yes':
+        elif default == 'yes':
             self.setDefaultButton(QtWidgets.QMessageBox.Yes)
-        elif default == u'cancel' and allow_cancel:
+        elif default == 'cancel' and allow_cancel:
             self.setDefaultButton(QtWidgets.QMessageBox.Cancel)
         if title is None:
-            title = _(u'Please confirm')
+            title = _('Please confirm')
         self.setWindowTitle(title)
         self.setText(msg)
 
     def show(self):
-        r"""Shows the confirmation dialog.
+        """Shows the confirmation dialog.
 
         Returns
         -------

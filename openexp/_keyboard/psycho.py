@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,16 +14,16 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp._keyboard.keyboard import Keyboard
 from psychopy import event
 import pyglet.window.key
 from openexp.backend import configurable
+from libopensesame.exceptions import InvalidKeyName
 
 
 class Psycho(Keyboard):
 
-    r"""This is a keyboard backend built on top of PsychoPy. For function
+    """This is a keyboard backend built on top of PsychoPy. For function
     specifications and docstrings, see `openexp._keyboard.keyboard`.
     """
     # The keymap is an incomplete attempt at translating keys from the PyGame
@@ -76,7 +74,7 @@ class Psycho(Keyboard):
 
         keylist = self.keylist
         if keylist is not None:
-            keylist += [u'escape']
+            keylist += ['escape']
         timeout = self.timeout
         start_time = self.experiment.clock.time()
         while True:
@@ -86,7 +84,7 @@ class Psycho(Keyboard):
             time = self.experiment.clock.time()
             keys = event.getKeys(keylist, modifiers=True)
             for key, modifiers in keys:
-                if key == u'escape':
+                if key == 'escape':
                     self.experiment.pause()
                 if keylist is None or key in keylist:
                     self._latest_modifiers = modifiers
@@ -100,7 +98,7 @@ class Psycho(Keyboard):
 
         return [
             m
-            for m in (u'shift', u'ctrl', u'alt')
+            for m in ('shift', 'ctrl', 'alt')
             if self._latest_modifiers.get(m, False)
         ]
 
@@ -133,7 +131,7 @@ class Psycho(Keyboard):
             if key.lower() == name:
                 l.append(char)
         # Make sure that we can deal with None/ timeout responses
-        if key.lower() == u'none':
+        if key.lower() == 'none':
             l.append(None)
         # Make sure that we convert numeric strings to ints as well
         try:
@@ -147,7 +145,7 @@ class Psycho(Keyboard):
 
         keypressed = False
         for key in event.getKeys():
-            if key == u"escape":
+            if key == "escape":
                 self.experiment.pause()
             keypressed = True
         return keypressed

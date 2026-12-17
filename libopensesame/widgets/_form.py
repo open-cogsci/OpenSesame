@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame import type_check
 from libopensesame.exceptions import InvalidFormGeometry
 from openexp.canvas import canvas
@@ -28,7 +25,7 @@ from libopensesame.widgets.widget_factory import WidgetFactory
 
 class Form:
 
-    r"""The `Form` is a container for widgets, such as labels, etc. If you use
+    """The `Form` is a container for widgets, such as labels, etc. If you use
     the FORM_BASE plug-in in combination with OpenSesame script, you do not
     need to explicitly create a `Form` object. However, if you use Python
     inline code, you do.
@@ -46,9 +43,9 @@ class Form:
     [TOC]
     """
     def __init__(self, experiment, cols=2, rows=2, spacing=10,
-                 margins=(100, 100, 100, 100), theme=u'gray', item=None, timeout=None,
+                 margins=(100, 100, 100, 100), theme='gray', item=None, timeout=None,
                  clicks=False, validator=None):
-        r"""Constructor to create a new `Form` object. You do not generally
+        """Constructor to create a new `Form` object. You do not generally
         call this constructor directly, but use the `Form()` factory
         function,
         which is described here: [/python/common/]().
@@ -88,12 +85,12 @@ class Form:
         if isinstance(cols, int):
             self.cols = [1./cols]*cols
         else:
-            cols = type_check.float_list(cols, u'form columns', min_len=1)
+            cols = type_check.float_list(cols, 'form columns', min_len=1)
             self.cols = [float(c)/sum(cols) for c in cols]
         if isinstance(rows, int):
             self.rows = [1./rows]*rows
         else:
-            rows = type_check.float_list(rows, u'form rows', min_len=1)
+            rows = type_check.float_list(rows, 'form rows', min_len=1)
             self.rows = [float(r)/sum(rows) for r in rows]
         self.experiment = experiment
         self.item = item if item is not None else experiment
@@ -102,7 +99,7 @@ class Form:
         self.height = experiment.var.height
         self.spacing = spacing
         self.clicks = clicks
-        self.margins = type_check.float_list(margins, u'form margins',
+        self.margins = type_check.float_list(margins, 'form margins',
                                              min_len=4, max_len=4)
         n_cells = len(self.cols)*len(self.rows)
         self.widgets = [None]*n_cells
@@ -116,12 +113,12 @@ class Form:
         self._widget_factory_map = {}
         # Dynamically load the theme object
         theme_mod = __import__(
-            u'libopensesame.widgets.themes.%s' % theme, fromlist=[u'dummy'])
+            'libopensesame.widgets.themes.%s' % theme, fromlist=['dummy'])
         theme_cls = getattr(theme_mod, theme)
         self.theme_engine = theme_cls(self)
 
     def __len__(self):
-        r"""Implements the `len()` syntax.
+        """Implements the `len()` syntax.
 
         Returns
         -------
@@ -131,11 +128,11 @@ class Form:
         return sum([w is not None for w in self.widgets])
 
     def render(self):
-        r"""Shows the form canvas without any user interaction."""
+        """Shows the form canvas without any user interaction."""
         self.canvas.show()
 
     def _exec(self, focus_widget=None):
-        r"""Executes the form.
+        """Executes the form.
 
         Parameters
         ----------
@@ -187,10 +184,10 @@ class Form:
                 widget.focus = True
                 focus_widget = widget
                 msg = {
-                    u'type': u'click',
-                    u'pos': xy,
-                    u'button': button,
-                    u'timestamp': timestamp
+                    'type': 'click',
+                    'pos': xy,
+                    'button': button,
+                    'timestamp': timestamp
                 }
             # Handle key presses clicks
             elif focus_widget is not None:
@@ -198,12 +195,12 @@ class Form:
                 modifiers = kb.get_mods()
                 if key is not None:
                     msg = {
-                        u'type': u'key',
-                        u'key': babel.standard_name(
+                        'type': 'key',
+                        'key': babel.standard_name(
                             key,
-                            shift=u'shift' in modifiers
+                            shift='shift' in modifiers
                         ),
-                        u'timestamp': timestamp
+                        'timestamp': timestamp
                     }
             # Send message (if any)
             if msg is None:
@@ -216,7 +213,7 @@ class Form:
         ms.show_cursor(False)
         for coroutine in coroutines.values():
             try:
-                coroutine.send({u'type': u'stop'})
+                coroutine.send({'type': 'stop'})
             except StopIteration:
                 pass
         self.experiment.var.form_response = resp
@@ -238,7 +235,7 @@ class Form:
         return self.item.clock.time()-self.start_time >= self.timeout
 
     def cell_index(self, pos):
-        r"""Converts a position to a cell index. A cell index corresponds to
+        """Converts a position to a cell index. A cell index corresponds to
         the number of the cell in the form, from left-to-right, top-to-bottom.
 
         Parameters
@@ -326,7 +323,7 @@ class Form:
         return x, y, w, h
 
     def set_widget(self, widget, pos, colspan=1, rowspan=1):
-        r"""Adds a widget to the form.
+        """Adds a widget to the form.
 
         Parameters
         ----------
@@ -358,7 +355,7 @@ class Form:
         widget.set_rect(self.get_rect(index))
 
     def xy_to_index(self, xy):
-        r"""Converts a coordinate in pixels to a cell index. This allows you to
+        """Converts a coordinate in pixels to a cell index. This allows you to
         determine on which widget a user has clicked.
 
         Parameters

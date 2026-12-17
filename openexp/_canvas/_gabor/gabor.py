@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp._canvas._element.element import Element
 
 
 class Gabor(Element):
 
-    def __init__(self, canvas, x=0, y=0, orient=0, freq=.05, env=u'gaussian',
-                 size=96, stdev=12, phase=0, col1=u'white', col2=u'black',
-                 bgmode=u'avg'):
+    def __init__(self, canvas, x=0, y=0, orient=0, freq=.05, env='gaussian',
+                 size=96, stdev=12, phase=0, col1='white', col2='black',
+                 bgmode='avg'):
 
         Element.__init__(self, canvas, x=x, y=y, orient=orient, freq=freq,
                          env=env, size=size, stdev=stdev, phase=phase, col1=col1,

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.exceptions import DeviceError
 from libopensesame.oslogging import oslogger
 import serial
@@ -135,13 +132,13 @@ class LibSrbox:
                             pass
             else:
                 raise DeviceError(
-                    u"libsrbox does not know how to auto-detect the SR Box on "
-                    u"your platform. Please specify a device."
+                    "libsrbox does not know how to auto-detect the SR Box on "
+                    "your platform. Please specify a device."
                 )
         if self._srbox is None:
             raise DeviceError(
-                u"libsrbox failed to auto-detect an SR Box. Please specify a "
-                u"device."
+                "libsrbox failed to auto-detect an SR Box. Please specify a "
+                "device."
             )
         oslogger.debug("using device %s" % dev)
         # Turn off all lights

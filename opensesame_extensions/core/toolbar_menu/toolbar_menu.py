@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.config import cfg
 from libopensesame.oslogging import oslogger
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'toolbar_menu', category=u'extension')
+_ = translation_context('toolbar_menu', category='extension')
 
 
 class ToolbarMenu(BaseExtension):
 
-    r"""Integrates the menu into the toolbar."""
+    """Integrates the menu into the toolbar."""
     def event_startup(self):
 
         self._menu = None
@@ -38,7 +35,7 @@ class ToolbarMenu(BaseExtension):
         self.set_checked(True)
 
     def activate(self):
-        r"""Toggle the menubar integration."""
+        """Toggle the menubar integration."""
         if self._menu is None:
             self._init_menu()
         if cfg.toolbar_menu_active:
@@ -47,7 +44,7 @@ class ToolbarMenu(BaseExtension):
             self._activate_toolbar_menu()
 
     def _init_menu(self):
-        r"""Creates a widget with a menu that copies all actions from the main
+        """Creates a widget with a menu that copies all actions from the main
         menu bar.
         """
         self._menu = QtWidgets.QMenu()
@@ -60,7 +57,7 @@ class ToolbarMenu(BaseExtension):
         )
         self.button = QtWidgets.QPushButton(
             self.theme.qicon(self.icon()),
-            _(u'Menu')
+            _('Menu')
         )
         self.button.setMenu(self._menu)
         self.button.setIconSize(
@@ -78,7 +75,7 @@ class ToolbarMenu(BaseExtension):
         self.toolbar.setVisible(True)
 
     def _activate_toolbar_menu(self):
-        r"""Hide the menu bar and show the toolbar widget."""
+        """Hide the menu bar and show the toolbar widget."""
         cfg.toolbar_menu_active = True
         self.menubar.setVisible(False)
         self.menu_action.setVisible(True)
@@ -88,7 +85,7 @@ class ToolbarMenu(BaseExtension):
         self.toolbar.visibilityChanged.connect(self._keep_toolbar_visible)
 
     def _deactivate_toolbar_menu(self):
-        r"""Show the menu bar and hide the toolbar widget."""
+        """Show the menu bar and hide the toolbar widget."""
         cfg.toolbar_menu_active = False
         self.menubar.setVisible(True)
         self.menu_action.setVisible(False)

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,14 +14,16 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.oslogging import oslogger
 from libqtopensesame.extensions import BaseExtension
+from libqtopensesame.misc.translate import translation_context
+
+_ = translation_context('restore_ui_elements', category='extension')
 
 
 class RestoreUiElements(BaseExtension):
 
-    r"""Restores key UI elements when they have been accidentally hidden."""
+    """Restores key UI elements when they have been accidentally hidden."""
     @BaseExtension.as_thread(1000)
     def event_startup(self):
 

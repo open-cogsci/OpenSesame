@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.item import Item
 from libopensesame.exceptions import InvalidValue
 
 
 class BaseResponseItem(Item):
-    r"""The base class for items that collect responses, such as
+    """The base class for items that collect responses, such as
     keyboard_response, mouse_response, joystick, etc.
     """
     
@@ -30,7 +28,7 @@ class BaseResponseItem(Item):
     process_feedback = False
 
     def prepare_response_func(self):
-        r"""Should return a function that, when called, returns a (response,
+        """Should return a function that, when called, returns a (response,
         timestamp) tuple. This function needs to be implemented in every
         response item.
 
@@ -41,7 +39,7 @@ class BaseResponseItem(Item):
         raise NotImplementedError()
 
     def validate_response(self, response):
-        r"""Optionally checks whether a response is valid for this item. This
+        """Optionally checks whether a response is valid for this item. This
         can be used to check whether the list of allowed responses is valid.
 
         Parameters
@@ -57,7 +55,7 @@ class BaseResponseItem(Item):
         return True
 
     def response_matches(self, test, ref):
-        r"""Checks whether two responses are the same. This can be re-
+        """Checks whether two responses are the same. This can be re-
         implemented to take synonyms into account.
 
         Parameters
@@ -75,7 +73,7 @@ class BaseResponseItem(Item):
         return test in ref
 
     def process_response(self, response_args):
-        r"""Processes a collected responses, so that it is added to the
+        """Processes a collected responses, so that it is added to the
         response_store, etc.
 
         Parameters
@@ -128,7 +126,7 @@ class BaseResponseItem(Item):
     # Private functions
 
     def _prepare_timeout(self):
-        r"""Processes the timeout variable, and checks whether it is valid.
+        """Processes the timeout variable, and checks whether it is valid.
 
         Returns
         -------
@@ -147,7 +145,7 @@ class BaseResponseItem(Item):
         return timeout
 
     def _prepare_responses(self, var):
-        r"""Parses a semicolon-separated list of responses into a list of
+        """Parses a semicolon-separated list of responses into a list of
         responses or None if no responses are provided.
 
         Parameters
@@ -172,7 +170,7 @@ class BaseResponseItem(Item):
         return responses
 
     def _prepare_sleep_func(self, duration):
-        r"""Creates a function that sleeps for a specific duration.
+        """Creates a function that sleeps for a specific duration.
 
         Parameters
         ----------

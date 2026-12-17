@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,19 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sampler import Sampler as SamplerRuntime
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.validators import DurationValidator
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'sampler', category=u'item')
+_ = translation_context('sampler', category='item')
 
 
 class Sampler(SamplerRuntime, QtItem):
 
-    r"""GUI controls for the sampler item."""
-    description = _(u'Plays a sound file in .wav or .ogg format')
-    help_url = u'manual/stimuli/sound'
+    """GUI controls for the sampler item."""
+    description = _('Plays a sound file in .wav or .ogg format')
+    help_url = 'manual/stimuli/sound'
     lazy_init = True
 
     def __init__(self, name, experiment, string=None):
@@ -39,22 +36,22 @@ class Sampler(SamplerRuntime, QtItem):
     def init_edit_widget(self):
         """See qtitem."""
         QtItem.init_edit_widget(self)
-        self.add_filepool_control(u'sample', _(u'Sound file'),
-                                  info=_(u'In .ogg or .wav format'))
-        self.add_doublespinbox_control(u'volume', _(u'Volume'),
+        self.add_filepool_control('sample', _('Sound file'),
+                                  info=_('In .ogg or .wav format'))
+        self.add_doublespinbox_control('volume', _('Volume'),
                                        min_val=0, max_val=1,
-                                       suffix=_(u' x original'))
-        self.add_line_edit_control(u'pan', _(u'Panning'),
-                                   info=_(u'Positive values toward the right; "left" or "right" for full panning'))
-        self.add_doublespinbox_control(u'pitch', _(u'Pitch'), min_val=0,
-                                       max_val=1000, suffix=_(u' x original'))
-        self.add_spinbox_control(u'stop_after', _(u'Stop after'),
-                                 min_val=0, max_val=10000000, suffix=_(u' ms'))
-        self.add_spinbox_control(u'fade_in', _(u'Fade in'),
-                                 min_val=0, max_val=10000000, suffix=_(u' ms'))
-        self.add_line_edit_control(u'duration', _(u'Duration'),
-                                   info=_(u'In milliseconds, "sound", "keypress", or "mouseclick"'),
-                                   validator=DurationValidator(self, default=u'sound'))
+                                       suffix=_(' x original'))
+        self.add_line_edit_control('pan', _('Panning'),
+                                   info=_('Positive values toward the right; "left" or "right" for full panning'))
+        self.add_doublespinbox_control('pitch', _('Pitch'), min_val=0,
+                                       max_val=1000, suffix=_(' x original'))
+        self.add_spinbox_control('stop_after', _('Stop after'),
+                                 min_val=0, max_val=10000000, suffix=_(' ms'))
+        self.add_spinbox_control('fade_in', _('Fade in'),
+                                 min_val=0, max_val=10000000, suffix=_(' ms'))
+        self.add_line_edit_control('duration', _('Duration'),
+                                   info=_('In milliseconds, "sound", "keypress", or "mouseclick"'),
+                                   validator=DurationValidator(self, default='sound'))
 
 
 # Alias for backwards compatibilit

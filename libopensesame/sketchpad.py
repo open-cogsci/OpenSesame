@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame import sketchpad_elements
 from libopensesame.item import Item
 from libopensesame.exceptions import InvalidSketchpadElementScript, \
@@ -37,7 +34,7 @@ class Sketchpad(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
         self.elements = []
 
     def element_module(self):
-        r"""Determines the module to be used for the element classes. The
+        """Determines the module to be used for the element classes. The
         runtime and GUI use different modules.
 
         Returns
@@ -97,14 +94,14 @@ class Sketchpad(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
         raise InvalidValue(f'Invalid duration: {self.var.duration}')
 
     def _elements(self):
-        r"""Creates a list of sketchpad elements that are shown, sorted by
+        """Creates a list of sketchpad elements that are shown, sorted by
         z-index.
         """
         elements = [e for e in self.elements if e.is_shown()]
         try:
             elements.sort(key=lambda e: -int(self.syntax.eval_text(e.z_index)))
         except ValueError as e:
-            raise InvalidValuei('Invalid z_index for sketchpad element')
+            raise InvalidValue('Invalid z_index for sketchpad element')
         return elements
 
     def prepare(self):

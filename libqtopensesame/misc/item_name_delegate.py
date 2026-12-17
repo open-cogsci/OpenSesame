@@ -13,7 +13,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy.QtWidgets import QStyledItemDelegate, QLineEdit
 from qtpy.QtGui import QFocusEvent
 from qtpy.QtCore import Qt, QRect

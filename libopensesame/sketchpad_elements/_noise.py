@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Noise(BaseElement):
 
-    r"""A gabor-patch element for the sketchpad."""
+    """A gabor-patch element for the sketchpad."""
     def __init__(self, sketchpad, string):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -34,27 +31,27 @@ class Noise(BaseElement):
             A definition string.
         """
         defaults = [
-            (u'x',		None),
-            (u'y',		None),
-            (u'env',	u'gaussian'),
-            (u'size', 	96),
-            (u'stdev',	12),
-            (u'color1',	u'white'),
-            (u'color2', u'black'),
-            (u'bgmode',	u'avg')
+            ('x',		None),
+            ('y',		None),
+            ('env',	'gaussian'),
+            ('size', 	96),
+            ('stdev',	12),
+            ('color1',	'white'),
+            ('color2', 'black'),
+            ('bgmode',	'avg')
         ]
         super().__init__(sketchpad, string, defaults=defaults)
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.noise_patch(properties[u'x'], properties[u'y'],
-                                       env=properties[u'env'],
-                                       size=properties[u'size'],
-                                       stdev=properties[u'stdev'],
-                                       col1=properties[u'color1'],
-                                       col2=properties[u'color2'],
-                                       bgmode=properties[u'bgmode'])
+        return self.canvas.noise_patch(properties['x'], properties['y'],
+                                       env=properties['env'],
+                                       size=properties['size'],
+                                       stdev=properties['stdev'],
+                                       col1=properties['color1'],
+                                       col2=properties['color2'],
+                                       bgmode=properties['bgmode'])
 
 
 # Alias for backwards compatibility

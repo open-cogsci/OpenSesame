@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.oslogging import oslogger
 from libopensesame.base_response_item import BaseResponseItem
 from openexp.keyboard import Keyboard
@@ -28,11 +26,11 @@ class Srbox(BaseResponseItem):
     process_feedback = True
 
     def reset(self):
-        self.var.timeout = u'infinite'
-        self.var.lights = u''
-        self.var.dev = u'autodetect'
-        self.var._dummy = u'no'
-        self.var.require_state_change = u'no'
+        self.var.timeout = 'infinite'
+        self.var.lights = ''
+        self.var.dev = 'autodetect'
+        self.var._dummy = 'no'
+        self.var.require_state_change = 'no'
 
     def validate_response(self, response):
         try:
@@ -48,7 +46,7 @@ class Srbox(BaseResponseItem):
         super().process_response((safe_decode(response), t1))
 
     def _get_button_press(self):
-        r"""Calls srbox.get_button_press() with the correct arguments."""
+        """Calls srbox.get_button_press() with the correct arguments."""
         return self.experiment.srbox.get_button_press(
             allowed_buttons=self._allowed_responses,
             timeout=self._timeout,
@@ -59,17 +57,17 @@ class Srbox(BaseResponseItem):
         self._keyboard = Keyboard(self.experiment,
                                   keylist=self._allowed_responses,
                                   timeout=self._timeout)
-        if self.var._dummy == u'yes':
+        if self.var._dummy == 'yes':
             return self._keyboard.get_key
         # Prepare the device string
         dev = self.var.dev
-        if dev == u"autodetect":
+        if dev == "autodetect":
             dev = None
         # Dynamically create an srbox instance
         if not hasattr(self.experiment, "srbox"):
             self.experiment.srbox = LibSrbox(self.experiment, dev)
             self.experiment.cleanup_functions.append(self.close)
-            self.python_workspace[u'srbox'] = self.experiment.srbox
+            self.python_workspace['srbox'] = self.experiment.srbox
         # Prepare the light byte
         s = "010"  # Control string
         for i in range(5):
@@ -78,23 +76,23 @@ class Srbox(BaseResponseItem):
             else:
                 s += "0"
         self._lights = chr(int(s, 2))
-        oslogger.debug(u"lights string set to %s (%s)" % (s, self.var.lights))
+        oslogger.debug("lights string set to %s (%s)" % (s, self.var.lights))
         if self._allowed_responses is not None:
             self._allowed_responses = [int(r) for r in self._allowed_responses]
-        self._require_state_change = self.var.require_state_change == u'yes'
+        self._require_state_change = self.var.require_state_change == 'yes'
         return self._get_button_press
 
     def run(self):
         """See item."""
         self._keyboard.flush()
-        if self.var._dummy != u'yes':
+        if self.var._dummy != 'yes':
             self.experiment.srbox.start()
         super().run()
-        if self.var._dummy != u'yes':
+        if self.var._dummy != 'yes':
             self.experiment.srbox.stop()
 
     def close(self):
-        r"""Neatly close the connection to the srbox."""
+        """Neatly close the connection to the srbox."""
         if (
                 not hasattr(self.experiment, "srbox") or
                 self.experiment.srbox is None

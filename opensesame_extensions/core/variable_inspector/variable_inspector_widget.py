@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,21 +14,21 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from .variable_inspector_cell import VariableInspectorCell
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc import drag_and_drop
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'variable_inspector', category=u'extension')
+_ = translation_context('variable_inspector', category='extension')
 
 
 class VariableInspectorWidget(BaseWidget):
-    r"""The variable inspector widget, which includes the table, filter button,
+    """The variable inspector widget, which includes the table, filter button,
     etc.
     """
     
     def __init__(self, main_window, ext):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -41,7 +39,7 @@ class VariableInspectorWidget(BaseWidget):
         """
         super().__init__(
             main_window,
-            ui=u'extensions.variable_inspector.variable_inspector')
+            ui='extensions.variable_inspector.variable_inspector')
         self.ext = ext
         self.ui.edit_variable_filter.textChanged.connect(self.refresh)
         self.ui.button_help_variables.clicked.connect(self.ext.open_help)
@@ -51,11 +49,11 @@ class VariableInspectorWidget(BaseWidget):
         self.refresh()
 
     def focus(self):
-        r"""Sets the focus to the filter box."""
+        """Sets the focus to the filter box."""
         self.ui.edit_variable_filter.setFocus()
 
     def _reset(self):
-        r"""Resets the console, to reset the workspace."""
+        """Resets the console, to reset the workspace."""
         self.set_workspace_globals({})
         self.refresh()
 
@@ -65,14 +63,14 @@ class VariableInspectorWidget(BaseWidget):
         inactive GUI experiment.
         """
         if (
-                u'var' in self._workspace_globals and
-                hasattr(self._workspace_globals[u'var'], u'inspect')
+                'var' in self._workspace_globals and
+                hasattr(self._workspace_globals['var'], 'inspect')
         ):
-            return self._workspace_globals[u'var'], True
+            return self._workspace_globals['var'], True
         return self.experiment.var, False
 
     def set_workspace_globals(self, global_dict):
-        r"""Sets the workspace global dict.
+        """Sets the workspace global dict.
 
         Parameters
         ----------
@@ -82,7 +80,7 @@ class VariableInspectorWidget(BaseWidget):
         self._workspace_globals = global_dict
 
     def start_drag(self, e):
-        r"""Starts a variable drag operation.
+        """Starts a variable drag operation.
 
         Parameters
         ----------
@@ -96,7 +94,7 @@ class VariableInspectorWidget(BaseWidget):
         drag_and_drop.send(self.ui.table_variables, var)
 
     def refresh(self):
-        r"""Refreshes the table."""
+        """Refreshes the table."""
         # Remember the view position
         scrollpos = self.ui.table_variables.verticalScrollBar().sliderPosition()
         col = self.ui.table_variables.currentColumn()
@@ -106,9 +104,9 @@ class VariableInspectorWidget(BaseWidget):
         self.ui.label_no_heartbeat.setVisible(
             not self.main_window.runner_cls.has_heartbeat())
         self.ui.label_status.setText(
-            _(u'Experiment status: <b>%s</b>') % self.main_window.run_status()
+            _('Experiment status: <b>%s</b>') % self.main_window.run_status()
         )
-        if alive and self.main_window.run_status() == u'finished':
+        if alive and self.main_window.run_status() == 'finished':
             self.ui.widget_reset_message.show()
         else:
             self.ui.widget_reset_message.hide()
@@ -119,10 +117,10 @@ class VariableInspectorWidget(BaseWidget):
                 for var, info in var_store.inspect().items()
                 if any(
                     q.strip() in var or
-                    q.strip() in safe_decode(info[u'value'],
-                                             errors=u'ignore') or
-                    q.strip() in u' '.join(info[u'source'])
-                    for q in filt.split(u'|')
+                    q.strip() in safe_decode(info['value'],
+                                             errors='ignore') or
+                    q.strip() in ' '.join(info['source'])
+                    for q in filt.split('|')
                 )
             }
         else:

@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -287,7 +285,7 @@ class check_undo_manager_ng(unittest.TestCase):
         from pathlib import Path
         from libopensesame import misc
         from openexp import resources
-        from libopensesame.py3compat import safe_open
+        from libopensesame.encoding import safe_open
 
         misc.parse_environment_file()
         resources.add_resource_folder(

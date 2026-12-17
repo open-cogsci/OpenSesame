@@ -1,6 +1,4 @@
 #!/usr/bin/env python
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -17,7 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import yaml
 import re
 import os
@@ -66,7 +64,7 @@ class Translatables(object):
                 s = re.sub(r"(?<!\\)'", "\\'", s)
                 s = s.replace('\n', '\\n')
                 ls.append('\t\tself.tr(\'%s\')' % s)
-        return safe_str('\n'.join(ls) + '\n')
+        return safe_decode('\n'.join(ls) + '\n')
 
 
 def parse_py(path, t):

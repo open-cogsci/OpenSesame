@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,16 +14,15 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'tree_base_item', category=u'core')
+_ = translation_context('tree_base_item', category='core')
 
 
 class TreeBaseItem(BaseSubcomponent, QtWidgets.QTreeWidgetItem):
 
-    r"""A base class that corresponds to any widget in the overview area."""
+    """A base class that corresponds to any widget in the overview area."""
     def start_edit(self, col):
 
         self.treeWidget().editItem(self, col)
@@ -38,7 +35,7 @@ class TreeBaseItem(BaseSubcomponent, QtWidgets.QTreeWidgetItem):
 
         if self.parent() is None:
             return self.text(0)
-        return self.parent().path() + u'.' + self.text(0)
+        return self.parent().path() + '.' + self.text(0)
 
     def children(self):
 
@@ -109,19 +106,19 @@ class TreeBaseItem(BaseSubcomponent, QtWidgets.QTreeWidgetItem):
         return False
 
     def expand(self):
-        r"""Expands this item and all items under it."""
+        """Expands this item and all items under it."""
         self.setExpanded(True)
         for i in range(self.childCount()):
             self.child(i).expand()
 
     def collapse(self):
-        r"""Collapses this item and all items under it."""
+        """Collapses this item and all items under it."""
         self.setExpanded(False)
         for i in range(self.childCount()):
             self.child(i).collapse()
 
     def rename(self, from_name, to_name):
-        r"""Renames an item.
+        """Renames an item.
 
         Parameters
         ----------
@@ -134,7 +131,7 @@ class TreeBaseItem(BaseSubcomponent, QtWidgets.QTreeWidgetItem):
             self.child(i).rename(from_name, to_name)
 
     def set_icon(self, name, icon):
-        r"""Changes an item's icon.
+        """Changes an item's icon.
 
         Parameters
         ----------

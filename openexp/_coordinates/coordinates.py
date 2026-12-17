@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,17 +14,16 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp._canvas.canvas import Canvas
 from openexp._mouse.mouse import Mouse
 
 
 class Coordinates:
-    r"""A base class for classes that need to perform coordinate conversions.
+    """A base class for classes that need to perform coordinate conversions.
     """
     
     def __init__(self):
-        r"""Constructor."""
+        """Constructor."""
         self._width = self.experiment.var.width
         self._height = self.experiment.var.height
         self._xcenter = self._width/2
@@ -42,7 +39,7 @@ class Coordinates:
                             'or mouse class')
 
     def none_to_center(self, x, y):
-        r"""Interprets None coordinates as the display center.
+        """Interprets None coordinates as the display center.
 
         Parameters
         ----------
@@ -63,7 +60,7 @@ class Coordinates:
         return x, y
 
     def to_xy(self, x, y=None):
-        r"""Converts coordinates from the OpenSesame reference frame to the
+        """Converts coordinates from the OpenSesame reference frame to the
         back-end specific reference frame. `None` values are taken as the
         display center.
 
@@ -83,7 +80,7 @@ class Coordinates:
         raise NotImplementedError()
 
     def from_xy(self, x, y=None):
-        r"""Converts coordinates from the back-end specific reference frame to
+        """Converts coordinates from the back-end specific reference frame to
         the OpenSesame reference frame.
 
         Parameters

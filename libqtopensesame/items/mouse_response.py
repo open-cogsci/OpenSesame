@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,25 +14,24 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.mouse_response import MouseResponse as MouseResponseRuntime
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.validators import TimeoutValidator
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame._input.item_combobox import ItemComboBox
 from libqtopensesame.items.feedpad import Feedpad
-_ = translation_context(u'mouse_response', category=u'item')
+_ = translation_context('mouse_response', category='item')
 
 
 class MouseResponse(MouseResponseRuntime, QtItem):
 
     """mouse_response item GUI"""
-    description = _(u'Collects mouse responses')
-    help_url = u'manual/response/mouse'
+    description = _('Collects mouse responses')
+    help_url = 'manual/response/mouse'
     lazy_init = True
 
     def __init__(self, name, experiment, string=None):
-        r"""Constructor
+        """Constructor
 
         Parameters
         ----------
@@ -49,22 +46,22 @@ class MouseResponse(MouseResponseRuntime, QtItem):
         QtItem.__init__(self)
 
     def init_edit_widget(self):
-        r"""Initialize controls."""
+        """Initialize controls."""
         super().init_edit_widget(stretch=True)
         self.add_line_edit_control(
-            var=u'correct_response',
-            label=_(u'Correct response'),
-            info=_(u'Leave empty to use "correct_response"')
+            var='correct_response',
+            label=_('Correct response'),
+            info=_('Leave empty to use "correct_response"')
         )
         self.add_line_edit_control(
-            var=u'allowed_responses',
-            label=_(u'Allowed responses'),
-            info=_(u'Separated by semicolons, e.g. "left_button;right_button"')
+            var='allowed_responses',
+            label=_('Allowed responses'),
+            info=_('Separated by semicolons, e.g. "left_button;right_button"')
         )
         self.add_line_edit_control(
-            var=u'timeout',
-            label=_(u'Timeout'),
-            tooltip=_(u'In milliseconds or "infinite"'),
+            var='timeout',
+            label=_('Timeout'),
+            tooltip=_('In milliseconds or "infinite"'),
             validator=TimeoutValidator(self)
         )
         self._combobox_sketchpad = ItemComboBox(
@@ -75,27 +72,27 @@ class MouseResponse(MouseResponseRuntime, QtItem):
             )
         )
         self._combobox_sketchpad.activated.connect(self.apply_edit_changes)
-        self.auto_combobox[u'linked_sketchpad'] = self._combobox_sketchpad
+        self.auto_combobox['linked_sketchpad'] = self._combobox_sketchpad
         self.add_control(
-            label=_(u'Linked sketchpad'),
+            label=_('Linked sketchpad'),
             widget=self._combobox_sketchpad,
             info=_('Elements define regions of interest')
         )
         self.add_combobox_control(
-            var=u'event_type',
-            label=_(u'Event type'),
+            var='event_type',
+            label=_('Event type'),
             options=[
-                u'mouseclick',
-                u'mouserelease'
+                'mouseclick',
+                'mouserelease'
             ]
         )
         self.add_checkbox_control(
-            var=u'show_cursor',
-            label=_(u'Visible mouse cursor')
+            var='show_cursor',
+            label=_('Visible mouse cursor')
         )
         self.add_checkbox_control(
-            var=u'flush',
-            label=_(u'Flush pending mouse clicks')
+            var='flush',
+            label=_('Flush pending mouse clicks')
         )
 
     def edit_widget(self):
@@ -109,7 +106,7 @@ class MouseResponse(MouseResponseRuntime, QtItem):
 
     def delete(self, item_name, item_parent=None, index=None):
         if self.var.linked_sketchpad == item_name:
-            self.var.linked_sketchpad = u''
+            self.var.linked_sketchpad = ''
 
 
 # Alias for backwards compatibility

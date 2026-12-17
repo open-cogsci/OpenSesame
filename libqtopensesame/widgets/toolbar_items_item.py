@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,19 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc import drag_and_drop
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'toolbar_items_item', category=u'core')
+_ = translation_context('toolbar_items_item', category='core')
 
 
 class ToolbarItemsItem(BaseSubcomponent, QtWidgets.QLabel):
 
-    r"""A draggable toolbar icon."""
+    """A draggable toolbar icon."""
     def __init__(self, parent, item, pixmap=None):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -53,7 +50,7 @@ class ToolbarItemsItem(BaseSubcomponent, QtWidgets.QLabel):
         self.setPixmap(self.pixmap)
 
     def mousePressEvent(self, e):
-        r"""Initiates a drag event after a mouse press.
+        """Initiates a drag event after a mouse press.
 
         Parameters
         ----------
@@ -62,14 +59,14 @@ class ToolbarItemsItem(BaseSubcomponent, QtWidgets.QLabel):
         """
         if e.buttons() != QtCore.Qt.LeftButton:
             return
-        name = u'new_%s' % self.item
+        name = 'new_%s' % self.item
         data = {
-            u'type': u'item-snippet',
-            u'main-item-name': name,
-            u'items': [{
-                u'item-type': self.item,
-                u'item-name': name,
-                u'script': u''
+            'type': 'item-snippet',
+            'main-item-name': name,
+            'items': [{
+                'item-type': self.item,
+                'item-name': name,
+                'script': ''
             }]
         }
         self.item_toolbar.collapse()

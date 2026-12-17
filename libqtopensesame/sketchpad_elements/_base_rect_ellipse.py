@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 
@@ -39,14 +36,14 @@ class BaseRectEllipse(BaseElement):
             sketchpad.canvas.removeItem(cls.preview)
             return
         properties = {
-            u'x':		cls.pos_start[0],
-            u'y':		cls.pos_start[1],
-            u'w':		w,
-            u'h':		h,
-            u'color': 	sketchpad.current_color(),
-            u'penwidth': sketchpad.current_penwidth(),
-            u'fill': sketchpad.current_fill(),
-            u'show_if': sketchpad.current_show_if()
+            'x':		cls.pos_start[0],
+            'y':		cls.pos_start[1],
+            'w':		w,
+            'h':		h,
+            'color': 	sketchpad.current_color(),
+            'penwidth': sketchpad.current_penwidth(),
+            'fill': sketchpad.current_fill(),
+            'show_if': sketchpad.current_show_if()
         }
         e = cls(sketchpad, properties=properties)
         cls.pos_start = None

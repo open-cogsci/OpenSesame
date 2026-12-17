@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import libopensesame.python_workspace_api as api
 from libopensesame.exceptions import AbortCoroutines
 import types
@@ -40,7 +37,7 @@ class PythonWorkspace(BasePythonWorkspace):
             self.experiment.python_workspace[u'my_var'] = 10
     """
     def __init__(self, experiment):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -51,20 +48,20 @@ class PythonWorkspace(BasePythonWorkspace):
         api.experiment = experiment
 
     def init_globals(self):
-        r"""Initialize the global workspace."""
+        """Initialize the global workspace."""
         # By setting the __name__ global, the workspace will operate as a
         # module, so that e.g. import statements don't suffer from locality.
         self._globals.update({
-            u'__name__': u'python_workspace',
-            u'exp': self.experiment,
-            u'var': self.experiment.var,
-            u'pool': self.experiment.pool,
-            u'items': self.experiment.items,
-            u'clock': self.experiment._clock,
-            u'log': self.experiment._log,
-            u'responses': self.experiment._responses,
-            u'data_files': self.experiment.data_files,
-            u'AbortCoroutines': AbortCoroutines,
+            '__name__': 'python_workspace',
+            'exp': self.experiment,
+            'var': self.experiment.var,
+            'pool': self.experiment.pool,
+            'items': self.experiment.items,
+            'clock': self.experiment._clock,
+            'log': self.experiment._log,
+            'responses': self.experiment._responses,
+            'data_files': self.experiment.data_files,
+            'AbortCoroutines': AbortCoroutines,
         })
         # All functions from the api modules are also loaded into the globals.
         # This way they can be called directly by name.

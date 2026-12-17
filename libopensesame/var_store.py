@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -22,7 +20,6 @@ try:
     from types import NoneType
 except ImportError:  # Python <= 3.9
     NoneType = type(None)
-from libopensesame.py3compat import *
 from libopensesame.exceptions import InvalidOpenSesameScript, OSException, \
     VariableDoesNotExist, InvalidValue
 
@@ -69,7 +66,7 @@ class VarStore:
     [TOC]
     """
     def __init__(self, item, parent=None):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -79,20 +76,20 @@ class VarStore:
             The parent var_store (i.e. for the experiment) or `None` for no
             parent.
         """
-        object.__setattr__(self, u'__item__', item)
-        object.__setattr__(self, u'__parent__', parent)
-        object.__setattr__(self, u'__vars__', {})
+        object.__setattr__(self, '__item__', item)
+        object.__setattr__(self, '__parent__', parent)
+        object.__setattr__(self, '__vars__', {})
         self._copy_class_description()
 
     def _copy_class_description(self):
-        r"""Item descriptions can be class properties. In that case, copy theme
+        """Item descriptions can be class properties. In that case, copy theme
         into the var store to avoid warnings.
         """
-        if hasattr(self.__item__.__class__, u'description'):
-            self.__vars__[u'description'] = self.__item__.__class__.description
+        if hasattr(self.__item__.__class__, 'description'):
+            self.__vars__['description'] = self.__item__.__class__.description
 
     def _check_var_name(self, var):
-        r"""Checks whether a variable name is valid, and raises an
+        """Checks whether a variable name is valid, and raises an
         Exception if it isn't.
 
         Parameters
@@ -110,12 +107,12 @@ class VarStore:
         raise InvalidOpenSesameScript(f'"{var}" is not a valid variable name')
 
     def __contains__(self, var):
-        r"""Implements the `in` operator to check if a variable exists."""
+        """Implements the `in` operator to check if a variable exists."""
         self._check_var_name(var)
         if var in self.__vars__:
             return True
         if hasattr(self.__item__, var):
-            warnings.warn(u'var %s is stored as attribute of item %s'
+            warnings.warn('var %s is stored as attribute of item %s'
                           % (var, self.__item__.name))
             return True
         if self.__parent__ is not None:
@@ -123,24 +120,24 @@ class VarStore:
         return False
 
     def __delattr__(self, var):
-        r"""Implements the `del` statement to delete a variable."""
+        """Implements the `del` statement to delete a variable."""
         if var in self.__vars__:
             del self.__vars__[var]
         if hasattr(self.__item__, var):
-            warnings.warn(u'var %s is stored as attribute of item %s'
+            warnings.warn('var %s is stored as attribute of item %s'
                           % (var, self.__item__.name))
             delattr(self.__item__, var)
 
     def __getattr__(self, var):
-        r"""Implements property retrieval to allow direct access to variables."""
+        """Implements property retrieval to allow direct access to variables."""
         return self.get(var)
 
     def __setattr__(self, var, val):
-        r"""Implements property assignment."""
+        """Implements property assignment."""
         self.__vars__[var] = val
 
     def clear(self, preserve=[]):
-        r"""*New in 3.1.2*
+        """*New in 3.1.2*
 
         Clears all experimentals variables.
 
@@ -159,7 +156,7 @@ class VarStore:
         self._copy_class_description()
 
     def get(self, var, default=None, _eval=True, valid=None):
-        r"""Gets an experimental variable.
+        """Gets an experimental variable.
 
         Parameters
         ----------
@@ -223,7 +220,7 @@ class VarStore:
         return val
 
     def has(self, var):
-        r"""Checks if an experimental variable exists.
+        """Checks if an experimental variable exists.
 
         Parameters
         ----------
@@ -241,7 +238,7 @@ class VarStore:
         return self.__contains__(var)
 
     def set(self, var, val):
-        r"""Sets and experimental variable.
+        """Sets and experimental variable.
 
         Parameters
         ----------
@@ -279,7 +276,7 @@ class VarStore:
         self.__setattr__(var, val)
 
     def unset(self, var):
-        r"""Deletes a variable.
+        """Deletes a variable.
 
         Parameters
         ----------
@@ -296,11 +293,11 @@ class VarStore:
         self.__delattr__(var)
 
     def __iter__(self):
-        r"""Implements the iterator."""
+        """Implements the iterator."""
         return VarStoreIterator(self)
 
     def __len__(self):
-        r"""Returns the number of experimental variables that are stored in the
+        """Returns the number of experimental variables that are stored in the
         `var_store` object.
 
         Returns
@@ -311,7 +308,7 @@ class VarStore:
         return len(self.__vars__)
 
     def vars(self):
-        r"""Returns a list of experimental variables. Because experimental
+        """Returns a list of experimental variables. Because experimental
         variables can be stored in multiple places, this list may not be
         exhaustive. That is, `u'my_var' in var` may return `True`, while
         u'my_var' is not in the list of variables as returned by this function.
@@ -329,7 +326,7 @@ class VarStore:
         return sorted(list(self.__vars__.keys()))
 
     def items(self):
-        r"""Returns a list of (variable_name, value) tuples. See `var.vars()`
+        """Returns a list of (variable_name, value) tuples. See `var.vars()`
         for a note about the non-exhaustiveness of this function.
 
         Returns
@@ -363,7 +360,7 @@ class VarStore:
             isinstance(val, (str, bytes, NoneType, Number))
 
     def inspect(self):
-        r"""Generates a description of all experimental variables, both alive
+        """Generates a description of all experimental variables, both alive
         and hypothetical.
 
         Returns
@@ -374,13 +371,13 @@ class VarStore:
         """
         d = {}
         for item_name, item in list(self.__item__.items.items()) \
-                + [(u'global', self.__item__)]:
+                + [('global', self.__item__)]:
             for var, desc in item.var_info():
                 if var not in d:
-                    d[var] = {u'source': []}
-                d[var][u'source'].append(item_name)
-                d[var][u'value'] = None
-                d[var][u'alive'] = False
+                    d[var] = {'source': []}
+                d[var]['source'].append(item_name)
+                d[var]['value'] = None
+                d[var]['alive'] = False
         for var in self:
             val = self.get(var, _eval=False)
             if var not in d:
@@ -390,13 +387,13 @@ class VarStore:
                 # are defined in a script.
                 if not self.is_default_loggable(var, val):
                     continue
-                d[var] = {u'source': [u'?']}
-            d[var][u'value'] = val
-            d[var][u'alive'] = True
+                d[var] = {'source': ['?']}
+            d[var]['value'] = val
+            d[var]['alive'] = True
         return d
 
     def __reduce__(self):
-        r"""Implements custom pickling. See VarStorePickle."""
+        """Implements custom pickling. See VarStorePickle."""
         try:
             # If the parent var store is specified and is not None, then this
             # is a var store of an item, and we don't pickle it.
@@ -409,7 +406,7 @@ class VarStore:
 
 class VarStorePickle(VarStore):
 
-    r"""A read-only view of the var_store, which is used to inspect the Python
+    """A read-only view of the var_store, which is used to inspect the Python
     workspace in the debug window and variable inspector. The real var_store is
     pickled using the `__reduce__()` method, transferred through the
     experiment's output_channel, and then unpickled into a `var_store_pickle`
@@ -417,12 +414,12 @@ class VarStorePickle(VarStore):
     """
     def __init__(self, inspect):
 
-        object.__setattr__(self, u'__inspect__', inspect)
+        object.__setattr__(self, '__inspect__', inspect)
         _vars = {}
         for var, info in inspect.items():
-            if info[u'alive']:
-                _vars[var] = info[u'value']
-        object.__setattr__(self, u'__vars__', _vars)
+            if info['alive']:
+                _vars[var] = info['value']
+        object.__setattr__(self, '__vars__', _vars)
 
     def __contains__(self, var):
 
@@ -437,7 +434,7 @@ class VarStorePickle(VarStore):
     def get(self, var, default=None, _eval=True, valid=None):
 
         if var not in self:
-            raise AttributeError(u'The variable %s does not exist' % var)
+            raise AttributeError('The variable %s does not exist' % var)
         return self.__vars__[var]
 
     def inspect(self):
@@ -447,7 +444,7 @@ class VarStorePickle(VarStore):
 
 class VarStoreIterator:
 
-    r"""Implements an iterator over all variables in a var_store."""
+    """Implements an iterator over all variables in a var_store."""
     def __init__(self, var):
 
         self.var = var

@@ -1,5 +1,3 @@
-#-*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import os
 import unittest
 from libopensesame.experiment import experiment
@@ -59,7 +56,7 @@ class check_readandwrite(unittest.TestCase):
         """
         
         e = experiment(string=path)
-        self.assertEqual(e.var.title, u'New experiment')
+        self.assertEqual(e.var.title, 'New experiment')
         for basename in pool:
             assert basename in e.pool
         osexpwriter(e, 'tmp.osexp')
@@ -73,10 +70,10 @@ class check_readandwrite(unittest.TestCase):
             Runs the full test.
         """
         
-        self.checkRead(self.path(u'targzfile.osexp'), fmt='targz',
-            pool=[u'tést.txt'])
-        self.checkRead(self.path(u'scriptfile.osexp'), fmt='scriptfile')
-        with open(self.path(u'scriptfile.osexp')) as fd:
+        self.checkRead(self.path('targzfile.osexp'), fmt='targz',
+            pool=['tést.txt'])
+        self.checkRead(self.path('scriptfile.osexp'), fmt='scriptfile')
+        with open(self.path('scriptfile.osexp')) as fd:
             self.checkRead(fd.read(), fmt='scriptfile')
 
     

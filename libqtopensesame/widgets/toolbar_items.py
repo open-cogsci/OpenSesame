@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtCore, QtWidgets
 from collections import OrderedDict
 from libopensesame.oslogging import oslogger
@@ -25,7 +22,7 @@ from libqtopensesame.widgets.toolbar_items_label import ToolbarItemsLabel
 from libqtopensesame.widgets.toolbar_items_item import ToolbarItemsItem
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc.config import cfg
-_ = translation_context(u'toolbar_items', category=u'core')
+_ = translation_context('toolbar_items', category='core')
 
 
 class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
@@ -48,7 +45,7 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
                 break
 
     def add_content(self, content):
-        r"""Add double rows of content to the toolbar.
+        """Add double rows of content to the toolbar.
 
         Parameters
         ----------
@@ -56,6 +53,7 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
             A list of content widgets.
         """
         self._items += content
+        w = None
         for i, c in enumerate(content):
             if not i % 2:
                 if i > 0:
@@ -75,7 +73,7 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
         self.addWidget(w)
 
     def build(self):
-        r"""Populates the toolbar with items."""
+        """Populates the toolbar with items."""
         # This function is called first when no experiment has been loaded yet.
         try:
             self.experiment
@@ -83,7 +81,7 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
             return
         self.clear()
         if self.orientation() == QtCore.Qt.Vertical:
-            self.addWidget(ToolbarItemsLabel(self, _(u'Commonly used')))
+            self.addWidget(ToolbarItemsLabel(self, _('Commonly used')))
         # Add the core items
         self.add_content([ToolbarItemsItem(self, item)
                           for item in self.experiment.core_items])
@@ -106,13 +104,13 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
                 self.addWidget(ToolbarItemsLabel(self, cat))
             content = []
             for plugin in cat_plugins:
-                oslogger.debug(u"adding plugin '%s'" % plugin)
+                oslogger.debug("adding plugin '%s'" % plugin)
                 pixmap = self.theme.qpixmap(plugin.icon_large)
                 content.append(ToolbarItemsItem(self, plugin.name, pixmap))
             self.add_content(content)
 
     def collapse(self):
-        r"""Collapses the item toolbar if is was expanded."""
+        """Collapses the item toolbar if is was expanded."""
         if self._expand_button.isChecked():
             self._expand_button.click()
             

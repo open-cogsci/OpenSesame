@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 Created on 25-05-2012
 
@@ -21,7 +19,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 
 """
-from libopensesame.py3compat import *
 import pygame
 from .basejoystick import BaseJoystick
 
@@ -154,14 +151,14 @@ class Legacy(BaseJoystick):
                             joybuttonlist is None or
                             event.button + 1 in joybuttonlist
                     ):
-                        eventtype = u'joybuttonpress'
+                        eventtype = 'joybuttonpress'
                         bpress = event.button + 1
                         pygame.event.set_blocked(pygame.JOYHATMOTION)
                         pygame.event.set_blocked(pygame.JOYAXISMOTION)
                         pygame.event.set_blocked(pygame.JOYBALLMOTION)
                         return eventtype, bpress, time
                 if event.type == pygame.JOYAXISMOTION:
-                    eventtype = u'joyaxismotion'
+                    eventtype = 'joyaxismotion'
                     for axis in range(self.js.get_numaxes()):
                         pos.append(self.js.get_axis(axis))
                     pygame.event.set_blocked(pygame.JOYHATMOTION)
@@ -169,7 +166,7 @@ class Legacy(BaseJoystick):
                     pygame.event.set_blocked(pygame.JOYBALLMOTION)
                     return eventtype, pos, time
                 if event.type == pygame.JOYBALLMOTION:
-                    eventtype = u'joyballmotion'
+                    eventtype = 'joyballmotion'
                     for ball in range(self.js.get_numballs()):
                         ballpos.append(self.js.get_ball(ball))
                     pygame.event.set_blocked(pygame.JOYHATMOTION)
@@ -177,7 +174,7 @@ class Legacy(BaseJoystick):
                     pygame.event.set_blocked(pygame.JOYBALLMOTION)
                     return eventtype, ballpos, time
                 if event.type == pygame.JOYHATMOTION:
-                    eventtype = u'joyhatmotion'
+                    eventtype = 'joyhatmotion'
                     for hat in range(self.js.get_numhats()):
                         hatpos.append(self.js.get_hat(hat))
                     pygame.event.set_blocked(pygame.JOYHATMOTION)

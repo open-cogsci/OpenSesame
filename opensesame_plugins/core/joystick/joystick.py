@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame. If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.base_response_item import BaseResponseItem
 from openexp.keyboard import Keyboard
 
@@ -26,9 +24,9 @@ class Joystick(BaseResponseItem):
     process_feedback = True
 
     def reset(self):
-        self.var.timeout = u'infinite'
-        self.var.allowed_responses = u''
-        self.var._dummy = u'no'
+        self.var.timeout = 'infinite'
+        self.var.allowed_responses = ''
+        self.var._dummy = 'no'
         self.var._device = 0
 
     def validate_response(self, response):
@@ -39,7 +37,7 @@ class Joystick(BaseResponseItem):
         return response >= 0 or response <= 255
 
     def _get_button_press(self):
-        r"""Calls libjoystick.get_button_press() with the correct arguments."""
+        """Calls libjoystick.get_button_press() with the correct arguments."""
         return self.experiment.joystick.get_joybutton(
             joybuttonlist=self._allowed_responses,
             timeout=self._timeout
@@ -54,14 +52,14 @@ class Joystick(BaseResponseItem):
             ),
             timeout=self._timeout
         )
-        if self.var._dummy == u'yes':
+        if self.var._dummy == 'yes':
             return self._keyboard.get_key
         # Dynamically load a joystick instance
-        if not hasattr(self.experiment, u'joystick'):
+        if not hasattr(self.experiment, 'joystick'):
             from .libjoystick import LibJoystick
             self.experiment.joystick = LibJoystick(self.experiment, 
                                                    device=self.var._device)
-            self.python_workspace[u'joystick'] = self.experiment.joystick
+            self.python_workspace['joystick'] = self.experiment.joystick
         if self._allowed_responses is not None:
             self._allowed_responses = [int(r) for r in self._allowed_responses]
         return self._get_button_press
@@ -70,7 +68,7 @@ class Joystick(BaseResponseItem):
         return safe_decode(test) in ref
 
     def coroutine(self):
-        if self.var._dummy == u'yes':
+        if self.var._dummy == 'yes':
             self._keyboard.timeout = 0
         else:
             self._timeout = 0

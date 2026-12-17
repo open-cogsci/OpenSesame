@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,19 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.logger import Logger as LoggerRuntime
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.widgets.logger_widget import LoggerWidget
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'logger', category=u'item')
+_ = translation_context('logger', category='item')
 
 
 class Logger(LoggerRuntime, QtItem):
     """GUI controls for the logger item."""
     
-    description = _(u'Logs experimental data')
-    help_url = u'manual/logging'
+    description = _('Logs experimental data')
+    help_url = 'manual/logging'
     lazy_init = True
 
     def __init__(self, name, experiment, string=None):
@@ -68,9 +65,9 @@ class Logger(LoggerRuntime, QtItem):
         super().edit_widget()
         for item in self.experiment.items.values():
             if item.item_type == self.item_type and item is not self:
-                self.extension_manager.fire(u'notify',
-                    message=_(u'You have multiple unlinked loggers. This can lead to messy log files.'),
-                    category=u'warning')
+                self.extension_manager.fire('notify',
+                    message=_('You have multiple unlinked loggers. This can lead to messy log files.'),
+                    category='warning')
                 break
         self.logger_widget.update()
 

@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.widgets.tree_overview import SequenceTree
 
 
 class TreeOverviewAdapter(SequenceTree):
-    r"""Extends the tree overview so that it treats coroutines as sequences,
+    """Extends the tree overview so that it treats coroutines as sequences,
     and supports start and end times.
     """
     
@@ -34,21 +31,21 @@ class TreeOverviewAdapter(SequenceTree):
         # which needs to be tricked into thinking that the coroutines item is
         # a sequence.
         if col in (0, 1):
-            self.coroutines.item_type = u'sequence'
+            self.coroutines.item_type = 'sequence'
             super().text_edited(treeitem, col)
-            self.coroutines.item_type = u'coroutines'
+            self.coroutines.item_type = 'coroutines'
             return
         # Don't allow editing the times of the top-level coroutines
         if treeitem.parent() is None:
             self.itemChanged.disconnect()
-            treeitem.setText(col, u'')
+            treeitem.setText(col, '')
             self.itemChanged.connect(self.text_edited)
             return
         # Change the start/ end time
         parent_item_name, ancestry = treeitem.ancestry()
         parent_item_name, index = self.parent_from_ancestry(ancestry)
         _time = treeitem.text(col).strip()
-        if _time == u'':
+        if _time == '':
             _time = 0
         item_name, start_time, end_time, cond, enabled = \
             self.coroutines.schedule[index]
@@ -59,12 +56,12 @@ class TreeOverviewAdapter(SequenceTree):
             # end time. In the runtime, their end time is equal to the start
             # time.
             if self.coroutines.is_oneshot_coroutine(item_name):
-                _time = u''
+                _time = ''
                 end_time = start_time
             else:
                 end_time = _time
         else:
-            raise TypeError(u'col should be in 0-3 range')
+            raise TypeError('col should be in 0-3 range')
         self.coroutines.schedule[index] = \
             item_name, start_time, end_time, cond, enabled
         self.itemChanged.disconnect()

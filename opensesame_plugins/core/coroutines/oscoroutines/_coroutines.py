@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.item import Item
 from . import ItemTask, InlineTask
 
@@ -104,7 +101,7 @@ class Coroutines(Item):
                 self.syntax.auto_type(self.syntax.eval_text(end_time)),
                 abort_on_end=item_name == self.var.end_after_item)
             self._schedule.append(t)
-        if self.var.function_name != u"":
+        if self.var.function_name != "":
             t = InlineTask(self, self.var.function_name, self.python_workspace,
                            0, self.var.duration)
             self._schedule.append(t)
@@ -163,8 +160,8 @@ class Coroutines(Item):
 
     def var_info(self):
         l = []
-        l.append((u"coroutines_cycles", u"[Determined at runtime]"))
-        l.append((u"coroutines_duration", u"[Determined at runtime]"))
-        l.append((u"coroutines_mean_cycle_duration",
-                 u"[Determined at runtime]"))
+        l.append(("coroutines_cycles", "[Determined at runtime]"))
+        l.append(("coroutines_duration", "[Determined at runtime]"))
+        l.append(("coroutines_mean_cycle_duration",
+                 "[Determined at runtime]"))
         return l

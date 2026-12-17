@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import os
 import sys
 import logging
@@ -29,15 +26,15 @@ BACKUPCOUNT = 1
 
 class OSLogger:
 
-    r"""Implements application logging through the Python logging module."""
-    def start(self, name=u'default'):
-        r"""When the module is imported, an uninitialized singleton instance of
+    """Implements application logging through the Python logging module."""
+    def start(self, name='default'):
+        """When the module is imported, an uninitialized singleton instance of
         OSLogger is created. OSLogger.start() is then called to Initialize the
         actual logger.
         """
         self._name = name
         self._formatter = logging.Formatter(
-            u'[%(asctime)s:%(module)s:%(lineno)s:%(levelname)s] %(message)s'
+            '[%(asctime)s:%(module)s:%(lineno)s:%(levelname)s] %(message)s'
         )
         self._logger = logging.getLogger(name)
         self._logger.propagate = False
@@ -47,12 +44,12 @@ class OSLogger:
             try:
                 self.add_handler(self.RotatingFileHandler())
             except PermissionError:
-                self.error(u'failed to set RotatingFileHandler')
+                self.error('failed to set RotatingFileHandler')
         else:
             self._logger.setLevel(logging.INFO)
 
     def RotatingFileHandler(self, path=None, level=logging.DEBUG):
-        r"""A factory that returns an instance of a RotatingFileHandler.
+        """A factory that returns an instance of a RotatingFileHandler.
 
         Parameters
         ----------
@@ -69,22 +66,22 @@ class OSLogger:
             from libopensesame import misc
             path = os.path.join(
                 misc.home_folder(),
-                u'.opensesame',
-                u'debug.log'
+                '.opensesame',
+                'debug.log'
             )
         self.info('debug info in %s' % path)
         h = logging.handlers.RotatingFileHandler(
             path,
             maxBytes=MAXBYTES,
             backupCount=BACKUPCOUNT,
-            encoding=u'utf-8'
+            encoding='utf-8'
         )
         h.setLevel(level)
         h.setFormatter(self._formatter)
         return h
 
     def StreamHandler(self, stream, level=logging.INFO):
-        r"""A factory that returns an instance of a StreamHandler.
+        """A factory that returns an instance of a StreamHandler.
 
         Parameters
         ----------
@@ -103,11 +100,11 @@ class OSLogger:
         return h
 
     def add_handler(self, handler):
-        r"""Adds a handler."""
+        """Adds a handler."""
         self._logger.addHandler(handler)
 
     def remove_handler(self, handler):
-        r"""Removes a handler."""
+        """Removes a handler."""
         self._logger.removeHandler(handler)
 
     @property
@@ -153,7 +150,7 @@ class OSLogger:
     @property
     def started(self):
 
-        return hasattr(self, u'_logger')
+        return hasattr(self, '_logger')
 
 
 # A singleton instance

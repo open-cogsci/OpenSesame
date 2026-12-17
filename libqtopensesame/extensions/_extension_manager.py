@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 import traceback
 import opensesame_extensions
@@ -25,11 +22,11 @@ from libopensesame.oslogging import oslogger
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc.config import cfg
-_ = translation_context(u'extension_manager', category=u'core')
+_ = translation_context('extension_manager', category='core')
 
 
 def suspend_events(fnc):
-    r"""A decorator that causes all the extension manager to be suspended while
+    """A decorator that causes all the extension manager to be suspended while
     the function is executed.
     """
     def inner(self, *args, **kwdict):
@@ -44,11 +41,11 @@ def suspend_events(fnc):
 
 class ExtensionManager(BaseSubcomponent):
 
-    r"""Initializes GUI extensions, and distributes signals (fires) to the
+    """Initializes GUI extensions, and distributes signals (fires) to the
     relevant extensions.
     """
     def __init__(self, main_window):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -72,7 +69,7 @@ class ExtensionManager(BaseSubcomponent):
             if cfg_key in cfg and not cfg[cfg_key]:
                 continue
             if extension_filter(ulext.name):
-                oslogger.debug(u'filtering extension {}'.format(ulext.name))
+                oslogger.debug('filtering extension {}'.format(ulext.name))
                 continue
             try:
                 ext = ulext.build(self.main_window)
@@ -101,7 +98,7 @@ class ExtensionManager(BaseSubcomponent):
             self.provides[provide] = ext
 
     def __getitem__(self, extension_name):
-        r"""Emulates a dict interface for retrieving extensions.
+        """Emulates a dict interface for retrieving extensions.
 
         Parameters
         ----------
@@ -127,7 +124,7 @@ class ExtensionManager(BaseSubcomponent):
         return any(extension_name in ext.aliases for ext in self._extensions)
 
     def fire(self, event, **kwdict):
-        r"""Fires an event to all extensions that support the event.
+        """Fires an event to all extensions that support the event.
 
         Parameters
         ----------
@@ -149,7 +146,7 @@ class ExtensionManager(BaseSubcomponent):
             oslogger.debug('event suspended {}'.format(event))
             return
         oslogger.debug('firing {}'.format(event))
-        if event == u'open_experiment':
+        if event == 'open_experiment':
             for ext in self._extensions:
                 ext.register_ui_files()
         return_values = {}
@@ -196,11 +193,11 @@ class ExtensionManager(BaseSubcomponent):
         ext.activate()
 
     def suspend(self):
-        r"""Suspends all events."""
+        """Suspends all events."""
         self._suspended = True
 
     def suspend_until(self, event):
-        r"""Suspends all events until a specific event is fired, or until the
+        """Suspends all events until a specific event is fired, or until the
         context that was returned by this function is left, whichever comes
         first. This is useful for situations where you want to suppress all
         events between a starting and ending event.
@@ -226,7 +223,7 @@ class ExtensionManager(BaseSubcomponent):
         return _SuspendUntil(self, event, enter=True)
 
     def _resume_suspended_until(self, event):
-        r"""Resumes the event manager if it was suspended until `event`."""
+        """Resumes the event manager if it was suspended until `event`."""
         if self._suspended_until == event:
             self._suspended = False
             self._suspended_until = None
@@ -235,7 +232,7 @@ class ExtensionManager(BaseSubcomponent):
             self._suspend_depth = 0
 
     def resume(self):
-        r"""Resumes all events, including any active suspend_until() context."""
+        """Resumes all events, including any active suspend_until() context."""
         self._suspended = False
         self._suspended_until = None
         self._suspend_depth = 0

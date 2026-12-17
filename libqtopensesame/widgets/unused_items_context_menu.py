@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,18 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from qtpy import QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'unused_widget', category=u'core')
+_ = translation_context('unused_widget', category='core')
 
 
 class UnusedItemsContextMenu(BaseSubcomponent, QtWidgets.QMenu):
 
-    r"""Provides a context menu for the unused items bin."""
+    """Provides a context menu for the unused items bin."""
     def __init__(self, main_window, treeitem):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -39,16 +36,16 @@ class UnusedItemsContextMenu(BaseSubcomponent, QtWidgets.QMenu):
         super().__init__(main_window)
         self.setup(main_window)
         a = self.addAction(
-            self.theme.qicon(u'purge'),
-            _(u'Permanently delete unused items'),
+            self.theme.qicon('purge'),
+            _('Permanently delete unused items'),
             self.purge_unused
         )
         a.setDisabled(not self.experiment.items.unused())
 
     def purge_unused(self):
-        r"""Purges unused items."""
+        """Purges unused items."""
         self.tabwidget.open_unused()
-        w = self.tabwidget.get_widget(u'__unused__')
+        w = self.tabwidget.get_widget('__unused__')
         w.purge_unused()
         w.on_activate()
 

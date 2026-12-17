@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -27,7 +25,7 @@ from libopensesame import metadata
 from libopensesame.exceptions import InvalidConditionalExpression, \
     InvalidOpenSesameScript
 from libopensesame.item_stack import item_stack_singleton
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode, safe_encode, safe_yaml_load
 
 
 SQUARE_BRACKET_TEXT_DEPRECATION_WARNING = 'The square-bracket notation is ' \
@@ -124,13 +122,13 @@ class Syntax:
             if isinstance(val, str):
                 assert(val == stripped_val)
         except:
-            return safe_decode(val, errors=u'ignore')
+            return safe_decode(val, errors='ignore')
         if int(f) == f:
             return int(f)
         return f
 
     def parse_front_matter(self, s):
-        r"""Parses the YAML front matter at the start of the script.
+        """Parses the YAML front matter at the start of the script.
 
         Parameters
         ----------
@@ -145,7 +143,7 @@ class Syntax:
         """
         m = self.re_front_matter.match(s)
         try:
-            d = safe_yaml_load(m.group(u'info'))
+            d = safe_yaml_load(m.group('info'))
             s = s[len(m.group(0)):]
         except:
             d = {}
@@ -153,16 +151,16 @@ class Syntax:
         # - Not at all, which was the case in <= v2.9
         # - As a single value, in which the case the minor version becomes 0
         # - As a float, which is seen as a major.minor version
-        if u'API' not in d:
-            d['API'] = StrictVersion(u'1.0')
+        if 'API' not in d:
+            d['API'] = StrictVersion('1.0')
         elif isinstance(d['API'], int):
-            d['API'] = StrictVersion(u'%d.0' % d['API'])
+            d['API'] = StrictVersion('%d.0' % d['API'])
         elif isinstance(d['API'], float):
             d['API'] = StrictVersion(str(d['API']))
         return d, s
 
     def generate_front_matter(self):
-        r"""Generates YAML front matter. Any existing front matter is copied,
+        """Generates YAML front matter. Any existing front matter is copied,
         except for the `OpenSesame`, `API`, and `Platform` fields, which are
         updated.
 
@@ -172,20 +170,20 @@ class Syntax:
             A front matter string.
         """
         self.experiment.front_matter.update({
-            'OpenSesame': safe_str(metadata.__version__),
+            'OpenSesame': safe_decode(metadata.__version__),
             'API': metadata.api,
             'Platform': os.name
         })
         front_matter = self.experiment.front_matter.copy()
-        front_matter[u'API'] = metadata.api.version[0] \
+        front_matter['API'] = metadata.api.version[0] \
             if metadata.api.version[1] == 0 \
             else float(str(metadata.api))
-        return u'---\n%s---\n' % safe_decode(yaml.dump(
+        return '---\n%s---\n' % safe_decode(yaml.dump(
             front_matter, default_flow_style=False,
             allow_unicode=True))
 
     def split(self, s):
-        r"""A unicode-safe bash-style split function. This is a wrapper around
+        """A unicode-safe bash-style split function. This is a wrapper around
         shlex.split() which is not unicode-safe on Python 2.
 
         Parameters
@@ -243,7 +241,7 @@ class Syntax:
         return cmd, arglist, kwdict
 
     def create_cmd(self, cmd, arglist=[], kwdict={}):
-        r"""Generates a command string.
+        """Generates a command string.
 
         Parameters
         ----------
@@ -258,8 +256,8 @@ class Syntax:
         for arg in arglist:
             l.append(self.safe_wrap(arg))
         for key, val in sorted(kwdict.items()):
-            l.append(u'%s=%s' % (key, self.safe_wrap(val)))
-        return u' '.join(l)
+            l.append('%s=%s' % (key, self.safe_wrap(val)))
+        return ' '.join(l)
         
     def contains_variables(self, txt):
         """
@@ -307,7 +305,7 @@ class Syntax:
                 txt, include_local=include_local)
         
         def get_escape_sequence(m):
-            return u'' if m.group(1) is None \
+            return '' if m.group(1) is None \
                 else m.group(1)[:len(m.group(1))//2]
         if var is None:
             # If we want to include local variables, we need to get the current
@@ -318,7 +316,7 @@ class Syntax:
             else:
                 var = self.experiment.var
         if round_float:
-            float_template = u'%%.%sf' % var.round_decimals
+            float_template = '%%.%sf' % var.round_decimals
         while True:
             m = self.re_txt.search(txt)
             if m is None:
@@ -355,10 +353,10 @@ class Syntax:
             statement, and False otherwise.
         """
         # Don't quote operators
-        if s in [u'not', u'or', 'and']:
+        if s in ['not', 'or', 'and']:
             return False
         # Don't quote special keywords
-        if s.lower() in [u'always', u'never']:
+        if s.lower() in ['always', 'never']:
             return False
         # Don't quote numeric values
         try:
@@ -415,7 +413,7 @@ class Syntax:
                 for i, ch in enumerate(cnd):
                     # Don't scan within quoted strings
                     if in_quote is None:
-                        if ch in u'"\'':
+                        if ch in '"\'':
                             in_quote = ch
                             continue
                     elif ch == in_quote:
@@ -424,17 +422,17 @@ class Syntax:
                     if in_quote:
                         continue
                     # Don't scan within variable definitions
-                    if ch == u'[':
+                    if ch == '[':
                         in_var = True
                         continue
-                    elif ch == u']':
+                    elif ch == ']':
                         in_var = False
                         continue
                     if in_var:
                         continue
                     # Detect symbols starts, i.e. the first alphanumeric
                     # character or underscore
-                    if ch.isalnum() or ch == u'_':
+                    if ch.isalnum() or ch == '_':
                         if symbol_start is None:
                             symbol_start = i
                     # Detect symbol ends, i.e. the first non-alphanumeric
@@ -446,7 +444,7 @@ class Syntax:
                         symbol_start = None
                         if not self.quotable_symbol(symbol):
                             continue
-                        cnd = cnd[:symbol_range[0]] + u'"' + symbol + u'"' \
+                        cnd = cnd[:symbol_range[0]] + '"' + symbol + '"' \
                             + cnd[symbol_range[1]:]
                         break
                 else:
@@ -459,20 +457,20 @@ class Syntax:
                     if symbol_start is not None:
                         symbol = cnd[symbol_start:]
                         if self.quotable_symbol(symbol):
-                            cnd = cnd[:symbol_start] + u'"' + symbol + u'"'
+                            cnd = cnd[:symbol_start] + '"' + symbol + '"'
                     break
             # Replace [variables] by var.variables
             while True:
                 m = self.re_txt.search(cnd)
                 if m is None:
                     break
-                cnd = cnd[:m.start()] + u'var.%s' % m.group()[1:-1] \
+                cnd = cnd[:m.start()] + 'var.%s' % m.group()[1:-1] \
                     + cnd[m.end():]
             # Replace single equals signs (=) by doubles (==)
-            cnd = self.re_single_eq.sub(u'==', cnd)
+            cnd = self.re_single_eq.sub('==', cnd)
             # Replace always and never words by True or False
-            cnd = self.re_never.sub(u'False', cnd)
-            cnd = self.re_always.sub(u'True', cnd)
+            cnd = self.re_never.sub('False', cnd)
+            cnd = self.re_always.sub('True', cnd)
         if bytecode:
             try:
                 return compile(cnd, '<conditional statement>', 'eval')  # __ignore_traceback__
@@ -482,7 +480,7 @@ class Syntax:
         return self.unescape(cnd)
 
     def unescape(self, s):
-        r"""Unescapes square brackets in text.
+        """Unescapes square brackets in text.
 
         Parameters
         ----------
@@ -495,7 +493,7 @@ class Syntax:
             The unescaped text.
         """
         s = safe_decode(s)
-        return s.replace(u'\[', u'[').replace(u'\]', u']')
+        return s.replace('\[', '[').replace('\]', ']')
 
     def safe_wrap(self, s):
         """Wraps and escapes a text so that it can safely be embedded in a
@@ -517,14 +515,14 @@ class Syntax:
         str
             The wrapped text.
         """
-        s = safe_decode(s).replace(u'\\', u'\\\\')
+        s = safe_decode(s).replace('\\', '\\\\')
         try:
             float(s)
             assert(s == s.strip())  # No flanking whitespace
         except:
-            t = s.replace(u'_', u'')
+            t = s.replace('_', '')
             if not t.isalnum() or not t.isascii():
-                return u'"%s"' % s.replace(u'"', u'\\"')
+                return '"%s"' % s.replace('"', '\\"')
         return s
 
     def sanitize(self, s, strict=False, allow_vars=True):
@@ -556,12 +554,12 @@ class Syntax:
         s = safe_decode(s)
         if strict:
             if allow_vars:
-                return self.re_sanitize_strict_vars.sub(u'', s)
-            return self.re_sanitize_strict_novars.sub(u'', s)
-        return self.re_sanitize_loose.sub(u'', s)
+                return self.re_sanitize_strict_vars.sub('', s)
+            return self.re_sanitize_strict_novars.sub('', s)
+        return self.re_sanitize_loose.sub('', s)
 
     def to_ascii(self, s, strict=False):
-        r"""Converts all non-ASCII characters to U+XXXX notation, so that the
+        """Converts all non-ASCII characters to U+XXXX notation, so that the
         resulting string can be treated as plain ASCII text.
 
         Parameters
@@ -578,14 +576,14 @@ class Syntax:
             U+XXXX notation or ignored (if strict).
         """
         if strict:
-            _s = safe_encode(s, enc=u'ascii', errors=u'ignore')
+            _s = safe_encode(s, enc='ascii', errors='ignore')
         else:
-            _s = codecs.encode(s, u'ascii', u'osreplace')
+            _s = codecs.encode(s, 'ascii', 'osreplace')
         _s = safe_decode(_s)
-        return _s.replace(os.linesep, u'\n')
+        return _s.replace(os.linesep, '\n')
 
     def from_ascii(self, s):
-        r"""Converts an ascii str with U+XXXX notation to actual Unicode.
+        """Converts an ascii str with U+XXXX notation to actual Unicode.
 
         Parameters
         ----------
@@ -607,7 +605,7 @@ class Syntax:
         return s
 
     def valid_var_name(self, s):
-        r"""Checks whether a string is a valid variable name.
+        """Checks whether a string is a valid variable name.
 
         Parameters
         ----------
@@ -622,7 +620,7 @@ class Syntax:
 
 
 def osreplace(exc):
-    r"""A replacement function to allow opensame-style replacement of unicode
+    """A replacement function to allow opensame-style replacement of unicode
     characters.
 
     Parameters
@@ -634,12 +632,12 @@ def osreplace(exc):
     tuple
         A (replacement, end) tuple.
     """
-    _s = u''
+    _s = ''
     for ch in exc.object[exc.start:exc.end]:
-        _s += u'U+%.4X' % ord(ch)
+        _s += 'U+%.4X' % ord(ch)
     return _s, exc.end
 
 
-codecs.register_error(u'osreplace', osreplace)
+codecs.register_error('osreplace', osreplace)
 # Alias for backwards compatibility
 syntax = Syntax

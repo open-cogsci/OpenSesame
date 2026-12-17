@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -25,7 +23,7 @@ from qtpy import QtWidgets, QtCore
 from libqtopensesame.misc.config import cfg
 from libopensesame.oslogging import oslogger
 from libopensesame.experiment import Experiment
-from libopensesame.py3compat import safe_decode
+from libopensesame.encoding import safe_decode
 from libqtopensesame.misc.translate import translation_context
 _ = translation_context('base_runner', category='core')
 

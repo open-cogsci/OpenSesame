@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 import time
 from libopensesame.oslogging import oslogger
 from libqtopensesame.misc import drag_and_drop
@@ -25,7 +23,7 @@ from libqtopensesame.misc.base_component import BaseComponent
 
 class BaseSubcomponent(BaseComponent):
 
-    r"""A base class for all components that require an experiment and theme
+    """A base class for all components that require an experiment and theme
     property.
     """
     def name(self):
@@ -34,10 +32,10 @@ class BaseSubcomponent(BaseComponent):
             desc:    The name of the extension, i.e. the extension class name.
             type:    unicode
         """
-        return safe_decode(self.__class__.__name__, enc=u'utf-8')
+        return safe_decode(self.__class__.__name__, enc='utf-8')
 
     def fire(self, event, **kwdict):
-        r"""Calls an event function, if it exists.
+        """Calls an event function, if it exists.
 
         Parameters
         ----------
@@ -52,23 +50,23 @@ class BaseSubcomponent(BaseComponent):
         The return value of the event function, or None if no event function
         exists.
         """
-        if hasattr(self, u'event_%s' % event):
-            return getattr(self, u'event_%s' % event)(**kwdict)
+        if hasattr(self, 'event_%s' % event):
+            return getattr(self, 'event_%s' % event)(**kwdict)
 
     def _fire_and_time(self, event, **kwdict):
-        r"""Similar to fire() but also keeps track of the duration of each
+        """Similar to fire() but also keeps track of the duration of each
         event for benchmarking purposes. This function is used if the
         --performance-profile argument is passed.
         """
-        if hasattr(self, u'event_%s' % event):
+        if hasattr(self, 'event_%s' % event):
             t0 = time.time()
-            getattr(self, u'event_%s' % event)(**kwdict)
+            getattr(self, 'event_%s' % event)(**kwdict)
             if event not in self._event_durations:
                 self._event_durations[event] = []
             self._event_durations[event].append(time.time() - t0)
 
     def provide(self, provide, **kwdict):
-        r"""Executing a providing function, if it exists.
+        """Executing a providing function, if it exists.
 
         Parameters
         ----------
@@ -83,11 +81,11 @@ class BaseSubcomponent(BaseComponent):
         -------
         The return value of the providing function.
         """
-        if hasattr(self, u'provide_%s' % provide):
-            return getattr(self, u'provide_%s' % provide)(**kwdict)
+        if hasattr(self, 'provide_%s' % provide):
+            return getattr(self, 'provide_%s' % provide)(**kwdict)
 
     def supported_events(self):
-        r"""Gives the events that are supported by the extension. This is done
+        """Gives the events that are supported by the extension. This is done
         by introspecting which `event_[event name]` functions exist.
 
         Returns
@@ -97,15 +95,15 @@ class BaseSubcomponent(BaseComponent):
         """
         events = []
         for event in dir(self):
-            if event.startswith(u'event_'):
+            if event.startswith('event_'):
                 events.append(event[6:])
                 oslogger.debug(
-                    u'extension %s supports %s' % (self.name(), event)
+                    'extension %s supports %s' % (self.name(), event)
                 )
         return events
 
     def supported_provides(self):
-        r"""Gives the provides that are supported by the extension. This is
+        """Gives the provides that are supported by the extension. This is
         done by introspecting which `provide_[provide name]` functions exist.
 
         Returns
@@ -115,10 +113,10 @@ class BaseSubcomponent(BaseComponent):
         """
         provides = []
         for provide in dir(self):
-            if provide.startswith(u'provide_'):
+            if provide.startswith('provide_'):
                 provides.append(provide[8:])
                 oslogger.debug(
-                    u'extension %s provides %s' % (self.name(), provide)
+                    'extension %s provides %s' % (self.name(), provide)
                 )
         return provides
     

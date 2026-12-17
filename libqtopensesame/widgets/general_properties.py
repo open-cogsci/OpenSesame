@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.oslogging import oslogger
 from qtpy import QtWidgets
 from libqtopensesame.widgets.general_header_widget import GeneralHeaderWidget
@@ -26,7 +24,7 @@ from libopensesame.misc import yes_no_to_bool
 from openexp._color.color import Color
 from openexp import backend
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'general_properties', category=u'core')
+_ = translation_context('general_properties', category='core')
 
 
 class GeneralProperties(BaseWidget):
@@ -39,12 +37,12 @@ class GeneralProperties(BaseWidget):
     """
 
     def __init__(self, main_window):
-        super().__init__(main_window, ui=u'widgets.general_properties')
+        super().__init__(main_window, ui='widgets.general_properties')
         self.lock = False
         # Set the header, with the icon, label and script button
         self.header_widget = GeneralHeaderWidget(self, self.main_window)
         header_hbox = QtWidgets.QHBoxLayout()
-        header_hbox.addWidget(self.theme.qlabel(u"experiment"))
+        header_hbox.addWidget(self.theme.qlabel("experiment"))
         header_hbox.addWidget(self.header_widget)
         header_hbox.addStretch()
         header_hbox.setContentsMargins(0, 0, 0, 0)
@@ -84,7 +82,7 @@ class GeneralProperties(BaseWidget):
                 self.ui.widget_font.font_changed,
                 self._backend_button_group.idClicked,
             ])
-        self.tab_name = u'__general_properties__'
+        self.tab_name = '__general_properties__'
         self.on_activate = self.refresh
 
     def set_header_label(self):
@@ -102,7 +100,7 @@ class GeneralProperties(BaseWidget):
         self.lock = True
 
         self.main_window.set_busy(True)
-        self.main_window.extension_manager.fire(u'prepare_change_experiment')
+        self.main_window.extension_manager.fire('prepare_change_experiment')
         # Set the title and the description
         title = self.experiment.syntax.sanitize(
             self.header_widget.edit_name.text())
@@ -126,7 +124,7 @@ class GeneralProperties(BaseWidget):
             self.ui.button_backend_settings.setEnabled(info['settings'])
         else:
             oslogger.debug(
-                u'not setting back-end, because a custom backend is selected')
+                'not setting back-end, because a custom backend is selected')
             self.ui.button_backend_settings.setEnabled(False)
         # Set the display width
         width = self.ui.spinbox_width.value()
@@ -162,16 +160,16 @@ class GeneralProperties(BaseWidget):
         self.experiment.var.font_family = self.ui.widget_font.family
         self.experiment.var.font_size = self.ui.widget_font.size
         self.experiment.var.font_italic = \
-            u'yes' if self.ui.widget_font.italic else u'no'
+            'yes' if self.ui.widget_font.italic else 'no'
         self.experiment.var.font_bold = \
-            u'yes' if self.ui.widget_font.bold else u'no'
+            'yes' if self.ui.widget_font.bold else 'no'
         # Other checkboxes
         self.experiment.var.disable_garbage_collection = \
-            u'yes' if self.ui.checkbox_disable_garbage_collection.isChecked() \
-            else u'no'
+            'yes' if self.ui.checkbox_disable_garbage_collection.isChecked() \
+            else 'no'
         # Refresh the interface and unlock the general tab
         self.lock = False
-        self.main_window.extension_manager.fire(u'change_experiment')
+        self.main_window.extension_manager.fire('change_experiment')
         self.main_window.set_busy(False)
         self.main_window.set_unsaved()
         
@@ -196,7 +194,7 @@ class GeneralProperties(BaseWidget):
         self.set_header_label()
         # Select the backend
         backend_name = backend.backend_match(self.experiment)
-        if backend_name == u"custom":
+        if backend_name == "custom":
             self.ui.widget_reset_backend.setVisible(True)
             self.ui.widget_backend_list.setDisabled(True)
             self.ui.button_backend_settings.setDisabled(True)
@@ -216,7 +214,7 @@ class GeneralProperties(BaseWidget):
             self.ui.spinbox_height.setValue(int(self.experiment.var.height))
         except ValueError:
             self.experiment.notify(
-                _(u"Failed to parse the resolution. Expecting positive numeric values.")
+                _("Failed to parse the resolution. Expecting positive numeric values.")
             )
         # Set the colors
         self.ui.edit_foreground.setText(safe_decode(

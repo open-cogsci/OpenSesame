@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libqtopensesame.sketchpad_elements._arrow import arrow
 from libqtopensesame.sketchpad_elements._circle import circle
 from libqtopensesame.sketchpad_elements._ellipse import ellipse

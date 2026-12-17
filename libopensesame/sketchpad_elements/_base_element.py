@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -16,17 +14,16 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.misc import snake_case
 from libopensesame.exceptions import InvalidSketchpadElementScript, \
     ConditionalExpressionError
 
 
 class BaseElement:
-    r"""A base class from which all sketchpad elements are derived."""
+    """A base class from which all sketchpad elements are derived."""
     
     def __init__(self, sketchpad, string, defaults=[]):
-        r"""Constructor.
+        """Constructor.
 
         Parameters
         ----------
@@ -39,9 +36,9 @@ class BaseElement:
         """
         self._type = snake_case(self.__class__.__name__)
         self.defaults = defaults + [
-            (u'z_index', 0),
-            (u'show_if', u'always'),
-            (u'name', u'')
+            ('z_index', 0),
+            ('show_if', 'always'),
+            ('name', '')
         ]
         self.sketchpad = sketchpad
         self.var = self.sketchpad.var
@@ -51,9 +48,9 @@ class BaseElement:
     def element_name(self):
 
         p = self.eval_properties()
-        if not p[u'name']:
+        if not p['name']:
             return None
-        return p[u'name']
+        return p['name']
 
     @property
     def canvas(self): return self.sketchpad.canvas
@@ -72,21 +69,21 @@ class BaseElement:
 
     @property
     def z_index(self):
-        r"""Determines the drawing order of the elements. Elements with a
+        """Determines the drawing order of the elements. Elements with a
         higher z-index are drawn first, so they are at the bottom of the stack.
 
         Returns
         -------
         A z-index.
         """
-        return self.properties[u'z_index']
+        return self.properties['z_index']
 
     def draw(self):
-        r"""Draws the element to the canvas of the sketchpad."""
+        """Draws the element to the canvas of the sketchpad."""
         pass
 
     def from_string(self, s):
-        r"""Parse a definition string for the element.
+        """Parse a definition string for the element.
 
         Parameters
         ----------
@@ -94,7 +91,7 @@ class BaseElement:
             A definition string.
         """
         cmd, arglist, kwdict = self.syntax.parse_cmd(s)
-        if cmd != u'draw' or len(arglist) == 0 or arglist[0] != self._type:
+        if cmd != 'draw' or len(arglist) == 0 or arglist[0] != self._type:
             raise InvalidSketchpadElementScript(
                 f'Invalid script: "{s}"')
         # First load the default values
@@ -128,7 +125,7 @@ class BaseElement:
                     f'sketchpad element {self._type}')
 
     def valid_keyword(self, keyword):
-        r"""Checks whether a particular keyword is valid for this element.
+        """Checks whether a particular keyword is valid for this element.
 
         Parameters
         ----------
@@ -148,7 +145,7 @@ class BaseElement:
         return False
 
     def escape(self, val, quote=True):
-        r"""Escapes and optionally quotes a value so that it can be safely
+        """Escapes and optionally quotes a value so that it can be safely
         inserted into a definition string. Everything except unicode is
         returned as is.
 
@@ -167,27 +164,27 @@ class BaseElement:
         """
         if not isinstance(val, str):
             return val
-        val = val.replace(u'\\', u'\\\\')
-        val = val.replace(u'"', u'\\"')
+        val = val.replace('\\', '\\\\')
+        val = val.replace('"', '\\"')
         if quote:
-            val = u'"%s"' % val
+            val = '"%s"' % val
         return val
 
     def to_string(self):
-        r"""Generates a string representation of the element.
+        """Generates a string representation of the element.
 
         Returns
         -------
         unicode
             A string representation.
         """
-        return self.syntax.create_cmd(u'draw', [self._type],
+        return self.syntax.create_cmd('draw', [self._type],
                                       {var: val for var, val in self.properties.items()
-                                       if var != u'name' or val}
+                                       if var != 'name' or val}
                                       )
 
     def eval_properties(self):
-        r"""Evaluates all properties.
+        """Evaluates all properties.
 
         Returns
         -------
@@ -197,7 +194,7 @@ class BaseElement:
         xc = self.var.width/2
         yc = self.var.height/2
         for var, val in self.properties.items():
-            if var == u'text':
+            if var == 'text':
                 round_float = True
             else:
                 round_float = False
@@ -207,7 +204,7 @@ class BaseElement:
         return properties
 
     def is_shown(self):
-        r"""Determines whether the element should be shown, based on the show-
+        """Determines whether the element should be shown, based on the show-
         if statement.
 
         Returns
@@ -215,9 +212,9 @@ class BaseElement:
         bool
             A bool indicating whether the element should be shown.
         """
-        self.experiment.python_workspace[u'self'] = self.sketchpad
+        self.experiment.python_workspace['self'] = self.sketchpad
         bytecode = self.experiment.syntax.compile_cond(
-            self.properties[u'show_if'])
+            self.properties['show_if'])
         try:
             return self.experiment.python_workspace._eval(bytecode)
         except Exception as e:

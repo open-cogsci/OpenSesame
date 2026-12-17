@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of openexp.
 
@@ -17,31 +15,30 @@ You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
 import os
-from libopensesame.py3compat import *
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Textline as TextlineRuntime
 from libqtopensesame.widgets.sketchpad_inspector import Property
 from libqtopensesame.dialogs.text_input import TextInput
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'sketchpad', category=u'item')
+_ = translation_context('sketchpad', category='item')
 
 
 class Textline(BaseElement, TextlineRuntime):
 
     EDITABLE_PROPERTIES = [
-        Property(u'name', _(u'Name'), str),
-        Property(u'show_if', _(u'Show if'), str,
-                 widget=u'condition'),
-        Property(u'x', _(u'X'), int, suffix=u' px'),
-        Property(u'y', _(u'Y'), int, suffix=u' px'),
-        Property(u'text', _(u'Text'), str, widget=u'text'),
-        Property(u'font_family', _(u'Font'), str,
-                 widget=u'font'),
-        Property(u'html', _(u'Parse HTML'), bool),
-        Property(u'color', _(u'Color'), str,
-                 widget=u'color'),
-        Property(u'center', _(u'Center'), bool),
+        Property('name', _('Name'), str),
+        Property('show_if', _('Show if'), str,
+                 widget='condition'),
+        Property('x', _('X'), int, suffix=' px'),
+        Property('y', _('Y'), int, suffix=' px'),
+        Property('text', _('Text'), str, widget='text'),
+        Property('font_family', _('Font'), str,
+                 widget='font'),
+        Property('html', _('Parse HTML'), bool),
+        Property('color', _('Color'), str,
+                 widget='color'),
+        Property('center', _('Center'), bool),
     ]
 
 
@@ -52,17 +49,17 @@ class Textline(BaseElement, TextlineRuntime):
     @classmethod
     def mouse_press(cls, sketchpad, pos):
         properties = {
-            u'x':			pos[0],
-            u'y':			pos[1],
-            u'text':		cls.clean_text(_(u'Text'), escape=True),
-            u'color': 		sketchpad.current_color(),
-            u'center': 		sketchpad.current_center(),
-            u'font_family': sketchpad.current_font_family(),
-            u'font_size': 	sketchpad.current_font_size(),
-            u'font_bold': 	sketchpad.current_font_bold(),
-            u'font_italic': sketchpad.current_font_italic(),
-            u'html':		sketchpad.current_html(),
-            u'show_if': 	sketchpad.current_show_if()
+            'x':			pos[0],
+            'y':			pos[1],
+            'text':		cls.clean_text(_('Text'), escape=True),
+            'color': 		sketchpad.current_color(),
+            'center': 		sketchpad.current_center(),
+            'font_family': sketchpad.current_font_family(),
+            'font_size': 	sketchpad.current_font_size(),
+            'font_bold': 	sketchpad.current_font_bold(),
+            'font_italic': sketchpad.current_font_italic(),
+            'html':		sketchpad.current_html(),
+            'show_if': 	sketchpad.current_show_if()
         }
         # The text is edited in place right after the element has been placed
         # (see SketchpadEditor._add_element), so no dialog is needed here.
@@ -70,7 +67,7 @@ class Textline(BaseElement, TextlineRuntime):
 
     @staticmethod
     def clean_text(text, escape=False):
-        r"""Cleans text by removing quotes and converting newlines to <br />
+        """Cleans text by removing quotes and converting newlines to <br />
         tags.
 
         Parameters
@@ -88,11 +85,11 @@ class Textline(BaseElement, TextlineRuntime):
             Clean text.
         """
         text = str(text)
-        text = text.replace(os.linesep, u'<br />')
-        text = text.replace(u'\n', u'<br />')
-        text = text.replace(u'"', u'')
+        text = text.replace(os.linesep, '<br />')
+        text = text.replace('\n', '<br />')
+        text = text.replace('"', '')
         if escape:
-            text = text.replace(u'\\', u'\\\\')
+            text = text.replace('\\', '\\\\')
         return text
 
     @staticmethod

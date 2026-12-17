@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
+from libopensesame.encoding import safe_decode
 from libopensesame.exceptions import InvalidValue
 from libopensesame.base_response_item import BaseResponseItem
 from openexp.keyboard import Keyboard
@@ -24,16 +22,16 @@ from openexp.keyboard import Keyboard
 
 class KeyboardResponseMixin:
 
-    r"""A mixin class that should be inherited along with base_response_item by
+    """A mixin class that should be inherited along with base_response_item by
     all classes that want to collect keyboard responses.
     """
     def prepare_response_func(self):
         """See base_response_item."""
         self._keyboard = Keyboard(self.experiment, timeout=self._timeout,
                                   keylist=self._allowed_responses)
-        if self.var.get(u'event_type', default=u'keypress') == u'keypress':
+        if self.var.get('event_type', default='keypress') == 'keypress':
             return self._keyboard.get_key
-        if self.var.event_type == u'keyrelease':
+        if self.var.event_type == 'keyrelease':
             return self._keyboard.get_key_release
         raise InvalidValue(f'event_type should be "keypress" or "keyrelease", '
                            f'not {self.var.event_type}')
@@ -41,23 +39,23 @@ class KeyboardResponseMixin:
 
 class KeyboardResponse(KeyboardResponseMixin, BaseResponseItem):
 
-    r"""An item for collecting keyboard responses."""
-    description = u'Collects keyboard responses'
+    """An item for collecting keyboard responses."""
+    description = 'Collects keyboard responses'
     process_feedback = True
 
     def reset(self):
         """See item."""
-        self.var.flush = u'yes'
-        self.var.timeout = u'infinite'
-        self.var.duration = u'keypress'
-        self.var.event_type = u'keypress'
-        self.var.unset(u'allowed_responses')
-        self.var.unset(u'correct_response')
+        self.var.flush = 'yes'
+        self.var.timeout = 'infinite'
+        self.var.duration = 'keypress'
+        self.var.event_type = 'keypress'
+        self.var.unset('allowed_responses')
+        self.var.unset('correct_response')
 
     def prepare(self):
         """See item."""
         super().prepare()
-        self._flush = self.var.flush == u'yes'
+        self._flush = self.var.flush == 'yes'
 
     def response_matches(self, test, ref):
         """See base_response_item."""

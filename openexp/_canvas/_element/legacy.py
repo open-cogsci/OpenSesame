@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 
 
 class LegacyElement:
 
-    r"""Together with Element, LegacyElement is the base object for all legacy
+    """Together with Element, LegacyElement is the base object for all legacy
     sketchpad elements.
     """
     @property
@@ -37,7 +34,7 @@ class LegacyElement:
         # We reinstantiate the Element from scratch, to avoid having to
         # deep-copy anything
         properties = {
-            key: val.colorspec if hasattr(val, u'colorspec') else val
+            key: val.colorspec if hasattr(val, 'colorspec') else val
             for key, val in self._properties.items()
         }
         return self.__class__(canvas, **properties)

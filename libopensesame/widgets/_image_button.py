@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,13 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.widgets._image import ImageWidget
 
 
 class ImageButton(ImageWidget):
 
-    r"""The image_button widget is a clickable image.
+    """The image_button widget is a clickable image.
 
     __Example (OpenSesame
     script):__
@@ -49,7 +46,7 @@ class ImageButton(ImageWidget):
     """
     def __init__(self, form, path=None, adjust=True, frame=False, image_id=None,
                  var=None):
-        r"""Constructor to create a new `ImageButton` object. You do not
+        """Constructor to create a new `ImageButton` object. You do not
         generally call this constructor directly, but use the
         `ImageButton()`
         factory function, which is described here:
@@ -77,12 +74,12 @@ class ImageButton(ImageWidget):
         """
         ImageWidget.__init__(self, form, path, adjust=adjust, frame=frame)
         self.image_id = path if image_id is None else image_id
-        self.type = u'image_button'
+        self.type = 'image_button'
         self.var = var
         self.set_var(False)
 
     def on_mouse_click(self, pos):
-        r"""Is called whenever the user clicks on the widget. Returns the
+        """Is called whenever the user clicks on the widget. Returns the
         image_id or the path to the image if no image_id has been specified.
 
         Parameters

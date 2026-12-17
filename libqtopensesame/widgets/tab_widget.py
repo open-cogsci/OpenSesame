@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from openexp import resources
 from libopensesame import metadata, misc
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
@@ -24,7 +21,7 @@ from libqtopensesame.misc.config import cfg
 from libqtopensesame.widgets.tab_bar import TabBar
 from qtpy import QtGui, QtWidgets, QtCore
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'tab_widget', category=u'core')
+_ = translation_context('tab_widget', category='core')
 
 # Determines how many tabs are kept active and automatically switched back to
 # when the current tab is closed.
@@ -38,7 +35,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
     tab_inserted = QtCore.Signal(int)
 
     def __init__(self, parent=None):
-        r"""Constructor
+        """Constructor
 
         Parameters
         ----------
@@ -69,14 +66,14 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         self._tab_stack = []
 
     def switch_prev(self):
-        r"""Switches to the previous tab."""
+        """Switches to the previous tab."""
         i = self.currentIndex() - 1
         if i < 0:
             i = self.count() - 1
         self.setCurrentIndex(i)
 
     def switch_next(self):
-        r"""Switches to the next tab."""
+        """Switches to the next tab."""
         i = self.currentIndex() + 1
         if i >= self.count():
             i = 0
@@ -91,7 +88,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         self.main_window.ui.action_close_current_tab.setVisible(count > 0)
 
     def tabRemoved(self, i):
-        r"""Overridden to emit the tab_removed signal when a tab has been
+        """Overridden to emit the tab_removed signal when a tab has been
         removed.
         """
         QtWidgets.QTabWidget.tabRemoved(self, i)
@@ -99,7 +96,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         self._update_actions()
 
     def tabInserted(self, i):
-        r"""Overridden to emit the tab_removed signal when a tab has been
+        """Overridden to emit the tab_removed signal when a tab has been
         removed.
         """
         QtWidgets.QTabWidget.tabInserted(self, i)
@@ -107,7 +104,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         self._update_actions()
 
     def add(self, widget, icon, name, switch=True):
-        r"""Open a tab, or switches to it if the tab already exists.
+        """Open a tab, or switches to it if the tab already exists.
 
         Parameters
         ----------
@@ -142,7 +139,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
             self.setCurrentIndex(index)
 
     def remove(self, widget):
-        r"""Removes the tab with a given widget in it.
+        """Removes the tab with a given widget in it.
 
         Parameters
         ----------
@@ -154,7 +151,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
             self.removeTab(index)
 
     def set_icon(self, widget, icon):
-        r"""Sets the icon for a tab with a specific widget.
+        """Sets the icon for a tab with a specific widget.
 
         Parameters
         ----------
@@ -168,7 +165,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
             self.setTabIcon(index, self.theme.qicon(icon))
 
     def close_all(self, dummy=None, avoid_empty=True):
-        r"""Closes all tabs.
+        """Closes all tabs.
 
         Parameters
         ----------
@@ -182,7 +179,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
             self.open_general()
 
     def close_current(self, dummy=None, avoid_empty=True):
-        r"""Closes the current tab.
+        """Closes the current tab.
 
         Parameters
         ----------
@@ -217,7 +214,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         """
         for i in range(self.count()):
             w = self.widget(i)
-            if (hasattr(w, u"tab_name") and w.tab_name == tab_name) or \
+            if (hasattr(w, "tab_name") and w.tab_name == tab_name) or \
                     (hasattr(w, tab_name)):
                 return i
         return None
@@ -234,7 +231,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         """
         for i in range(self.count()):
             w = self.widget(i)
-            if (hasattr(w, u"__edit_item__") and w.__edit_item__ == item):
+            if (hasattr(w, "__edit_item__") and w.__edit_item__ == item):
                 return i
         return None
 
@@ -246,7 +243,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
                 type:	[str, NoneType]
         """
         w = self.currentWidget()
-        if hasattr(w, u'__item__'):
+        if hasattr(w, '__item__'):
             return w.__item__
         return None
 
@@ -275,10 +272,10 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         from libqtopensesame.widgets import webbrowser
         browser = webbrowser.webbrowser(self.main_window)
         browser.load(url)
-        self.add(browser, u"applications-internet", _(u'Help'))
+        self.add(browser, "applications-internet", _('Help'))
 
     def open_help(self, item):
-        r"""Opens a help tab for the specified item. Looks for a file called
+        """Opens a help tab for the specified item. Looks for a file called
         [item].html or [item].md in the resources folder.
 
         Parameters
@@ -297,57 +294,57 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
 
     def open_backend_settings(self):
         """Opens the backend settings"""
-        if self.switch(u'__backend_settings__'):
+        if self.switch('__backend_settings__'):
             return
         from libqtopensesame.widgets.backend_settings import backend_settings
-        self.add(backend_settings(self.main_window), u'backend',
-                 _(u'Back-end settings'))
+        self.add(backend_settings(self.main_window), 'backend',
+                 _('Back-end settings'))
 
     def open_forum(self):
         """Open osdoc.cogsci.nl"""
-        self.open_browser(u'http://forum.cogsci.nl')
+        self.open_browser('http://forum.cogsci.nl')
 
     def open_general(self):
         """Opens the general tab"""
-        if self.switch(u'__general_properties__'):
+        if self.switch('__general_properties__'):
             return
         from libqtopensesame.widgets.general_properties import general_properties
         w = general_properties(self.main_window)
-        self.add(w, u'experiment', _(u'General properties'))
+        self.add(w, 'experiment', _('General properties'))
 
     def open_general_script(self):
         """Opens the general script editor"""
-        if self.switch(u'__general_script__'):
+        if self.switch('__general_script__'):
             return
         from libqtopensesame.widgets.general_script_editor import \
             general_script_editor
-        self.add(general_script_editor(self.main_window), u'utilities-terminal',
-                 _(u'General script editor'))
+        self.add(general_script_editor(self.main_window), 'utilities-terminal',
+                 _('General script editor'))
 
-    def open_osdoc(self, url=u''):
-        r"""Open a page on osdoc.cogsci.nl."""
+    def open_osdoc(self, url=''):
+        """Open a page on osdoc.cogsci.nl."""
         misc.open_url(
-            u'http://osdoc.cogsci.nl/%s/%s' % (metadata.main_version, url)
+            'http://osdoc.cogsci.nl/%s/%s' % (metadata.main_version, url)
         )
 
     def open_stdout_help(self):
         """Open the debug window help tab"""
-        self.open_osdoc(u'manual/interface')
+        self.open_osdoc('manual/interface')
 
     def open_unused(self):
         """Opens the unused tab"""
-        if self.switch(u'__unused__'):
+        if self.switch('__unused__'):
             return
         from libqtopensesame.widgets.unused_widget import unused_widget
         w = unused_widget(self.main_window)
-        self.add(w, u'unused', _(u'Unused items'))
+        self.add(w, 'unused', _('Unused items'))
 
     def open_preferences(self):
         """Open the preferences tab"""
         from libqtopensesame.widgets import preferences_widget
-        if not self.switch(u"__preferences__"):
+        if not self.switch("__preferences__"):
             self.add(preferences_widget.preferences_widget(self.main_window),
-                     u"options", _(u"Preferences"))
+                     "options", _("Preferences"))
 
     def switch(self, tab_name):
         """
@@ -389,14 +386,14 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         if cfg.onetabmode:
             self.close_other()
         w = self.currentWidget()
-        if hasattr(w, u'on_activate'):
+        if hasattr(w, 'on_activate'):
             w.on_activate()
         self.currentChanged.connect(self.index_changed)
         self._update_actions()
 
-    def open_markdown(self, md, icon=u'dialog-information',
-                      title=u'Attention!', url=None, tmpl=None):
-        r"""Opens a Markdown-formatted tab.
+    def open_markdown(self, md, icon='dialog-information',
+                      title='Attention!', url=None, tmpl=None):
+        """Opens a Markdown-formatted tab.
 
         Parameters
         ----------
@@ -413,14 +410,14 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         """
         from libqtopensesame.widgets.webbrowser import webbrowser
         wb = webbrowser(self.main_window)
-        if md.endswith(u'.md'):
+        if md.endswith('.md'):
             wb.load(md, tmpl=tmpl)
         else:
             wb.load_markdown(md, url=url, tmpl=tmpl)
         self.main_window.tabwidget.add(wb, icon, title)
 
     def focus(self):
-        r"""Properly give focus to the current widget (if any)."""
+        """Properly give focus to the current widget (if any)."""
         item = self.current_item()
         if item is None:
             return

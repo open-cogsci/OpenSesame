@@ -1,5 +1,3 @@
-# coding=utf-8
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import pygame
 from openexp._canvas import canvas
 from openexp._canvas._gabor.gabor import Gabor
@@ -38,6 +35,6 @@ class Legacy(LegacyElement, Gabor):
             self.col2,
             self.bgmode
         )
-        surface = pygame.image.fromstring(im.tobytes(), im.size, u'RGB')
+        surface = pygame.image.fromstring(im.tobytes(), im.size, 'RGB')
         x, y = self.to_xy(self.x, self.y)
         self.surface.blit(surface, (x - 0.5 * self.size, y - 0.5 * self.size))

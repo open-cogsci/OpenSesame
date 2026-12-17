@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from collections import OrderedDict
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import OSException, InvalidValue
@@ -35,36 +32,36 @@ _old_gamma = None
 
 class Psycho(Canvas, PsychoCoordinates):
 
-    r"""This is a canvas backend built on top of PsychoPy (with Pyglet). For
+    """This is a canvas backend built on top of PsychoPy (with Pyglet). For
     function specifications and docstrings, see `openexp._canvas.canvas`.
     """
     # The settings variable is used by the GUI to provide a list of back-end
     # settings
     settings = {
-        u'psychopy_waitblanking': {
-            u'name': u'Wait for blanking',
-            u'description': u'Block until the display has been shown',
-            u'default': u'yes'
+        'psychopy_waitblanking': {
+            'name': 'Wait for blanking',
+            'description': 'Block until the display has been shown',
+            'default': 'yes'
         },
-        u'psychopy_monitor': {
-            u'name': u'Monitor',
-            u'description': u'Virtual monitor',
-            u'default': u'testMonitor'
+        'psychopy_monitor': {
+            'name': 'Monitor',
+            'description': 'Virtual monitor',
+            'default': 'testMonitor'
         },
-        u"psychopy_screen": {
-            u"name": u"Screen",
-            u"description": u"The physical screen that is used",
-            u"default": 0,
+        "psychopy_screen": {
+            "name": "Screen",
+            "description": "The physical screen that is used",
+            "default": 0,
         },
-        u"psychopy_gamma": {
-            u"name": u"Gamma",
-            u"description": u"Display gamma value display",
-            u"default": u"unchanged",
+        "psychopy_gamma": {
+            "name": "Gamma",
+            "description": "Display gamma value display",
+            "default": "unchanged",
         },
-        u'psychopy_suppress_warnings': {
-            u'name': u'Suppress warnings',
-            u'description': u'Set PsychoPy logging level to "critical"',
-            u'default': u'yes',
+        'psychopy_suppress_warnings': {
+            'name': 'Suppress warnings',
+            'description': 'Set PsychoPy logging level to "critical"',
+            'default': 'yes',
         }
     }
 
@@ -84,13 +81,13 @@ class Psycho(Canvas, PsychoCoordinates):
     def set_config(self, **cfg):
 
         Canvas.set_config(self, **cfg)
-        if u'background_color' in cfg and hasattr(self, u'_elements'):
+        if 'background_color' in cfg and hasattr(self, '_elements'):
             self._set_background()
 
     def lower_to_bottom(self, element):
 
         Canvas.lower_to_bottom(self, element)
-        Canvas.lower_to_bottom(self, u'__background__')
+        Canvas.lower_to_bottom(self, '__background__')
 
     def show(self):
 
@@ -105,18 +102,18 @@ class Psycho(Canvas, PsychoCoordinates):
 
     def _set_background(self):
 
-        if u'__background__' in self:
+        if '__background__' in self:
             del self['__background__']
         self['__background__'] = Rect(
             self.left, self.top, self.width, self.height,
             color=self.background_color.colorspec, fill=True
         )
-        Canvas.lower_to_bottom(self, u'__background__')
+        Canvas.lower_to_bottom(self, '__background__')
 
     def __iter__(self):
 
         for name, stim in self._elements.items():
-            if name == u'__background__':
+            if name == '__background__':
                 continue
             yield name, stim
 
@@ -137,41 +134,41 @@ class Psycho(Canvas, PsychoCoordinates):
         
         _experiment = experiment
         # Set the PsychoPy monitor, default to testMonitor
-        monitor = experiment.var.get(u'psychopy_monitor', u'testMonitor')
-        waitblanking = experiment.var.get(u'psychopy_waitblanking', u'yes',
-                                          [u'yes', u'no']) == u'yes'
-        screen = experiment.var.get(u'psychopy_screen', 0)
+        monitor = experiment.var.get('psychopy_monitor', 'testMonitor')
+        waitblanking = experiment.var.get('psychopy_waitblanking', 'yes',
+                                          ['yes', 'no']) == 'yes'
+        screen = experiment.var.get('psychopy_screen', 0)
         # Print some information to the debug window
-        oslogger.info(u'waitblanking = %s' % waitblanking)
-        oslogger.info(u'monitor = %s' % monitor)
-        oslogger.info(u'screen = %s' % screen)
+        oslogger.info('waitblanking = %s' % waitblanking)
+        oslogger.info('monitor = %s' % monitor)
+        oslogger.info('screen = %s' % screen)
         # Initialize the PsychoPy window and set various functions
         experiment.window = visual.Window(
             experiment.resolution(),
             screen=screen,
             waitBlanking=waitblanking,
-            fullscr=experiment.var.fullscreen == u'yes',
+            fullscr=experiment.var.fullscreen == 'yes',
             monitor=monitor,
-            units=u'pix',
+            units='pix',
             color=Color(experiment, experiment.var.background).backend_color,
-            winType=u'pyglet',
+            winType='pyglet',
             allowStencil=True
         )
         event.Mouse(visible=False, win=experiment.window)
         experiment.window.winHandle.set_caption(
-            u'OpenSesame (PsychoPy backend)')
+            'OpenSesame (PsychoPy backend)')
         # Set Gamma value if specified
-        gamma = experiment.var.get(u'psychopy_gamma', u'unchanged')
+        gamma = experiment.var.get('psychopy_gamma', 'unchanged')
         if type(gamma) in (int, float) and gamma > 0:
             _old_gamma = experiment.window.gamma
             experiment.window.setGamma(gamma)
-        elif gamma != u'unchanged':
+        elif gamma != 'unchanged':
             raise InvalidValue(
-                u'Gamma should be a positive numeric value or "unchanged"')
+                'Gamma should be a positive numeric value or "unchanged"')
         core.quit = _psychopy_clean_quit
         # Optionally change the logging level to avoid a lot of warnings in the
         # debug window
-        if experiment.var.get(u'psychopy_suppress_warnings', u'yes'):
+        if experiment.var.get('psychopy_suppress_warnings', 'yes'):
             logging.console.setLevel(logging.CRITICAL)
 
     @staticmethod
@@ -187,36 +184,17 @@ class Psycho(Canvas, PsychoCoordinates):
             experiment.window.close()
         except:
             oslogger.error(
-                u'An error occurred while closing the PsychoPy window.',
+                'An error occurred while closing the PsychoPy window.',
             )
 
 
-def _get_arg_names(callable):
-    """A hack to make json_tricks work on Python 2, after some unknown module
-    has injected getfullargspec into inspect.
-    """
-    from functools import partial
-    from logging import warn
-    from sys import version_info
-    from inspect import getargspec
-
-    if type(callable) == partial and version_info[0] == 2:
-        if not hasattr(get_arg_names, '__warned_partial_argspec'):
-            get_arg_names.__warned_partial_argspec = True
-            warn("'functools.partial' and 'inspect.getargspec' are not compatible in this Python version; "
-                 "ignoring the 'partial' wrapper when inspecting arguments of {}, which can lead to problems".format(callable))
-        return set(getargspec(callable.func).args)
-    argspec = getargspec(callable)
-    return set(argspec.args)
-
-
 def _psychopy_clean_quit():
-    r"""When PsychoPy encounters an error, it does a sys.exit() which is not
+    """When PsychoPy encounters an error, it does a sys.exit() which is not
     what we want, because it closes OpenSesame altogether. Instead, we nicely
     inform the user that PsychoPy has signalled an error.
     """
     raise OSException(
-        u'PsychoPy encountered an error and aborted the program. See the debug window for PsychoPy error messages.')
+        'PsychoPy encountered an error and aborted the program. See the debug window for PsychoPy error messages.')
 
 
 # Non PEP-8 alias for backwards compatibility

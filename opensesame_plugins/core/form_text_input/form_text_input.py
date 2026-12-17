@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,10 +14,9 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from ..form_base.form_base import FormBase
 
-default_script = u"""
+default_script = """
 set form_question 'Your question'
 set form_title Title
 set form_var response
@@ -33,14 +30,14 @@ widget 0 2 1 1 text_input return_accepts=yes focus=yes var={form_var} stub=""
 
 class FormTextInput(FormBase):
 
-    initial_view = u'controls'
+    initial_view = 'controls'
 
     def __init__(self, name, experiment, string=None):
-        if string is None or string.strip() == u'':
+        if string is None or string.strip() == '':
             string = default_script
         super().__init__(name, experiment, string)
 
     def var_info(self):
         return super().var_info() + \
-            [(self.var.get(u'form_var', _eval=False, default=u''),
-             u'[Depends on response]')]
+            [(self.var.get('form_var', _eval=False, default=''),
+             '[Depends on response]')]

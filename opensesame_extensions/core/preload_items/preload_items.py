@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,7 +14,6 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 import time
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.extensions import BaseExtension
@@ -77,11 +74,11 @@ class PreloadItems(BaseExtension):
             if item.container_widget is not None:
                 continue
             t = time.time()
-            self.extension_manager.fire(u'notify_suspend')
+            self.extension_manager.fire('notify_suspend')
             item.init_edit_widget()
             item.edit_widget()
             item.first_refresh = True
-            self.extension_manager.fire(u'notify_resume')
+            self.extension_manager.fire('notify_resume')
             oslogger.debug('preloaded {} in {:.2f} ms\n'.format(
                 name,
                 1000 * (time.time() - t))

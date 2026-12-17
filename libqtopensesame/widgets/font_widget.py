@@ -1,5 +1,3 @@
-# -*- coding:utf-8 -*-
-
 """
 This file is part of OpenSesame.
 
@@ -16,12 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.py3compat import *
 from libopensesame.misc import yes_no_to_bool
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.translate import translation_context
-_ = translation_context(u'font_widget', category=u'core')
+_ = translation_context('font_widget', category='core')
 
 
 class FontWidgetBase(BaseWidget):
@@ -29,9 +26,9 @@ class FontWidgetBase(BaseWidget):
     """A font selection widget"""
     max_size = 64
     font_list = [
-        u'mono', u'sans', u'serif', u'arabic',
-        u'chinese-japanese-korean', u'hebrew', u'hindi',
-        _(u'other ...')
+        'mono', 'sans', 'serif', 'arabic',
+        'chinese-japanese-korean', 'hebrew', 'hindi',
+        _('other ...')
     ]
 
     font_changed = QtCore.Signal(['QString', int, bool, bool])
@@ -67,8 +64,8 @@ class FontWidgetBase(BaseWidget):
         dialog if the user has selected 'other ...'
         """
         if self.ui.combobox_family.currentText() == _(
-                u'other ...',
-                context=u'font_widget'
+                'other ...',
+                context='font_widget'
         ):
             font, ok = QtWidgets.QFontDialog.getFont(
                 self.get_font(),
@@ -78,7 +75,7 @@ class FontWidgetBase(BaseWidget):
                 self.family = str(font.family())
             else:
                 self.family = self.experiment.var.get(
-                    u'font_family',
+                    'font_family',
                     _eval=False
                 )
             self.update_family_combobox()
@@ -98,7 +95,7 @@ class FontWidgetBase(BaseWidget):
         return font
 
     def set_font(self, family=None, italic=None, bold=None, size=None):
-        r"""Sets the widget to the specified font. For keywords, see
+        """Sets the widget to the specified font. For keywords, see
         initialize().
         """
         self.initialize(
@@ -118,7 +115,7 @@ class FontWidgetBase(BaseWidget):
             size=None,
             parent=None
     ):
-        r"""Initializes the widget.
+        """Initializes the widget.
 
         The controls are set to the specified (or default) font, without
         emitting font_changed: the signal reports user edits, and emitting it
@@ -151,18 +148,18 @@ class FontWidgetBase(BaseWidget):
             self._updating = False
 
     def _initialize(self, experiment, family, italic, bold, size):
-        r"""Sets the controls (see initialize for the parameters). Runs with
+        """Sets the controls (see initialize for the parameters). Runs with
         _updating set, so that the control changes are not reported as user
         edits."""
-        self.family = experiment.var.get(u'font_family', _eval=False) \
+        self.family = experiment.var.get('font_family', _eval=False) \
             if family is None else family
         self.italic = yes_no_to_bool(
-            experiment.var.get(u'font_italic', _eval=False)) \
+            experiment.var.get('font_italic', _eval=False)) \
             if italic is None else italic
         self.bold = yes_no_to_bool(
-            experiment.var.get(u'font_bold', _eval=False)) \
+            experiment.var.get('font_bold', _eval=False)) \
             if bold is None else bold
-        self.size = experiment.var.get(u'font_size', _eval=False) \
+        self.size = experiment.var.get('font_size', _eval=False) \
             if size is None else size
         if not isinstance(self.size, int) or self.size <= 0:
             self.size = 18
@@ -173,11 +170,11 @@ class FontWidgetBase(BaseWidget):
         self.ui.label_example.setFont(self.get_font())
 
     def _connect(self):
-        r"""Connects the controls to their handlers. This is done at most once,
+        """Connects the controls to their handlers. This is done at most once,
         so that initialize() can be called repeatedly (for example when the
         widget shows the font of a different element) without stacking
         connections."""
-        if getattr(self, u'_connected', False):
+        if getattr(self, '_connected', False):
             return
         self._connected = True
         self.ui.combobox_family.activated.connect(self.apply_family)
@@ -210,7 +207,7 @@ class FontWidgetHorizontal(FontWidgetBase):
         """
         self._updating = False
         self._connected = False
-        super().__init__(parent, ui=u'widgets.font_widget_horizontal')
+        super().__init__(parent, ui='widgets.font_widget_horizontal')
 
 
 class FontWidget(FontWidgetBase):
@@ -227,7 +224,7 @@ class FontWidget(FontWidgetBase):
         """
         self._updating = False
         self._connected = False
-        super().__init__(parent, ui=u'widgets.font_widget')
+        super().__init__(parent, ui='widgets.font_widget')
 
 
 # Alias for backwards compatibility
