@@ -36,8 +36,19 @@ class FontWidgetBase(BaseWidget):
 
     font_changed = QtCore.Signal(['QString', int, bool, bool])
 
-    def _apply(self):
-        """Applies the controls."""
+    def _apply(self, *_args):
+        """Applies the controls.
+
+        The optional argument is the `checked` state that QCheckBox.clicked
+        passes; it is accepted and ignored, so that the same slot can be
+        connected to clicked() as well as to editingFinished().
+        """
+        if self._updating:
+            # The controls are being set programmatically (see initialize),
+            # not by the user. QCheckBox.setChecked() emits toggled(), which
+            # some styles route through clicked(), and that must not be
+            # reported as a user edit.
+            return
         self.family = self.ui.combobox_family.currentText()
         self.size = self.ui.spinbox_size.value()
         self.italic = self.ui.checkbox_italic.isChecked()
@@ -90,10 +101,6 @@ class FontWidgetBase(BaseWidget):
         r"""Sets the widget to the specified font. For keywords, see
         initialize().
         """
-        self.ui.combobox_family.activated.disconnect()
-        self.ui.checkbox_italic.clicked.disconnect()
-        self.ui.checkbox_bold.clicked.disconnect()
-        self.ui.spinbox_size.editingFinished.disconnect()
         self.initialize(
             family=family,
             italic=italic,
@@ -113,6 +120,11 @@ class FontWidgetBase(BaseWidget):
     ):
         r"""Initializes the widget.
 
+        The controls are set to the specified (or default) font, without
+        emitting font_changed: the signal reports user edits, and emitting it
+        here would write the default font back over the font that is being
+        displayed.
+
         Parameters
         ----------
         experiment
@@ -131,6 +143,17 @@ class FontWidgetBase(BaseWidget):
         self._parent = parent if parent is not None else self.main_window
         if experiment is None:
             experiment = self.experiment
+        self._connect()
+        self._updating = True
+        try:
+            self._initialize(experiment, family, italic, bold, size)
+        finally:
+            self._updating = False
+
+    def _initialize(self, experiment, family, italic, bold, size):
+        r"""Sets the controls (see initialize for the parameters). Runs with
+        _updating set, so that the control changes are not reported as user
+        edits."""
         self.family = experiment.var.get(u'font_family', _eval=False) \
             if family is None else family
         self.italic = yes_no_to_bool(
@@ -143,14 +166,20 @@ class FontWidgetBase(BaseWidget):
             if size is None else size
         if not isinstance(self.size, int) or self.size <= 0:
             self.size = 18
-        if self.ui.combobox_family.findText(self.family) < 0:
-            self.ui.combobox_family.addItem(self.family)
-        self.ui.combobox_family.setCurrentIndex(
-            self.ui.combobox_family.findText(self.family))
+        self.update_family_combobox()
         self.ui.checkbox_italic.setChecked(self.italic)
         self.ui.checkbox_bold.setChecked(self.bold)
         self.ui.spinbox_size.setValue(self.size)
-        self._apply()
+        self.ui.label_example.setFont(self.get_font())
+
+    def _connect(self):
+        r"""Connects the controls to their handlers. This is done at most once,
+        so that initialize() can be called repeatedly (for example when the
+        widget shows the font of a different element) without stacking
+        connections."""
+        if getattr(self, u'_connected', False):
+            return
+        self._connected = True
         self.ui.combobox_family.activated.connect(self.apply_family)
         self.ui.checkbox_italic.clicked.connect(self._apply)
         self.ui.checkbox_bold.clicked.connect(self._apply)
@@ -158,7 +187,6 @@ class FontWidgetBase(BaseWidget):
 
     def update_family_combobox(self):
         """Updates the family combobox to include a custom font."""
-        self.ui.combobox_family.activated.disconnect()
         self.ui.combobox_family.clear()
         l = self.font_list[:]
         if self.family not in l:
@@ -166,7 +194,6 @@ class FontWidgetBase(BaseWidget):
         self.ui.combobox_family.insertItems(0, l)
         self.ui.combobox_family.setCurrentIndex(
             self.ui.combobox_family.findText(self.family))
-        self.ui.combobox_family.activated.connect(self.apply_family)
 
 
 class FontWidgetHorizontal(FontWidgetBase):
@@ -181,6 +208,8 @@ class FontWidgetHorizontal(FontWidgetBase):
         Keywords arguments:
         parent		--	The parent QWidget. (default=None)
         """
+        self._updating = False
+        self._connected = False
         super().__init__(parent, ui=u'widgets.font_widget_horizontal')
 
 
@@ -196,6 +225,8 @@ class FontWidget(FontWidgetBase):
         Keywords arguments:
         parent		--	The parent QWidget. (default=None)
         """
+        self._updating = False
+        self._connected = False
         super().__init__(parent, ui=u'widgets.font_widget')
 
 

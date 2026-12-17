@@ -17,39 +17,47 @@ You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.py3compat import *
-from libqtopensesame.dialogs.gabor_settings import GaborSettings
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Gabor as GaborRuntime
+from libqtopensesame.widgets.sketchpad_inspector import (
+    Property, ENV_OPTIONS, BG_OPTIONS
+)
+from libqtopensesame.misc.translate import translation_context
+_ = translation_context(u'sketchpad', category=u'item')
 
 
 class Gabor(BaseElement, GaborRuntime):
 
-    r"""A gabor element.
-    See base_element for docstrings and function
-    descriptions.
-    """
-    def show_edit_dialog(self):
-        r"""The show-edit dialog for the gabor shows the settings dialog."""
-        d = GaborSettings(self.sketchpad._edit_widget)
-        d.set_properties(self.properties)
-        properties = d.get_properties()
-        if properties is None:
-            return
-        self.properties.update(properties)
-        self.sketchpad.draw()
+    EDITABLE_PROPERTIES = [
+        Property(u'name', _(u'Name'), str),
+        Property(u'show_if', _(u'Show if'), str,
+                 widget=u'condition'),
+        Property(u'x', _(u'X'), int, suffix=u' px'),
+        Property(u'y', _(u'Y'), int, suffix=u' px'),
+        Property(u'orient', _(u'Orientation'), float,
+                 suffix=u'°'),
+        Property(u'freq', _(u'Frequency'), float),
+        Property(u'env', _(u'Envelope'), str,
+                 widget=u'choice', options=ENV_OPTIONS),
+        Property(u'size', _(u'Size'), int, min=1,
+                 suffix=u' px'),
+        Property(u'stdev', _(u'Standard deviation'), float),
+        Property(u'phase', _(u'Phase'), float),
+        Property(u'color1', _(u'Color 1'), str,
+                 widget=u'color'),
+        Property(u'color2', _(u'Color 2'), str,
+                 widget=u'color'),
+        Property(u'bgmode', _(u'Background'), str,
+                 widget=u'choice', options=BG_OPTIONS),
+    ]
 
     @classmethod
     def mouse_press(cls, sketchpad, pos):
-
-        d = GaborSettings(sketchpad._edit_widget)
-        properties = d.get_properties()
-        if properties is None:
-            return
-        properties.update({
-            u'x':			pos[0],
-            u'y':			pos[1],
-            u'show_if': 	sketchpad.current_show_if()
-        })
+        properties = {
+            'x': pos[0],
+            'y': pos[1],
+            'show_if': 	sketchpad.current_show_if()
+        }
         return Gabor(sketchpad, properties=properties)
 
 

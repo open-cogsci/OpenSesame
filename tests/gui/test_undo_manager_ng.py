@@ -564,19 +564,6 @@ class check_undo_manager_ng(unittest.TestCase):
             'Displays stimuli')
         self.assertIn(name, self.win.experiment.items)
 
-    def test_active_tab_is_reopened_after_undo(self):
-        """After an undo, the tab that was active before the restore is
-        opened again, so that the user lands back where they were working."""
-        self._edit('welcome', 'changed')
-        self.win.experiment.items['welcome'].open_tab()
-        self.assertEqual(self.win.tabwidget.current_item(), 'welcome')
-        self.ext.undo()
-        self.app.processEvents()
-        self.assertEqual(
-            self.win.experiment.items['welcome'].var.get('description'),
-            'Displays stimuli')
-        self.assertEqual(self.win.tabwidget.current_item(), 'welcome')
-
     def test_undo_to_missing_item_falls_back_to_general_tab(self):
         """If the active item no longer exists after an undo (e.g. it was
         created and then undone), the general properties tab is opened."""

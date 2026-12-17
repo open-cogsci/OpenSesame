@@ -21,9 +21,28 @@ from libopensesame.py3compat import *
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Circle as CircleRuntime
+from libqtopensesame.widgets.sketchpad_inspector import Property
+from libqtopensesame.misc.translate import translation_context
+_ = translation_context(u'sketchpad', category=u'item')
 
 
 class Circle(BaseElement, CircleRuntime):
+
+    EDITABLE_PROPERTIES = [
+        Property(u'name', _(u'Name'), str),
+        Property(u'show_if', _(u'Show if'), str,
+                 widget=u'condition'),
+        Property(u'x', _(u'X'), int, suffix=u' px'),
+        Property(u'y', _(u'Y'), int, suffix=u' px'),
+        Property(u'r', _(u'Radius'), int, min=1,
+                 suffix=u' px'),
+        Property(u'color', _(u'Color'), str,
+                 widget=u'color'),
+        Property(u'penwidth', _(u'Penwidth'), int, min=1,
+                 suffix=u' px'),
+        Property(u'fill', _(u'Fill'), bool),
+    ]
+
 
     pos_start = None
     preview = None

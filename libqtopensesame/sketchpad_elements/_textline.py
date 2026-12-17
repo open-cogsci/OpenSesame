@@ -20,6 +20,7 @@ import os
 from libopensesame.py3compat import *
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Textline as TextlineRuntime
+from libqtopensesame.widgets.sketchpad_inspector import Property
 from libqtopensesame.dialogs.text_input import TextInput
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.translate import translation_context
@@ -28,33 +29,32 @@ _ = translation_context(u'sketchpad', category=u'item')
 
 class Textline(BaseElement, TextlineRuntime):
 
+    EDITABLE_PROPERTIES = [
+        Property(u'name', _(u'Name'), str),
+        Property(u'show_if', _(u'Show if'), str,
+                 widget=u'condition'),
+        Property(u'x', _(u'X'), int, suffix=u' px'),
+        Property(u'y', _(u'Y'), int, suffix=u' px'),
+        Property(u'text', _(u'Text'), str, widget=u'text'),
+        Property(u'font_family', _(u'Font'), str,
+                 widget=u'font'),
+        Property(u'html', _(u'Parse HTML'), bool),
+        Property(u'color', _(u'Color'), str,
+                 widget=u'color'),
+        Property(u'center', _(u'Center'), bool),
+    ]
+
+
     r"""A textline element.
     See base_element for docstrings and function
     descriptions.
     """
-    def show_edit_dialog(self):
-        r"""The show-edit dialog for the textline only edits the text, not the
-        full element script.
-        """
-        content = safe_decode(self.properties['text']).replace('<br />', '\n')
-        text = TextInput(self.main_window,
-                         msg=_('Please enter a text for the textline'),
-                         content=content).get_input()
-        if text is None:
-            return
-        self.properties[u'text'] = self.clean_text(text)
-        self.sketchpad.draw()
-
     @classmethod
     def mouse_press(cls, sketchpad, pos):
-        text = TextInput(sketchpad.main_window,
-                         msg=_('Enter text')).get_input()
-        if text is None:
-            return None
         properties = {
             u'x':			pos[0],
             u'y':			pos[1],
-            u'text':		cls.clean_text(text, escape=True),
+            u'text':		cls.clean_text(_(u'Text'), escape=True),
             u'color': 		sketchpad.current_color(),
             u'center': 		sketchpad.current_center(),
             u'font_family': sketchpad.current_font_family(),
@@ -64,6 +64,8 @@ class Textline(BaseElement, TextlineRuntime):
             u'html':		sketchpad.current_html(),
             u'show_if': 	sketchpad.current_show_if()
         }
+        # The text is edited in place right after the element has been placed
+        # (see SketchpadEditor._add_element), so no dialog is needed here.
         return Textline(sketchpad, properties=properties)
 
     @staticmethod

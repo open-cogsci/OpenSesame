@@ -82,6 +82,13 @@ DEFAULT_CONFIG = {
     'sketchpad_grid_opacity': 32,
     'sketchpad_preview_color': u'#00FF00',
     'sketchpad_preview_penwidth': 2,
+    'sketchpad_selection_color': u'#0099FF',
+    'sketchpad_handle_size': 8,
+    'sketchpad_handle_color': u'#FFFFFF',
+    'sketchpad_select_tolerance': 8,
+    'sketchpad_nudge_fast': 10,
+    'sketchpad_paste_offset': 16,
+    'sketchpad_splitter_state': b'',
     'mode': u'default',
     'locale': u'',
 }

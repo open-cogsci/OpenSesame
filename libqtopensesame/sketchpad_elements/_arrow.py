@@ -19,9 +19,31 @@ along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame.py3compat import *
 from libqtopensesame.sketchpad_elements._base_line_arrow import BaseLineArrow
 from libopensesame.sketchpad_elements import Arrow as ArrowRuntime
+from libqtopensesame.widgets.sketchpad_inspector import Property
+from libqtopensesame.misc.translate import translation_context
+_ = translation_context(u'sketchpad', category=u'item')
 
 
 class Arrow(BaseLineArrow, ArrowRuntime):
+
+    EDITABLE_PROPERTIES = [
+        Property(u'name', _(u'Name'), str),
+        Property(u'show_if', _(u'Show if'), str,
+                 widget=u'condition'),
+        Property(u'x1', _(u'X start'), int, suffix=u' px'),
+        Property(u'y1', _(u'Y start'), int, suffix=u' px'),
+        Property(u'x2', _(u'X end'), int, suffix=u' px'),
+        Property(u'y2', _(u'Y end'), int, suffix=u' px'),
+        Property(u'arrow_head_width', _(u'Head width'), int, min=1, suffix=u' px'),
+        Property(u'arrow_body_width', _(u'Body width'), float, min=0, max=1, suffix=u' prop'),
+        Property(u'arrow_body_length', _(u'Body length'), float, min=0, max=1, suffix=u' prop'),
+        Property(u'color', _(u'Color'), str,
+                 widget=u'color'),
+        Property(u'penwidth', _(u'Penwidth'), int, min=1,
+                 suffix=u' px'),
+        Property(u'fill', _(u'Fill'), bool),
+    ]
+
 
     r"""An arrow element.
     See base_element for docstrings and function

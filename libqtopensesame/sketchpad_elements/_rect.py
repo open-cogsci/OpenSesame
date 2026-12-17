@@ -21,6 +21,9 @@ from libqtopensesame.misc.config import cfg
 from libqtopensesame.sketchpad_elements._base_rect_ellipse import \
     BaseRectEllipse
 from libopensesame.sketchpad_elements import Rect as RectRuntime
+from libqtopensesame.widgets.sketchpad_inspector import Property
+from libqtopensesame.misc.translate import translation_context
+_ = translation_context(u'sketchpad', category=u'item')
 
 
 class Rect(BaseRectEllipse, RectRuntime):
@@ -29,6 +32,24 @@ class Rect(BaseRectEllipse, RectRuntime):
     See base_element for docstrings and function
     descriptions.
     """
+
+    EDITABLE_PROPERTIES = [
+        Property(u'name', _(u'Name'), str),
+        Property(u'show_if', _(u'Show if'), str,
+                 widget=u'condition'),
+        Property(u'x', _(u'X'), int, suffix=u' px'),
+        Property(u'y', _(u'Y'), int, suffix=u' px'),
+        Property(u'w', _(u'Width'), int, min=1,
+                 suffix=u' px'),
+        Property(u'h', _(u'Height'), int, min=1,
+                 suffix=u' px'),
+        Property(u'color', _(u'Color'), str,
+                 widget=u'color'),
+        Property(u'penwidth', _(u'Penwidth'), int, min=1,
+                 suffix=u' px'),
+        Property(u'fill', _(u'Fill'), bool),
+    ]
+
     @classmethod
     def mouse_press(cls, sketchpad, pos):
 

@@ -21,7 +21,6 @@ from libqtopensesame.misc.sketchpad_canvas import SketchpadCanvas
 from libqtopensesame.widgets.sketchpad_widget import SketchpadWidget
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame import sketchpad_elements
-from libqtopensesame.validators import DurationValidator
 
 
 class Feedpad:
@@ -36,10 +35,6 @@ class Feedpad:
         self.canvas = SketchpadCanvas(self)
         self.sketchpad_widget = SketchpadWidget(self)
         self.add_widget(self.sketchpad_widget)
-        self.auto_add_widget(self.sketchpad_widget.ui.edit_duration,
-                             u'duration')
-        self.sketchpad_widget.ui.edit_duration.setValidator(
-            DurationValidator(self))
         self.first_refresh = True
         self._lock = False
 
@@ -63,8 +58,12 @@ class Feedpad:
         return sketchpad_elements
 
     def set_focus(self):
-        r"""Allows the item to focus the most important widget."""
-        self.sketchpad_widget.ui.edit_duration.setFocus()
+        r"""Allows the item to focus the most important widget.
+
+        The sketchpad's settings are contextual (they depend on the selection
+        and the active tool), so there is no single control to focus. The
+        canvas receives focus when the user starts a mouse operation."""
+        pass
 
     def edit_widget(self):
         r"""Updates the widget."""
@@ -276,10 +275,6 @@ class Feedpad:
     @property
     def zoom_diff(self):
         return self.sketchpad_widget.zoom_diff
-
-    @property
-    def show_element_settings(self):
-        return self.sketchpad_widget.show_element_settings
 
     @property
     def select_pointer_tool(self):

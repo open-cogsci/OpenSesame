@@ -37,7 +37,6 @@ class Sketchpad(Feedpad, QtItem, SketchpadRuntime):
     def init_edit_widget(self):
         r"""Initializes the widget."""
         Feedpad.init_edit_widget(self)
-        self.sketchpad_widget.ui.widget_settings_reset_variables.hide()
 
 
 # Alias for backwards compatibility

@@ -22,7 +22,7 @@ from openexp._color.color import Color
 from openexp._canvas._richtext.richtext import RichText
 from openexp._canvas.canvas import Canvas
 from openexp._coordinates.coordinates import Coordinates
-from libqtopensesame.misc import drag_and_drop
+from libqtopensesame.widgets.sketchpad_editor import SketchpadEditor
 from libqtopensesame.misc.config import cfg
 from qtpy import QtWidgets, QtGui, QtCore
 from libqtopensesame.misc.translate import translation_context
@@ -56,6 +56,11 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
 
     r"""A partial implementation of a canvas, so that sketchpad elements can
     draw to the canvas just as in runtime.
+
+    Interaction (tools, selection, moving, resizing) is handled by the
+    SketchpadEditor, to which all mouse and keyboard events are forwarded. The
+    canvas itself only draws the background and grid, and implements the
+    canvas API that the elements use to draw themselves.
     """
     def __init__(self, sketchpad):
         r"""constructor.
@@ -71,34 +76,60 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         self.grid = 32
         super().__init__(self.sketchpad.main_window)
         self.indicator = None
+        self.editor = SketchpadEditor(sketchpad, self)
 
     @property
     def selected_element_tool(self):
 
-        return self.sketchpad.sketchpad_widget.selected_element_tool
+        return self.editor.tool
 
-    def dragMoveEvent(self, e):
-        r"""Accepts drag-moves to implement moving items.
+    def clear(self):
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
+        self.editor.detach_decorations()
+        # The elements keep a reference to their graphics item, which is
+        # deleted by clear(). These references are dropped first, so that no
+        # code can touch a deleted item (which would crash with a segfault
+        # rather than raise an exception).
+        for element in self.sketchpad.elements:
+            element.graphics_item = None
+        # Elements that are no longer part of the sketchpad (for example
+        # because they were just removed) are not in the list above, but may
+        # still be referenced by the editor, for example as the hover
+        # element. Their references are dropped too.
+        for element in self.editor.stale_elements():
+            element.graphics_item = None
+        super(sketchpad_canvas, self).clear()
+        self.notifications = []
+        self.elements = []
+        self.background_color = self.sketchpad.var.background
+        self.editor.refresh()
 
-        Parameters
-        ----------
-        e : QGraphicsSceneDragDropEvent
-        """
-        data = drag_and_drop.receive(e)
-        if data[u'type'] != u'sketchpad-element-move':
-            e.ignore()
-            return
-        ex, ey = self.cursor_pos(e, grid=True)
-        dx = ex-self.start_move_pos[0]
-        dy = ey-self.start_move_pos[1]
-        self.start_move_pos = ex, ey
-        if abs(dx) < self.grid and abs(dy) < self.grid:
+    # --- Event forwarding --------------------------------------------------
+
+    def mousePressEvent(self, e):
+        r"""Forwards mouse-press events to the editor."""
+        self.editor.mouse_press(e.scenePos(), e.modifiers(), e.button())
+
+    def mouseReleaseEvent(self, e):
+        r"""Forwards mouse-release events to the editor."""
+        self.editor.mouse_release(e.scenePos(), e.modifiers(), e.button())
+
+    def mouseMoveEvent(self, e):
+        r"""Forwards mouse-move events to the editor."""
+        self.editor.mouse_move(e.scenePos(), e.modifiers(), e.buttons())
+
+    def mouseDoubleClickEvent(self, e):
+        r"""Forwards mouse double-click events to the editor."""
+        self.editor.mouse_double_click(e.scenePos(), e.modifiers(), e.button())
+
+    def keyPressEvent(self, e):
+        r"""Forwards key-press events to the editor, and falls back to the
+        default QGraphicsScene behaviour if the editor does not handle the
+        key."""
+        if self.editor.key_press(e):
             e.accept()
             return
-        self.sketchpad.move_elements(self.sketchpad.selected_elements(),
-                                     dx=dx, dy=dy)
-        self.sketchpad.draw()
-        e.accept()
+        super(sketchpad_canvas, self).keyPressEvent(e)
 
     def wheelEvent(self, e):
         r"""Scrolls the graphics view based on a wheel event (i.e. mouse-scroll
@@ -106,190 +137,13 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
 
         Parameters
         ----------
-        e : QGraphicsViewWheelEvent
+        e : QGraphicsSceneWheelEvent
         """
         if not QtCore.Qt.ControlModifier & e.modifiers():
             return
         self.sketchpad.zoom_diff(e.delta())
 
-    def mouseDoubleClickEvent(self, e):
-        r"""Processes mouse-press events, to handle element selection.
-
-        Parameters
-        ----------
-        e : QGraphicsSceneMouseEvent
-        """
-        if not QtCore.Qt.LeftButton & e.button():
-            # Only accept right clicks
-            return
-        # Select the pointed-at element
-        element = self.element_at(e.scenePos())
-        if element is None:
-            return
-        element.show_edit_dialog()
-
-    def mousePressEvent(self, e):
-        """
-        desc:
-                Processes mouse-press events. Mouse presses can have a number of
-                effects.
-
-                - All selected elements are deselected unless Control is pressed
-                - Left clicks:
-                        - If the pointer tool is selected, clicking an element selects
-                          it.
-                        - If an element tool is selected, clicking gives the element
-                          tool the opporunity (to start a) drawing operation.
-                - Right clicks:
-                        - If an element is selected, a context menu is shown.
-
-        arguments:
-                e:
-                        type:	QMouseEvent
-        """
-        # When control is not pressed, we deselect all currently selected
-        # elements first
-        if not QtCore.Qt.ControlModifier & e.modifiers():
-            for element in self.sketchpad.elements:
-                element.select(False)
-        element = self.element_at(e.scenePos())
-        if QtCore.Qt.RightButton & e.button() and element is not None:
-            # The right buttons pops up a context menu.
-            element.show_context_menu(e.screenPos())
-        if QtCore.Qt.LeftButton & e.button():
-            # The left button selects and drags.
-            if self.selected_element_tool is not None:
-                # When in pointer-tool mode, mouse clicks create new elements.
-                self.sketchpad.add_element(
-                    self.selected_element_tool.mouse_press(self.sketchpad,
-                                                           self.cursor_pos(e)))
-            elif element is None:
-                self.sketchpad.select_pointer_tool()
-            else:
-                element.select()
-                self.sketchpad.show_element_settings(element)
-                x, y = self.cursor_pos(e, grid=False)
-                self.start_move_pos = x, y
-                data = {
-                    u'type': u'sketchpad-element-move',
-                    u'from_x': x,
-                    u'from_y': y
-                }
-                drag_and_drop.send(e.widget(), data)
-
-    def mouseReleaseEvent(self, e):
-        r"""Mouse-release events give elements the opportunity to finish a
-        drawing operation.
-
-        Parameters
-        ----------
-        e : QMouseEvent
-        """
-        if self.selected_element_tool is not None:
-            self.sketchpad.add_element(
-                self.selected_element_tool.mouse_release(self.sketchpad,
-                                                         self.cursor_pos(e)))
-
-    def mouseMoveEvent(self, e):
-        r"""Processes mouse-move events, to handle highlighting and cursor-
-        position display.
-
-        Parameters
-        ----------
-        e : QMouseEvent
-        """
-        cursor_pos = self.cursor_pos(e)
-        self.sketchpad.set_cursor_pos(cursor_pos)
-        for element in self.sketchpad.elements:
-            element.highlight(False)
-        # Only highlight elements if the pointer tool is selected
-        if self.selected_element_tool is None:
-            element = self.element_at(e.scenePos())
-            if element is not None:
-                element.highlight()
-        else:
-            self.selected_element_tool.mouse_move(self.sketchpad, cursor_pos)
-
-    def keyPressEvent(self, e):
-        r"""Processes key-press events, to handle deletion, movement, etc.
-
-        Parameters
-        ----------
-        e : QKeyEvent
-        """
-        if e.key() == QtCore.Qt.Key_Delete:
-            self.sketchpad.remove_elements(self.sketchpad.selected_elements())
-        elif e.key() == QtCore.Qt.Key_Up:
-            self.sketchpad.move_elements(self.sketchpad.selected_elements(),
-                                         dy=-self.grid)
-        elif e.key() == QtCore.Qt.Key_Down:
-            self.sketchpad.move_elements(self.sketchpad.selected_elements(),
-                                         dy=self.grid)
-        elif e.key() == QtCore.Qt.Key_Left:
-            self.sketchpad.move_elements(self.sketchpad.selected_elements(),
-                                         dx=-self.grid)
-        elif e.key() == QtCore.Qt.Key_Right:
-            self.sketchpad.move_elements(self.sketchpad.selected_elements(),
-                                         dx=self.grid)
-        else:
-            super(sketchpad_canvas, self).keyPressEvent(e)
-            return
-        self.sketchpad.draw()
-
-    def element_at(self, pos):
-        r"""Gets the element at a specific position.
-
-        Parameters
-        ----------
-        pos
-            An (x,y) tuple.
-
-        Returns
-        -------
-        A sketchpad element (base_element) or None of no element was at pos.
-        """
-        # First try to see if there's an exact position match ...
-        graphics_item = self.itemAt(pos, QtGui.QTransform())
-        # ... if not, try if there's an element that encompasses the position.
-        if graphics_item is None:
-            for item in self.items():
-                if item.boundingRect().contains(pos):
-                    graphics_item = item
-        # ... else don't find an element.
-        if graphics_item is None:
-            return
-        # If the item is part of a group, we want the group, not the invdividual
-        # item, because the group has the element property.
-        if graphics_item.group() is not None:
-            graphics_item = graphics_item.group()
-        try:
-            return graphics_item.element
-        except AttributeError:  # Appears to happen in rare race conditions
-            return
-
-    def cursor_pos(self, e, grid=True):
-        r"""Gets the position of the mouse cursor.
-
-        Parameters
-        ----------
-        e : QMouseEvent
-        grid : bool, optional
-            Indicates whether the cursor should be locked to the grid.
-
-        Returns
-        -------
-        An (x, y) tuple with the the coordinates of the mouse cursor.
-        """
-        pos = e.scenePos().toPoint()
-        if grid:
-            x = pos.x() + 0.5 * self.grid
-            y = pos.y() + 0.5 * self.grid
-            x = x - x % self.grid
-            y = y - y % self.grid
-        else:
-            x = pos.x()
-            y = pos.y()
-        return x, y
+    # --- Notification and safe value casting --------------------------------
 
     def notify(self, msg):
         r"""Adds a notification message."""
@@ -398,7 +252,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         x
             An X coordinate.
         y
-            A Y coordinate.
+            An Y coordinate.
         center
             A boolean indicating whether the point should reflect the center of
             i (True), or the top-left (False).
@@ -465,11 +319,11 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         return x
 
     def _y(self, y):
-        r"""Safely returns a Y coordinate.
+        r"""Safely returns an Y coordinate.
 
         Returns
         -------
-        A Y coordinate.
+        An Y coordinate.
         """
         if type(y) not in (int, float):
             self.notify(
@@ -574,24 +428,17 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         painter.drawLine(-xc, 0, xc, 0)
         painter.drawLine(0, -yc, 0, yc)
 
-    def clear(self):
-        """Mimics canvas api. See openexp._canvas.canvas."""
-        super(sketchpad_canvas, self).clear()
-        self.notifications = []
-        self.elements = []
-        self.background_color = self.sketchpad.var.background
-
     def xcenter(self):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         return self.sketchpad.var.get(u'width') // 2
 
     def ycenter(self):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         return self.sketchpad.var.get(u'height') // 2
 
     def text(self, text, center=True, x=None, y=None, max_width=None,
              **properties):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         if u'color' in properties:
             properties[u'color'] = self._color(properties[u'color']).name()
         if u'font_size' in properties:
@@ -638,7 +485,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         return i
 
     def line(self, sx, sy, ex, ey, color=None, penwidth=None, add=True):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         i = QtWidgets.QGraphicsLineItem(self._x(sx), self._y(sy), self._x(ex),
                                         self._y(ey))
         i.setPen(self._pen(color, penwidth))
@@ -648,7 +495,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
 
     def arrow(self, sx, sy, ex, ey, body_length=0.8, body_width=.5,
               head_width=30, color=None, fill=False, penwidth=None, add=True):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         from openexp._canvas._arrow.arrow import Arrow
 
         shape = Arrow._shape(self._x(sx), self._y(sy), self._x(ex),
@@ -673,7 +520,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         return i
 
     def rect(self, x, y, w, h, fill=False, color=None, penwidth=None):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         color = self._color(color)
         if self._fill(fill):
             pen = self._pen(color, 1)
@@ -687,7 +534,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
 
     def ellipse(self, x, y, w, h, fill=False, color=None, penwidth=None,
                 add=True):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         color = self._color(color)
         if fill:
             pen = self._pen(color, 1)
@@ -704,7 +551,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         return i
 
     def circle(self, x, y, r, fill=False, color=None, penwidth=None):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         r = self._r(r)
         x = self._x(x) - r
         y = self._y(y) - r
@@ -714,7 +561,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
 
     def image(self, image, center=True, x=None, y=None, scale=None,
               rotation=None):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         if not isinstance(image, QtGui.QPixmap):
             image = self._pixmap(image)
         i = self.addPixmap(image)
@@ -739,7 +586,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         return i
 
     def gabor(self, x, y, *arglist, **kwdict):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         from openexp.canvas import gabor_file
         try:
             image = gabor_file(*arglist, **kwdict)
@@ -750,7 +597,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         return self.image(image, x=x, y=y, scale=1)
 
     def noise_patch(self, x, y, *arglist, **kwdict):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         from openexp.canvas import noise_file
         try:
             image = noise_file(*arglist, **kwdict)
@@ -761,7 +608,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         return self.image(image, x=x, y=y, scale=1)
 
     def fixdot(self, x=None, y=None, color=None, style=u'default'):
-        """Mimics canvas api. See openexp._canvas.canvas."""
+        """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         color = self._color(color)
         x = self._x(x)
         y = self._y(y)

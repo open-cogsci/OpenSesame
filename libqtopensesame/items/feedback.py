@@ -37,8 +37,6 @@ class Feedback(Feedpad, QtItem, FeedbackRuntime):
     def init_edit_widget(self):
 
         Feedpad.init_edit_widget(self)
-        self.auto_add_widget(self.sketchpad_widget.ui.checkbox_reset_variables,
-                             u'reset_variables')
 
 
 # Alias for backwards compatibility

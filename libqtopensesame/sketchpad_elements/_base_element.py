@@ -226,6 +226,7 @@ class BaseElement:
             Indicates whether the value should be treated as a bool and recoded
             to yes/ no.
         """
+        print(name, val, yes_no)
         if name not in self.properties:
             return None
         if yes_no:
@@ -266,39 +267,46 @@ class BaseElement:
             return
         self.sketchpad.draw()
 
-    def show_edit_dialog(self):
-        r"""Shows an edit dialog for the element, typically to edit the element
-        script.
-        """
-        self.show_script_edit_dialog()
-
-    def show_context_menu(self, pos):
+    def show_context_menu(self, pos=None):
         r"""Shows a context menu for the element.
 
         Parameters
         ----------
-        pos : QPoint
+        pos : QPoint or None
         """
         from libqtopensesame._input.popup_menu import popup_menu
         pm = popup_menu(self.main_window, [
-            (0, _(u'Edit script'), u'utilities-terminal'),
             (1, _(u'Raise to front'), u'go-top'),
             (2, _(u'Lower to bottom'), u'go-bottom'),
             (3, _(u'Specify polar coordinates'), u'accessories-calculator'),
-            (4, _(u'Delete'), u'edit-delete'),
+            (4, _(u'Duplicate'), u'edit-copy'),
+            (7, _(u'Delete'), u'edit-delete'),
         ])
         resp = pm.show()
         if resp is None:
             return
-        if resp == 0:
-            self.show_script_edit_dialog()
-        elif resp == 1:
-            self.properties[u'z_index'] = self.sketchpad.min_z_index() - 1
+        editor = self.sketchpad.canvas.editor
+        if resp == 1:
+            editor.raise_to_front()
+            return
         elif resp == 2:
-            self.properties[u'z_index'] = self.sketchpad.max_z_index() + 1
+            editor.lower_to_bottom()
+            return
         elif resp == 3:
             self.show_polar_coordinates_dialog()
         elif resp == 4:
+            editor.duplicate()
+            return
+        elif resp == 7:
+            # The deletion is routed through the editor, so that its
+            # references to the element (hover, operation in progress) are
+            # cleared before the canvas is redrawn. Deleting the element
+            # directly would leave the editor referring to a deleted
+            # graphics item, which crashes when it is drawn.
+            editor = getattr(self.sketchpad.canvas, u'editor', None)
+            if editor is not None and self.selected:
+                editor.remove_selection()
+                return
             self.sketchpad.remove_elements([self])
         self.sketchpad.draw()
 

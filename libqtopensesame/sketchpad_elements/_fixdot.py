@@ -19,9 +19,35 @@ along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame.py3compat import *
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Fixdot as FixdotRuntime
+from libqtopensesame.widgets.sketchpad_inspector import Property
+from libqtopensesame.misc.translate import translation_context
+_ = translation_context(u'sketchpad', category=u'item')
 
 
 class Fixdot(BaseElement, FixdotRuntime):
+
+    EDITABLE_PROPERTIES = [
+        Property(u'name', _(u'Name'), str),
+        Property(u'show_if', _(u'Show if'), str,
+                 widget=u'condition'),
+        Property(u'x', _(u'X'), int, suffix=u' px'),
+        Property(u'y', _(u'Y'), int, suffix=u' px'),
+        Property(u'color', _(u'Color'), str,
+                 widget=u'color'),
+        Property(u'style', _(u'Style'), str,
+                 widget=u'choice',
+                 options=[(_(u'Open medium (default)'), u'default'),
+                          (_(u'Open large'), u'open-large'),
+                          (_(u'Open medium'), u'open-medium'),
+                          (_(u'Open small'), u'open-small'),
+                          (_(u'Filled large'), u'filled-large'),
+                          (_(u'Filled medium'), u'filled-medium'),
+                          (_(u'Filled small'), u'filled-small'),
+                          (_(u'Cross large'), u'cross-large'),
+                          (_(u'Cross medium'), u'cross-medium'),
+                          (_(u'Cross small'), u'cross-small')]),
+    ]
+
 
     r"""A fixdot element.
     See base_element for docstrings and function
