@@ -31,6 +31,7 @@ OpenSesame relies on a number repositories that are all hosted by the [Cogsci.nl
 - [opensesame](https://github.com/open-cogsci/opensesame) contains core OpenSesame functionality
 - [sigmund analyst](https://github.com/open-cogsci/sigmund-analyst) is a code editor that provides various PyQt widgets used by OpenSesame
 - [opensesame-extension-sigmund](https://github.com/open-cogsci/opensesame-extension-sigmund) integrates SigmundAI into the OpenSesame user interface
+- [mcp_relay](https://github.com/open-cogsci/mcp_relay) is a secure relay that allows Sigmund to touch MCP servers running in OpenSesame and Sigmund Analyst.
 - [osweb](https://github.com/open-cogsci/osweb) implements OSWeb, the online OpenSesame runtime
 - [opensesame-extension-osweb](https://github.com/open-cogsci/opensesame-extension-osweb) embeds OSWeb into the OpenSesame user interface
 - [datamatrix](https://github.com/open-cogsci/python-datamatrix) implements a tabular data structure that is used by the `loop` item
@@ -42,14 +43,15 @@ OpenSesame relies on a number repositories that are all hosted by the [Cogsci.nl
 
 Each major version of OpenSesame lives in its own branch.
 
-- `gibson` - 2.8
-- `heisenberg` - 2.9
-- `ising` - 3.0
-- `james` - 3.1
-- `koffka` - 3.2
-- `loewenfeld` - 3.3
-- `milgram` - 4.0
+- `osgood` - 5.0
 - `nightingale` - 4.1
+- `milgram` - 4.0
+- `loewenfeld` - 3.3
+- `koffka` - 3.2
+- `james` - 3.1
+- `ising` - 3.0
+- `heisenberg` - 2.9
+- `gibson` - 2.8
 
 
 ## Citations
