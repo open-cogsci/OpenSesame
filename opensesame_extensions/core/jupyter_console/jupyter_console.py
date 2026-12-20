@@ -112,10 +112,19 @@ class JupyterConsole(BaseExtension):
         )
         self._jupyter_console.workspace_updated.connect(
             self._workspace_explorer.update)
+        # The checked state of both actions follows the actual visibility
+        # of their dock, whichever way it was changed: through the action
+        # itself, the dock's close button, or a restored window state.
+        self._jupyter_console.visibilityChanged.connect(
+            self._on_console_visibility_changed)
+        self._workspace_explorer.visibilityChanged.connect(
+            self._on_workspace_explorer_visibility_changed)
         # A cell of the experiment tab has finished: the signal carries the
         # msg_id of the cell, so the start cell can be recognised.
         self._jupyter_console.cell_finished.connect(self._on_cell_finished)
-        self._set_visible(cfg.jupyter_visible)
+        self._add_workspace_explorer_action()
+        self._set_console_visible(cfg.jupyter_visible)
+        self._set_workspace_explorer_visible(cfg.workspace_explorer_visible)
         self._shortcut_focus = QShortcut(
             QKeySequence(cfg.jupyter_focus_shortcut),
             self.main_window,
@@ -315,7 +324,7 @@ class JupyterConsole(BaseExtension):
             display_name=title,
         )
         if tab is not None:
-            self._set_visible(True)
+            self._set_console_visible(True)
             tab.jupyter_widget.setFocus()
             # A kernel that dies mid-run never replies to the start cell, so
             # the run would never end. The restarter brings the kernel back
@@ -492,13 +501,70 @@ class JupyterConsole(BaseExtension):
         self._jupyter_console.execute_code(code)
 
     def activate(self):
-        self._set_visible(not cfg.jupyter_visible)
+        """Toggles the Jupyter console. The action is checkable, so a click
+        has already checked/ unchecked it; the shortcut calls activate()
+        directly, in which case the action is toggled here.
+        """
+        if self.action is not None and self.action.isChecked() == \
+                self._jupyter_console.isVisible():
+            self.action.setChecked(not self._jupyter_console.isVisible())
+        self._set_console_visible(self.action.isChecked())
 
-    def _set_visible(self, visible):
+    def _add_workspace_explorer_action(self):
+        """Adds a second, checkable toolbar action for the workspace
+        explorer, right after the console action. (BaseExtension creates only
+        one action per extension.)
+        """
+        self.workspace_explorer_action = self.qaction(
+            'os-inspector',
+            _('Show workspace explorer'),
+            self._toggle_workspace_explorer,
+            checkable=True,
+            tooltip=_('Show the workspace explorer (variables of the Jupyter '
+                      'console)')
+        )
+        self.workspace_explorer_action.setObjectName('action_workspace_explorer')
+        # Insert directly after the console action (which is the last action
+        # if it cannot be found, in which case the action is appended).
+        actions = self.toolbar.actions()
+        index = actions.index(self.action) + 1 if self.action in actions \
+            else len(actions)
+        before = actions[index] if index < len(actions) else None
+        self.toolbar.insertAction(before, self.workspace_explorer_action)
+        self._on_workspace_explorer_visibility_changed(
+            self._workspace_explorer.isVisible())
+
+    def _toggle_workspace_explorer(self):
+        if self.workspace_explorer_action.isChecked() == \
+                self._workspace_explorer.isVisible():
+            self.workspace_explorer_action.setChecked(
+                not self._workspace_explorer.isVisible())
+        self._set_workspace_explorer_visible(
+            self.workspace_explorer_action.isChecked())
+
+    def _set_console_visible(self, visible):
+        """Shows or hides the Jupyter console dock."""
         cfg.jupyter_visible = visible
-        self.set_checked(visible)
         self._jupyter_console.setVisible(visible)
 
+    def _set_workspace_explorer_visible(self, visible):
+        cfg.workspace_explorer_visible = visible
+        self._workspace_explorer.setVisible(visible)
+
+    def _on_console_visibility_changed(self, visible):
+        """Keeps the console action and the configuration in sync with the
+        actual visibility of the console dock.
+        """
+        cfg.jupyter_visible = visible
+        self.set_checked(visible)
+
+    def _on_workspace_explorer_visibility_changed(self, visible):
+        """Keeps the workspace-explorer action and the configuration in sync
+        with the actual visibility of the workspace explorer.
+        """
+        cfg.workspace_explorer_visible = visible
+        self.workspace_explorer_action.setChecked(visible)
+
     def _focus(self):
-        self._set_visible(True)
+        self._set_console_visible(True)
 

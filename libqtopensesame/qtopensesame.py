@@ -553,12 +553,10 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         Keyword arguments:
         dummy -- a dummy argument passed by the signal handler (default=None)
         """
-        if not self.ui.action_show_overview.isChecked():
-            self.ui.dock_overview.setVisible(False)
-            return
-        self.ui.dock_overview.setVisible(True)
+        self.ui.dock_overview.setVisible(
+            not self.ui.dock_overview.isVisible())
 
-    def toggle_pool(self, make_visible):
+    def toggle_pool(self, make_visible=None):
         """
         Refresh the file pool
 
@@ -566,14 +564,16 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         make_visible -- an optional boolean that sets the visibility of the file
                                         pool (default = None)
         """
-        if make_visible is not None:
-            self.ui.action_show_pool.setChecked(make_visible)
-        if not self.ui.action_show_pool.isChecked():
-            self.ui.dock_pool.setVisible(False)
-            return
-        self.ui.dock_pool.setVisible(True)
-        self.ui.pool_widget.setFocus()
-        self.ui.pool_widget.refresh()
+        if make_visible in (True, False):
+            # Called with an explicit visibility (not through the triggered
+            # signal, which passes the checked state of the action): the
+            # action is not the source of truth here, the dock is.
+            self.ui.dock_pool.setVisible(make_visible)
+        else:
+            self.ui.dock_pool.setVisible(not self.ui.dock_pool.isVisible())
+        if self.ui.dock_pool.isVisible():
+            self.ui.pool_widget.setFocus()
+            self.ui.pool_widget.refresh()
 
     def save_unsaved_changes(self):
         """Checks whether there are unsaved changes. If so, the user can
