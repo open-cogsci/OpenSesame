@@ -40,6 +40,11 @@ webcolors = "*"
 pillow = "*"
 markdown = "*"
 
+[tool.poetry.test.dependencies]
+pytest = "*"
+pytest-cov = "*"
+imageio = "*"
+
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
