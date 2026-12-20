@@ -461,6 +461,10 @@
    <property name="enabled">
     <bool>false</bool>
    </property>
+   <property name="icon">
+    <iconset theme="os-kill">
+     <normaloff>.</normaloff>.</iconset>
+   </property>
    <property name="text">
     <string>Stop experiment</string>
    </property>
