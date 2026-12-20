@@ -128,7 +128,6 @@ class JupyterConsole(BaseExtension):
     def event_close(self):
         """Shuts down every kernel, and removes the temporary kernelspec."""
         self._kernel_ready.wait(timeout=2)
-        self._jupyter_console.close_all()
         kernel_installer.remove_temporary_kernelspec(self._kernel_spec and
                                                      self._kernel_spec[
                                                          'temporary_spec_dir'])
