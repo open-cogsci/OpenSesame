@@ -67,16 +67,25 @@ class Heartbeat(Thread):
             self.beat()
 
     def stop(self, timeout=None):
-        """Waits for the thread to end, after the experiment has set
-        ``running = False``. Called from the experiment thread, right before
-        the final sync, so that no late beat can overwrite the final state.
+        """Stops the heartbeat thread and waits for it to end. Called from
+        the experiment thread (see Experiment.end), before the final sync,
+        so that no late beat can overwrite the final state.
+
+        The experiment is marked as no longer running here, and not only by
+        Experiment.end(): stop() must also work when the experiment did not
+        end normally (an exception, or a keyboard interrupt from the GUI).
+        end() never ran in that case, so the heartbeat would otherwise keep
+        beating while the experiment thread waits for it to stop. With
+        running set to False here, the loop ends after at most one more
+        interval.
 
         Parameters
         ----------
         timeout : float, NoneType, optional
-            How long to wait at most. A beat takes only milliseconds, so the
-            default (no limit) never hangs in practice.
+            How long to wait at most. A beat takes only milliseconds, so
+            the default (no limit) never hangs in practice.
         """
+        self.exp.running = False
         if self.is_alive():
             self.join(timeout=timeout)
 

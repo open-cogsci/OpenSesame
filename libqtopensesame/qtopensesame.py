@@ -923,12 +923,15 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
                         break
 
     def stop_experiment(self):
-        """Stops the running experiment by sending a keyboard interrupt to
-        the experiment kernel. If the kernel does not respond within the
-        grace period, it is killed (and restarted in place).
+        """Stops the running experiment. The first stop sends a keyboard
+        interrupt to the experiment kernel. A second stop kills the kernel
+        right away; if the kernel does not respond to the interrupt within
+        the grace period, it is killed as well (and restarted in place).
+
+        The stop action stays enabled, so that a second press can force the
+        stop; it is disabled again when the run ends (see enable).
         """
         self.extension_manager.fire('stop_experiment')
-        self.ui.action_stop.setDisabled(True)
 
     def run_experiment(self, dummy=None, quick=False):
         """

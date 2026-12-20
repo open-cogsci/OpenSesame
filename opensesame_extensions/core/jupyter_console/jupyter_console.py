@@ -56,6 +56,15 @@ START_CELL = textwrap.dedent("""\
     # ended with an exception.
     _experiment_result = None
     try:
+        import signal
+        # The kernel process inherits SIGINT-related state from the process
+        # that launched it, and backends (pygame among them) may install
+        # their own SIGINT handling. A keyboard interrupt from the GUI is
+        # a plain SIGINT, so make sure that it raises KeyboardInterrupt in
+        # the thread that runs this cell, for the whole duration of the
+        # run. ipykernel does this for every cell, but a backend that is
+        # initialized during the cell can undo it.
+        signal.signal(signal.SIGINT, signal.default_int_handler)
         from libopensesame.python_workspace_api import Experiment
         from libopensesame.experiment_result import describe_exception
         exp, win, clock, log = Experiment(
@@ -69,13 +78,30 @@ START_CELL = textwrap.dedent("""\
         del _experiment
         exp.run()
     except BaseException as e:
+        # A KeyboardInterrupt is the user pressing Stop in the GUI. Turn it
+        # into a UserAborted, which is shown as a message rather than as a
+        # traceback, and record the outcome as usual.
+        from libopensesame.exceptions import UserAborted
+        if isinstance(e, KeyboardInterrupt):
+            e = UserAborted('The experiment was aborted')
+            _experiment_result = describe_exception(e)
+            raise e from None
         _experiment_result = describe_exception(e)
         raise
     finally:
-        if 'exp' in locals() and exp.heartbeat is not None:
-            exp.heartbeat.stop()
+        # Experiment.run() ends the experiment itself, also when it was
+        # interrupted or raised: it closes the display and the sound, and
+        # stops the heartbeat. That only leaves the case where the
+        # Experiment object could not even be built, in which case there
+        # is nothing to clean up either. The sync here is a safety net for
+        # a run that ended before exp.end() could do the final sync.
         if 'exp' in locals():
+            exp.running = False
+            if exp.heartbeat is not None:
+                exp.heartbeat.stop()
+                exp.heartbeat = None
             exp.sync_workspace(final=True)
+            exp.end()
 """)
 
 # The name under which the outcome of a run is kept in the kernel: None, or
@@ -423,37 +449,66 @@ class JupyterConsole(BaseExtension):
     # ---------------------------------------------------------------------
     def event_stop_experiment(self):
         """Stops the running experiment. The first stop sends a keyboard
-        interrupt to the kernel, which ends the experiment. A second stop
-        during the grace period, or a kernel that is still busy when the
-        grace period ends, kills the kernel and restarts it in place.
+        interrupt to the kernel, which normally ends the experiment within
+        a moment. The grace-period timer is started as a fallback: if the
+        start cell has not replied when it expires, the kernel did not act
+        on the interrupt and is killed. A second stop during the grace
+        period kills the kernel right away instead, and cancels the
+        fallback kill so that it cannot fire afterwards. In both cases the
+        kernel is restarted in place, and the run ends as 'stopped
+        forcibly'.
+
+        The stop action stays enabled during the grace period so that the
+        user can press it a second time; a press after the run has ended is
+        a no-op.
         """
         tab = self._experiment_tab
         if tab is None:
+            oslogger.debug('Experiment stop requested, but no experiment is running')
             return
         if self._stop_timer is not None:
             oslogger.info('Experiment stop requested again: killing kernel')
             self._restart_kernel(tab)
             return
+        oslogger.info('Experiment stop requested: interrupting the kernel')
         tab.interrupt_kernel()
+        # The run ends when the start cell replies (see _on_cell_finished),
+        # which also stops this timer. If the timer fires instead, the
+        # interrupt did not take effect (see _check_stopped).
         self._stop_timer = QTimer(self.main_window)
         self._stop_timer.setSingleShot(True)
-        self._stop_timer.timeout.connect(lambda: self._check_stopped(tab))
+        self._stop_timer.timeout.connect(self._check_stopped)
         self._stop_timer.start(cfg.experiment_stop_grace_period * 1000)
 
-    def _check_stopped(self, tab):
-        """Called when the grace period after an interrupt has passed."""
+    def _check_stopped(self):
+        """Called when the grace period after an interrupt has passed.
+
+        The start cell replying ends the run, and _finish_experiment stops
+        this timer. So if this is called at all, the start cell has not
+        replied: the interrupt did not take effect, and the kernel must be
+        killed. (The kernel's busy state is not consulted: the queries that
+        the GUI itself sends while the experiment runs also make the kernel
+        busy, so that state says nothing about the start cell.)
+        """
         self._stop_timer = None
-        if self._experiment_tab is not tab or self._finish_notified:
+        tab = self._experiment_tab
+        if tab is None or self._finish_notified:
+            # The run ended in between; nothing to kill.
             return
-        if tab.is_busy():
-            oslogger.warning('Experiment did not respond to an interrupt')
-            self._restart_kernel(tab)
+        oslogger.warning('Experiment did not respond to an interrupt')
+        self._restart_kernel(tab)
 
     def _restart_kernel(self, tab):
-        """Kills the kernel and starts a fresh one in the same tab. The kill
-        takes a few seconds, so it runs on a worker thread; the run ends
-        right away.
+        """Kills the kernel and starts a fresh one in the same tab, and ends
+        the run as stopped forcibly. The fallback kill of a pending grace
+        period is cancelled first, so that the kernel is never killed twice
+        (and the run never ended twice). The kill itself takes a few seconds,
+        so it runs on a worker thread; the run ends right away, before the
+        kernel is actually gone.
         """
+        if self._stop_timer is not None:
+            self._stop_timer.stop()
+            self._stop_timer = None
         threading.Thread(target=self._restart_kernel_off_thread,
                          args=(tab,), daemon=True).start()
         self._finish_experiment(

@@ -299,14 +299,25 @@ class Experiment(Item):
         self.reset_feedback()
         self.init_heartbeat()
         oslogger.info("experiment started")
-        if self.var.start in self.items:
-            item_stack_singleton.clear()
-            if yes_no_to_bool(self.var.disable_garbage_collection):
-                oslogger.info('disabling garbage collection')
-                gc.disable()
-            self.items.execute(self.var.start)
-        else:
-            raise ItemDoesNotExist(self.var.start)
+        try:
+            if self.var.start in self.items:
+                item_stack_singleton.clear()
+                if yes_no_to_bool(self.var.disable_garbage_collection):
+                    oslogger.info('disabling garbage collection')
+                    gc.disable()
+                self.items.execute(self.var.start)
+            else:
+                raise ItemDoesNotExist(self.var.start)
+        except BaseException:
+            # The experiment did not end normally: an exception, or a
+            # keyboard interrupt from the GUI. Whatever it was, the
+            # display and the sound must be closed, the heartbeat must
+            # stop, and the user must get the final state of the
+            # workspace. end() does all of that, and is safe to call
+            # here because it does not raise on its own.
+            oslogger.info('experiment ended with an exception')
+            self.end()
+            raise
         oslogger.info("experiment finished")
         self.end()
 
@@ -360,7 +371,13 @@ class Experiment(Item):
     def end(self):
         """Nicely ends the experiment."""
         from openexp import sampler, canvas
+        # Ends the heartbeat loop before anything else, so that it stops
+        # beating while the display and the sound are closed, and so that
+        # it cannot overwrite the final sync below.
         self.running = False
+        if self.heartbeat is not None:
+            self.heartbeat.stop()
+            self.heartbeat = None
         try:
             self._log.close()
         except AttributeError:
@@ -372,9 +389,8 @@ class Experiment(Item):
             oslogger.info('enabling garbage collection')
             gc.enable()
         # The final state, including variables set by cleanup functions, is
-        # synced into the user namespace. The heartbeat thread has seen
-        # running = False by now (or will on its next beat) and does not
-        # sync again.
+        # synced into the user namespace. The heartbeat thread has been
+        # joined above, so it does not sync again.
         self.sync_workspace(final=True)
 
     def to_string(self):

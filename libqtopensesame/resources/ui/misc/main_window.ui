@@ -469,7 +469,7 @@
     <string>Stop experiment</string>
    </property>
    <property name="toolTip">
-    <string>Interrupt the experiment. If it does not stop within 10 seconds, the kernel is killed and restarted</string>
+    <string>Interrupt the experiment. Press again to stop it right away; if it does not stop within 10 seconds, the kernel is killed and restarted</string>
    </property>
   </action>
   <action name="action_new_window">
