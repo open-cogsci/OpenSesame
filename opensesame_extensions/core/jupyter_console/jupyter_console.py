@@ -441,6 +441,8 @@ class JupyterConsole(BaseExtension):
         if tab is not None:
             # The final table was published before the cell ended; this
             # refresh picks up anything the user does in the tab afterwards.
+            # (While the kernel is being killed and restarted, the tab skips
+            # the query itself and relinks once the new kernel is up.)
             tab.update_workspace()
         oslogger.info('run: finished')
 
@@ -518,9 +520,12 @@ class JupyterConsole(BaseExtension):
     def _restart_kernel_off_thread(tab):
         try:
             # Not shutdown_kernel(now=True): that stops the restarter, so
-            # nothing would restart the kernel. restart_kernel(now=True)
-            # kills the kernel and starts a new one in place.
-            tab.kernel_manager.restart_kernel(now=True)
+            # nothing would restart the kernel. A forced restart kills the
+            # kernel and starts a new one in place, and the tab relinks the
+            # workspace explorer to the new kernel itself (this restart is
+            # not announced by qtconsole's kernel_restarted, unlike a
+            # kernel that the autorestarter brings back).
+            tab.force_restart_kernel(now=True)
         except Exception:  # noqa: BLE001  (the tab stays usable)
             oslogger.warning('Could not restart the experiment kernel',
                              exc_info=True)
