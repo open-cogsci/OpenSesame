@@ -16,6 +16,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.misc import yes_no_to_bool
 from qtpy import QtCore, QtWidgets
+from libopensesame.feedback import Feedback
 from libqtopensesame.widgets.color_edit import ColorEdit
 from libqtopensesame.widgets.font_widget import FontWidget
 from libqtopensesame._input.conditional_expression import ConditionalExpression
@@ -377,7 +378,7 @@ class SketchpadInspector(QtWidgets.QWidget):
             return
         self._clear()
         properties = [Property('duration', _('Duration'), str)]
-        if 'reset_variables' in self.sketchpad.var:
+        if isinstance(self.sketchpad, Feedback):
             properties.append(
                 Property('reset_variables', _('Reset feedback variables'),
                          bool))
@@ -577,6 +578,7 @@ class SketchpadInspector(QtWidgets.QWidget):
             field = QtWidgets.QComboBox()
             for label, value in prop.options or []:
                 field.addItem(label, value)
+            field.currentIndexChanged.connect(self._apply_choice)
         elif kind == 'color':
             field = ColorEdit(self.main_window)
             field.initialize(
@@ -793,6 +795,11 @@ class SketchpadInspector(QtWidgets.QWidget):
         if self._updating:
             return
         self.property_changed.emit(name, value)
+        
+    def _apply_choice(self, index):
+        name = self._name_of(self.sender())
+        if name:
+            self._changed(name, self.sender().itemData(index))
 
     def _apply_int(self, value):
         name = self._name_of(self.sender())

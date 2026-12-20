@@ -45,6 +45,7 @@ class Feedpad:
         self.apply_edit_changes = lambda: None
         QtItem.apply_script_changes(self)
         self.apply_edit_changes = f
+        self.sketchpad_widget.ui.inspector.show_item_settings()
 
     def element_module(self):
         """

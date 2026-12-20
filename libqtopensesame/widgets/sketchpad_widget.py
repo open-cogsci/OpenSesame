@@ -263,7 +263,7 @@ class SketchpadWidget(BaseWidget):
         layout = self.ui.layout_tools
         # A separator between the pointer tool and the drawing tools
         layout.insertWidget(1, _vline())
-        for element in sketchpad_elements.elements[::-1]:
+        for element in sketchpad_elements.elements:
             b = SketchpadElementButton(self, element)
             layout.insertWidget(layout.count() - 1, b)
             self.element_buttons.append(b)
@@ -358,11 +358,20 @@ class SketchpadWidget(BaseWidget):
             return
         self.ui.label_cursor_pos.setText('%d,%d' % xy)
 
+    # --- Item properties ----------------------------------------------------
+
+    def current_duration(self):
+        return self.sketchpad.var.get('duration', _eval=False)
+        
+    def current_reset_variables(self):
+        return self.sketchpad.var.get('reset_variables', _eval=False)
+
     # --- Tool defaults (read by element mouse_press handlers) ---------------
 
     def _default(self, name, fallback=None):
         print(name, fallback, self._tool_defaults)
         return self._tool_defaults.get(name, fallback)
+        
 
     def current_color(self):
         return str(self._default('color', 'white'))
