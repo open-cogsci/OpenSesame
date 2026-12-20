@@ -439,15 +439,6 @@ class FStringSyntaxError(BaseFStringError, PythonSyntaxError):
     pass
 
 
-class ExperimentProcessDied(OSException):
-    """An `ExperimentProcessDied` is raised when the experiment process died.
-    This is  generally the result of a bug in one of the underlying libraries 
-    that causes Python to crash. This should not happen! If you experinence 
-    this error often, please report it on the support forum.
-    """
-    pass
-
-
 class UnexpectedError(OSException):
     """An `UnexpectedError` is raised when an error occurred that OpenSesame 
     does not recognize. This can happen when there is a bug in a plugin, one of

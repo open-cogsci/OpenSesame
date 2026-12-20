@@ -36,14 +36,12 @@ class check_gui(unittest.TestCase):
     def runTest(self):
         
         from pathlib import Path
-        from libopensesame import misc
         from openexp import resources
 
         print('Starting the graphical user interface offscreen ...')
         # The application folder needs to be registered so that user
         # interface files, themes, and templates can be found.
         import libqtopensesame
-        misc.parse_environment_file()
         resources.add_resource_folder(
             Path(libqtopensesame.__file__).parent / 'resources')
         # Import QtWebEngine before creating the QApplication, just like the

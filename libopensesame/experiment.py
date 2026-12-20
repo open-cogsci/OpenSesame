@@ -32,7 +32,7 @@ from libopensesame.oslogging import oslogger
 from libopensesame.encoding import safe_decode
 import os
 import sys
-import pickle
+import json
 import time
 import gc
 
@@ -45,7 +45,7 @@ class Experiment(Item):
     def __init__(self, name='experiment', string=None, pool_folder=None,
                  experiment_path=None, fullscreen=False,
                  logfile='defaultlog.csv', subject_nr=0, workspace=None,
-                 resources={}, heartbeat_interval=1):
+                 resources={}):
         """Constructor. The experiment is created automatically be OpenSesame
         and you will generally not need to create it yourself.
 
@@ -74,8 +74,6 @@ class Experiment(Item):
         resources : dict, optional
             A dictionary with names as keys and paths as values. This serves as
             a look-up table for resources.
-        heartbeat_interval : int, float, optional
-            A heartbeat interval in seconds, or <= 0 to disable heartbeats.
         """
         # Make sure the logger is started
         if not oslogger.started:
@@ -98,14 +96,13 @@ class Experiment(Item):
         else:
             self._python_workspace = workspace
         self.running = False
-        self.heartbeat_interval = heartbeat_interval
+        self.heartbeat = None
         self.plugin_folder = 'plugins'
         self._start_response_interval = None
         self.cleanup_functions = []
         self.restart = False
         self.resources = resources
         self.paused = False
-        self.output_channel = None
         self.reset()
 
         # Logfile parameters
@@ -281,37 +278,6 @@ class Experiment(Item):
             if get_next:
                 line = next(s, None)
 
-    def transmit_workspace(self, **extra):
-        """Sends the current workspace through the output channel. If there is
-        no output channel, this function does nothing.
-
-        Parameters
-        ----------
-        **extra : dict
-            Any extra items in the workspace dict to be sent.
-        """
-        if self.output_channel is None:
-            return
-        d = self.python_workspace._globals.copy()
-        d.update(extra)
-        for key, value in d.copy().items():
-            try:
-                pickle.dumps(value)
-            except:
-                del d[key]
-        self.output_channel.put(d)
-
-    def set_output_channel(self, output_channel):
-        """Sets the output channel, which is used to communicate the workspace
-        between the experiment and the launch process (typically the GUI).
-
-        Parameters
-        ----------
-        output_channel    The output object, which must support a `put` method.
-        """
-        if not hasattr(output_channel, 'put'):
-            raise RuntimeError(f'Invalid output_channel: {output_channel}')
-        self.output_channel = output_channel
 
     def run(self):
         """Runs the experiment."""
@@ -345,9 +311,8 @@ class Experiment(Item):
         self.end()
 
     def pause(self):
-        """Pauses the experiment, sends the Python workspace to the GUI, and
-        waits for the GUI to send a resume signal. This requires an output
-        channel.
+        """Pauses the experiment, shows a pause screen, and waits for the
+        spacebar to be pressed (or Q to abort).
         """
         if self.paused:
             return
@@ -357,7 +322,6 @@ class Experiment(Item):
         from openexp.keyboard import Keyboard
 
         self.paused = True
-        self.transmit_workspace(__pause__=True)
         pause_canvas = Canvas(self)
         pause_canvas['msg'] = Text(
             'The experiment has been paused<br /><br />'
@@ -382,7 +346,6 @@ class Experiment(Item):
                 time.sleep(.25)
         finally:
             self.paused = False
-            self.transmit_workspace(__pause__=False)
         pause_keyboard.show_virtual_keyboard(False)
         pause_canvas['msg'].text = 'Resuming ...'
         pause_canvas.show()
@@ -408,7 +371,11 @@ class Experiment(Item):
         if not gc.isenabled():
             oslogger.info('enabling garbage collection')
             gc.enable()
-        self.transmit_workspace(__finished__=True)
+        # The final state, including variables set by cleanup functions, is
+        # synced into the user namespace. The heartbeat thread has seen
+        # running = False by now (or will on its next beat) and does not
+        # sync again.
+        self.sync_workspace(final=True)
 
     def to_string(self):
         """
@@ -492,15 +459,125 @@ class Experiment(Item):
                 l.append((var, val))
         return l
 
+    def _ipython_kernel(self):
+        """The IPython kernel object, or None when the experiment does not run
+        inside an IPython kernel (e.g. when the experiment is run from the
+        Jupyter console).
+
+        Returns
+        -------
+        ipykernel.kernelbase.Kernel or None
+        """
+        try:
+            from IPython import get_ipython
+            shell = get_ipython()
+        except ImportError:
+            return None
+        if shell is None or not hasattr(shell, 'kernel'):
+            return None
+        return shell.kernel
+
     def init_heartbeat(self):
-        """Initializes heartbeat."""
-        if self.heartbeat_interval <= 0 or self.var.fullscreen == 'yes' or \
-                self.output_channel is None:
-            self.heartbeat = None
+        """Starts the heartbeat thread iff the experiment runs inside an
+        IPython kernel. The heartbeat syncs the workspace into the user
+        namespace and publishes a preview table, so that the console and the
+        workspace explorer show the experiment's variables while it runs.
+        Fullscreen does not disable the heartbeat: the kernel pushes to the
+        GUI, which does not need to be visible for that.
+        """
+        self.heartbeat = None
+        if self._ipython_kernel() is None:
             return
         from libopensesame.heartbeat import Heartbeat
-        self.heartbeat = Heartbeat(self, interval=self.heartbeat_interval)
+        self.heartbeat = Heartbeat(self)
         self.heartbeat.start()
+
+    def _workspace_snapshot(self):
+        """A shallow copy of the inline_script workspace (a dict), which is
+        safe to iterate while the experiment continues to run.
+
+        Returns
+        -------
+        dict
+        """
+        return dict(self.python_workspace._globals)
+
+    @staticmethod
+    def _blocked_names(shell):
+        """The names that are never copied from the workspace into the user
+        namespace: IPython's own bookkeeping.
+
+        Parameters
+        ----------
+        shell : IPython shell
+        """
+        return set(shell.user_ns_hidden) | {'In', 'Out', 'exit', 'quit',
+                                            'get_ipython', '__builtin__'}
+
+    def sync_workspace(self, final=False):
+        """Copies (references to) the inline_script workspace variables into
+        the IPython user namespace, and publishes a preview table for the
+        GUI. Only when the experiment runs inside an IPython kernel;
+        otherwise a no-op.
+
+        The sync is one-way: the experiment never reads the user namespace.
+        Names that start with an underscore and IPython's own names are
+        skipped.
+
+        Parameters
+        ----------
+        final : bool, optional
+            Indicates whether this is the final sync at the end of the run.
+        """
+        kernel = self._ipython_kernel()
+        if kernel is None:
+            return
+        shell = kernel.shell
+        blocked = self._blocked_names(shell)
+        snapshot = self._workspace_snapshot()
+        for name, value in snapshot.items():
+            if name.startswith('_') or name in blocked:
+                continue
+            shell.user_ns[name] = value
+        self.publish_workspace(snapshot, blocked=blocked, final=final)
+
+    def publish_workspace(self, snapshot, blocked=frozenset(), final=False):
+        """Publishes a name / type / preview table of the workspace on the
+        kernel's iopub channel, where the Jupyter console (Sigmund Analyst,
+        OpenSesame) forwards it to the workspace explorer. Only when the
+        experiment runs inside an IPython kernel; otherwise a no-op.
+
+        Parameters
+        ----------
+        snapshot : dict
+            A workspace snapshot (see _workspace_snapshot).
+        blocked : set, optional
+            The names to skip.
+        final : bool, optional
+            Indicates whether the experiment has finished.
+        """
+        kernel = self._ipython_kernel()
+        if kernel is None:
+            return
+        table = {}
+        for name, value in snapshot.items():
+            if name.startswith('_') or name in blocked:
+                continue
+            entry = {'type': type(value).__name__}
+            try:
+                entry['preview'] = _preview(value)
+            except Exception as e:
+                entry['preview'] = f'<Error: {e}>'
+            table[name] = entry
+        content = {
+            'data': {'application/x-opensesame-workspace':
+                     json.dumps({'table': table, 'final': final})},
+            'metadata': {},
+        }
+        # NB: session.send, not send_response(session.msg(...)): the latter
+        # serializes the content twice, so that it arrives empty.
+        kernel.session.send(kernel.iopub_socket, 'display_data', content,
+                            parent=kernel.get_parent('iopub'))
 
     def init_random(self):
         """Initializes the random number generators. For some reason, the numpy
@@ -543,6 +620,41 @@ class Experiment(Item):
         """Initializes the log backend."""
         from openexp.log import log
         self._log = log(self, self.logfile)
+
+def _preview(value, max_len=50):
+    """A short preview of a value, mirroring the preview logic of the Jupyter
+    console's workspace query (JupyterConsoleTab.get_workspace_async), so that
+    the workspace explorer shows the same thing during and after a run.
+
+    Parameters
+    ----------
+    value : object
+    max_len : int, optional
+        The maximum length of the preview.
+
+    Returns
+    -------
+    str
+    """
+    type_name = type(value).__name__
+    if type_name == 'DataMatrix':
+        preview = f'DataMatrix: {value.shape}'
+    elif type_name == 'DataFrame':
+        preview = f'DataFrame: {value.shape[0]}×{value.shape[1]}'
+    elif type_name == 'Series':
+        preview = f'Series: {len(value)}'
+    elif type_name == 'ndarray':
+        preview = f'Array: {value.shape}'
+    elif type_name in ('list', 'tuple', 'dict', 'set'):
+        preview = f'{type_name}[{len(value)}]'
+    elif type_name in ('str', 'int', 'float', 'bool'):
+        preview = repr(value)
+    else:
+        preview = f'{type_name} object'
+    if len(preview) > max_len:
+        preview = preview[:max_len - 3] + '...'
+    return preview
+
 
 # Alias for backwards compatibility
 experiment = Experiment

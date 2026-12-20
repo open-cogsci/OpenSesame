@@ -57,16 +57,6 @@ def plugin_folders(only_existing=True, _type='plugins'):
         path = os.path.join(folder, 'opensesame_%s' % _type)
         if os.path.exists(path):
             l.append(path)
-    # Get the environment variables
-    if _type == 'plugins':
-        key = 'OPENSESAME_PLUGIN_PATH'
-    else:
-        key = 'OPENSESAME_EXTENSION_PATH'
-    if key in os.environ:
-        for path in os.environ[key].split(';'):
-            path = safe_decode(path, enc=sys.getfilesystemencoding())
-            if os.path.exists(path):
-                l.insert(0, path)
     if os.name == 'posix' and 'HOME' in os.environ:
         # Regular Linux distributions. TODO: How well does this apply to Mac OS?
         path = os.path.join(os.environ['HOME'], '.opensesame', _type)

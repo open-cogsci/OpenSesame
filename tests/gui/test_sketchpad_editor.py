@@ -139,10 +139,8 @@ class _SketchpadGuiTestCase(unittest.TestCase):
     def setUpClass(cls):
         import libqtopensesame
         from pathlib import Path
-        from libopensesame import misc
         from openexp import resources
 
-        misc.parse_environment_file()
         resources.add_resource_folder(
             Path(libqtopensesame.__file__).parent / 'resources')
         try:

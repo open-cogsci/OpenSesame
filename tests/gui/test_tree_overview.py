@@ -38,11 +38,9 @@ class check_tree_overview(unittest.TestCase):
     def setUpClass(cls):
         import libqtopensesame
         from pathlib import Path
-        from libopensesame import misc
         from openexp import resources
         from libopensesame.encoding import safe_open
 
-        misc.parse_environment_file()
         resources.add_resource_folder(
             Path(libqtopensesame.__file__).parent / 'resources')
         try:

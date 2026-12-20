@@ -3370,85 +3370,6 @@ Edit your experiment in script form</source>
     </message>
 </context>
 <context>
-    <name>ui_opensesamerun</name>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="14" />
-        <source>OpenSesame Run</source>
-        <translation>Запустить OpenSesame</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="72" />
-        <source>&lt;b&gt;Run, OpenSesame, run!&lt;/b&gt;&lt;br /&gt;
-&lt;small&gt;%s&lt;/small&gt;</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="83" />
-        <source>Experiment, subject and log file</source>
-        <translation>Эксперимент, испытуемый и файл журнала</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="161" />
-        <source>Browse</source>
-        <translation>Просмотр</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="136" />
-        <source>Experiment</source>
-        <translation>Эксперимент</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="175" />
-        <source>Log file</source>
-        <translation>Файл журнала</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="189" />
-        <source>Subject number</source>
-        <translation>Номер темы</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="199" />
-        <source>Display</source>
-        <translation>Отображение</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="220" />
-        <source>Run fullscreen</source>
-        <translation>Запустить в полноэкранном режиме</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="227" />
-        <source>Use custom display resolution</source>
-        <translation>Использовать пользовательское разрешение экрана</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="264" />
-        <source>Width</source>
-        <translation>Ширина</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="321" />
-        <source>px</source>
-        <translation>пикс</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="305" />
-        <source>Height</source>
-        <translation>Высота</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="384" />
-        <source>Cancel</source>
-        <translation>Отмена</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="395" />
-        <source>Run</source>
-        <translation>Запустить</translation>
-    </message>
-</context>
-<context>
     <name>ui_polar_coordinates</name>
     <message>
         <location filename="../ui/dialogs/polar_coordinates.ui" line="6" />
@@ -3630,11 +3551,6 @@ Edit your experiment in script form</source>
         <location filename="../ui/widgets/preferences_widget.ui" line="198" />
         <source>Run experiment in a separate process (multiprocess)</source>
         <translation>Запустить эксперимент в отдельном процессе (многопроцессный)</translation>
-    </message>
-    <message>
-        <location filename="../ui/widgets/preferences_widget.ui" line="203" />
-        <source>Run experiment with opensesamerun (external)</source>
-        <translation>Запустить эксперимент с помощью opensesamerun (внешний)</translation>
     </message>
     <message>
         <location filename="../ui/widgets/preferences_widget.ui" line="211" />

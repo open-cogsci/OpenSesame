@@ -34,7 +34,8 @@ from libopensesame.experiment import Experiment as RuntimeExperiment
 
 # Factory functions
 def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
-               subject_nr=0, **kwargs) -> RuntimeExperiment:
+               subject_nr=0, pool_folder=None, experiment_path=None,
+               **kwargs) -> RuntimeExperiment:
     """A factory function that creates a new `Experiment` object. This is only
     useful when implementing an experiment entirely through a Python script,
     rather than through the user interface.
@@ -43,11 +44,20 @@ def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
     ----------
     osexp_path : str or Path or None, optional
         If a path to an `.osexp` file is specified, this file is opened and
-        can be run directly by calling `Experiment.run()`. If no experiment
-        file is specified, an empty experiment is initialized.
+        can be run directly by calling `Experiment.run()`. The argument may
+        also be a complete OpenSesame script (as returned by
+        `Experiment.to_string()`), in which case the experiment is run
+        directly from that script. In that case, `pool_folder` must be
+        specified, because there is no file to infer the file pool from. If
+        no experiment file is specified, an empty experiment is initialized.
     log_path : str or Path, optional
     fullscreen : bool, optional
     subject_nr : int, optional
+    pool_folder : str or Path or None, optional
+        The folder to use for the file pool. Required when `osexp_path` is a
+        script rather than a file; `None` creates a new temporary folder.
+    experiment_path : str or Path or None, optional
+        The folder that the experiment is in. Used to resolve relative paths.
     kwargs : dict, optional
         Optional keyword arguments that are interpreted as experimental
         variables. The main use of this is to specify the backend through
@@ -92,9 +102,11 @@ def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
                             for key, value in kwargs.items()])
     else:
         string = osexp_path
-    experiment = RuntimeExperiment(experiment_path=osexp_path,
+    experiment = RuntimeExperiment(string=string,
+                                   pool_folder=pool_folder,
+                                   experiment_path=experiment_path,
                                    logfile=log_path, fullscreen=fullscreen,
-                                   subject_nr=subject_nr, string=string)
+                                   subject_nr=subject_nr)
     experiment.init_random()
     experiment.init_display()
     experiment.init_clock()

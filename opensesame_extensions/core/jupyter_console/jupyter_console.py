@@ -14,34 +14,107 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.extensions import BaseExtension
 from libopensesame.oslogging import oslogger
+from libopensesame.exceptions import OSException, UserKilled
 from qtpy.QtWidgets import QShortcut
-from qtpy.QtCore import Qt
+from qtpy.QtCore import Qt, QTimer
 from qtpy.QtGui import QKeySequence
 from libqtopensesame.misc.translate import translation_context
+from libqtopensesame.misc.experiment_settings import (
+    get_experiment_settings,
+)
 from pyqt_code_editor.components.jupyter_console import JupyterConsole as JupyterDock
+from pyqt_code_editor.components.jupyter_console import kernel_installer
+from pyqt_code_editor.components.workspace_explorer import WorkspaceExplorer
+import os
 import sys
-import json
+import textwrap
+import threading
 _ = translation_context('JupyterConsole', category='extension')
 
-SERIABLE_TYPES = int, str, float, bool, type(None)
-ITERABLES = list, tuple
+# The name of the temporary kernelspec that kernel_installer writes for the
+# interpreter that runs OpenSesame itself (see kernel_installer
+# .write_temporary_kernelspec). Experiments always run in that interpreter.
+EXPERIMENT_KERNEL_NAME = 'python'
+
+# The first cell of an experiment run. It stores the experiment definition
+# and the run settings in the kernel without showing a 50 KB string literal
+# in the console: it is executed silently.
+SETUP_CELL = "_experiment = %r"
+
+# The cell that starts the experiment. It is shown in the console, so it
+# reads as a plain script. The experiment is built from the script that the
+# setup cell stored and run. Whatever happens, the heartbeat is stopped and
+# the workspace is synced into the user namespace one last time; the
+# outcome is kept in _experiment_result for the GUI to pick up.
+START_CELL = textwrap.dedent("""\
+    # Everything that can fail is inside the try block, so that the outcome
+    # of the run is always recorded in _experiment_result. exp.end() already
+    # syncs the workspace one last time; the sync here also covers a run that
+    # ended with an exception.
+    _experiment_result = None
+    try:
+        from libopensesame.python_workspace_api import Experiment
+        from libopensesame.experiment_result import describe_exception
+        exp, win, clock, log = Experiment(
+            osexp_path=_experiment['script'],
+            pool_folder=_experiment['pool_folder'],
+            experiment_path=_experiment['experiment_path'],
+            fullscreen=_experiment['fullscreen'],
+            subject_nr=_experiment['subject_nr'],
+            log_path=_experiment['logfile'],
+        )
+        del _experiment
+        exp.run()
+    except BaseException as e:
+        _experiment_result = describe_exception(e)
+        raise
+    finally:
+        if 'exp' in locals() and exp.heartbeat is not None:
+            exp.heartbeat.stop()
+        if 'exp' in locals():
+            exp.sync_workspace(final=True)
+""")
+
+# The name under which the outcome of a run is kept in the kernel: None, or
+# a description of the exception (see libopensesame.experiment_result).
+RESULT_NAME = '_experiment_result'
 
 
 class JupyterConsole(BaseExtension):
 
-    @BaseExtension.as_thread(wait=500)
+    """The Jupyter console dock, the workspace explorer, and the execution of
+    experiments. See dev_docs/jupyter_experiment_execution_plan.md.
+    """
+
     def event_startup(self):
-            
-        self.set_busy(True)
-        self._jupyter_console = JupyterDock(self.main_window)
+        self._experiment_tab = None
+        self._last_experiment_tab = None
+        self._experiment_msg_id = None
+        self._finish_notified = False
+        self._stop_timer = None
+        self._kernel_error = None
+        self._kernel_spec = None
+        self._kernel_ready = threading.Event()
+        self._jupyter_console = JupyterDock(self.main_window,
+                                            start_default_kernel=False)
         self.main_window.addDockWidget(
             Qt.BottomDockWidgetArea,
             self._jupyter_console
         )
+        self._workspace_explorer = WorkspaceExplorer(
+            self.main_window, jupyter_console=self._jupyter_console)
+        self.main_window.addDockWidget(
+            Qt.RightDockWidgetArea,
+            self._workspace_explorer
+        )
+        self._jupyter_console.workspace_updated.connect(
+            self._workspace_explorer.update)
+        # A cell of the experiment tab has finished: the signal carries the
+        # msg_id of the cell, so the start cell can be recognised.
+        self._jupyter_console.cell_finished.connect(self._on_cell_finished)
         self._set_visible(cfg.jupyter_visible)
         self._shortcut_focus = QShortcut(
             QKeySequence(cfg.jupyter_focus_shortcut),
@@ -49,121 +122,384 @@ class JupyterConsole(BaseExtension):
             self._focus,
             context=Qt.ApplicationShortcut
         )
-        # Store original stdout and stderr
-        self._original_stdout = None
-        self._original_stderr = None
-        self._global_dict = {}
-        self.set_busy(False)
-        
-    @property
-    def jupyter_widget(self):
-        return self._jupyter_console.get_current_console().jupyter_widget
-    
-    def activate(self):
+        self._prepare_kernel()
+        self._add_experiment_tab(title='Python')
 
-        self._set_visible(not cfg.jupyter_visible)        
+    def event_close(self):
+        """Shuts down every kernel, and removes the temporary kernelspec."""
+        self._kernel_ready.wait(timeout=2)
+        self._jupyter_console.close_all()
+        kernel_installer.remove_temporary_kernelspec(self._kernel_spec and
+                                                     self._kernel_spec[
+                                                         'temporary_spec_dir'])
 
-    def event_run_experiment(self, fullscreen):
+    # ---------------------------------------------------------------------
+    # The experiment kernel
+    # ---------------------------------------------------------------------
+    def _prepare_kernel(self):
+        """Makes the interpreter that runs OpenSesame usable as a kernel, by
+        checking for ipykernel (installed if it is missing) and writing a
+        kernelspec to a temporary directory. Nothing is written to the user's
+        kernel directory.
 
-        oslogger.debug('capturing stdout')
-        # Store the original stdout and stderr
-        self._original_stdout = sys.stdout
-        self._original_stderr = sys.stderr
-        # Redirect stdout and stderr to this console
-        sys.stdout = self
-        sys.stderr = self
-
-    def event_end_experiment(self, ret_val):
-
-        oslogger.debug('releasing stdout')
-        # Restore original stdout and stderr
-        if self._original_stdout is not None:
-            sys.stdout = self._original_stdout
-            self._original_stdout = None
-        if self._original_stderr is not None:
-            sys.stderr = self._original_stderr
-            self._original_stderr = None        
-        self.jupyter_widget._show_interpreter_prompt()
-        
-    def event_jupyter_run_code(self, code):        
-        self._jupyter_console.execute_code(code)
-        
-    def _is_simple_value(self, value, visited=None):
-        """Check if a value is simple or a standard iterable containing only
-        simple types
+        The experiment kernel runs in the same interpreter as OpenSesame
+        itself, so it sees the same site-packages. What it would not see is
+        anything that OpenSesame added to sys.path at run time (plug-ins,
+        the folder that OpenSesame was started from), because those are not
+        part of the interpreter's default path. The main process's sys.path,
+        minus those default entries, is therefore passed to the kernel as
+        PYTHONPATH through the kernelspec's env.
         """
-        if visited is None:
-            visited = set()
-        # Avoid circular references
-        value_id = id(value)
-        if value_id in visited:
+        try:
+            result = kernel_installer.prepare_environment(
+                sys.executable, env=self._kernel_env())
+        except kernel_installer.KernelSetupError as e:
+            oslogger.warning('Could not prepare the experiment kernel: %s', e)
+            self._kernel_error = str(e)
+        except Exception:  # noqa: BLE001  (reported to the user)
+            oslogger.warning('Could not prepare the experiment kernel',
+                             exc_info=True)
+            self._kernel_error = _('See the debug window for details.')
+        else:
+            self._kernel_spec = result
+        finally:
+            self._kernel_ready.set()
+
+    @staticmethod
+    def _kernel_env():
+        """The environment for the experiment kernel: PYTHONPATH, set to the
+        entries that this process added to sys.path beyond the interpreter's
+        own defaults, in order, joined with os.pathsep. Empty entries are
+        skipped. Returns {} if there is nothing to add.
+
+        Returns
+        -------
+        dict
+            A dict to pass as the ``env`` of the kernelspec.
+        """
+        import site
+        import sysconfig
+
+        # Everything that the interpreter puts on sys.path by itself. The
+        # kernel runs the same interpreter, so these are added there anyway.
+        default_entries = set(sysconfig.get_paths().values())
+        default_entries.update({
+            site.getusersitepackages(),
+            # The zip archive and the extension modules. The interpreter adds
+            # both itself, but sysconfig does not report them; they sit next
+            # to the stdlib folder.
+            os.path.join(os.path.dirname(sysconfig.get_path('stdlib')),
+                         f'python{sys.version_info[0]}{sys.version_info[1]}.zip'),
+            os.path.join(sysconfig.get_path('stdlib'), 'lib-dynload'),
+        })
+        default_entries.update(site.getsitepackages())
+        extra = []
+        for entry in sys.path:
+            if not entry or entry in default_entries:
+                continue
+            if entry not in extra:
+                extra.append(entry)
+        oslogger.debug('experiment kernel PYTHONPATH: %r', extra)
+        if not extra:
+            return {}
+        return {'PYTHONPATH': os.pathsep.join(extra)}
+
+    def _wait_for_kernel(self):
+        """Waits for the kernel preparation, showing what is going on.
+
+        Returns
+        -------
+        bool
+            True if the kernel is ready, False if it is not (a notification
+            has been shown then).
+        """
+        if not self._kernel_ready.wait(timeout=30):
+            self.main_window.notify(
+                _('The experiment could not be started, because preparing the '
+                  'Python environment of OpenSesame as a kernel took too '
+                  'long.'), category='warning')
             return False
-        visited.add(value_id)
-        # Check if it's a simple type
-        if isinstance(value, SERIABLE_TYPES):
-            return True
-        # Check if it's a standard iterable
-        if isinstance(value, ITERABLES):
-            return all(self._is_simple_value(item, visited)
-                       for item in value)
-        # Check if it's a dict with simple keys and values
-        if isinstance(value, dict):
-            return all(
-                isinstance(k, SERIABLE_TYPES)
-                    and self._is_simple_value(v, visited)
-                for k, v in value.items())
-        return False        
-        
-    def event_set_workspace_globals(self, global_dict={}):
-        """Send filtered variables to the Jupyter console"""        
-        # Only simple and non-private values should be set
-        filtered_dict = {}
-        for key, value in global_dict.items():
-            if key.startswith('_'):
-                continue
-            if not self._is_simple_value(value):
-                continue
-            filtered_dict[key] = value        
-        if not filtered_dict:
-            return        
-        oslogger.debug(f'Sending {len(filtered_dict)} variables to Jupyter console')
-        
-        # Use repr() to properly escape the JSON string for Python
-        json_str = json.dumps(filtered_dict)
-        self._global_dict = filtered_dict
-        escaped_json = repr(json_str)
-        
-        code = f"""
-import json
-_workspace_vars = json.loads({escaped_json})
-globals().update(_workspace_vars)
-del _workspace_vars
-"""
-        self.jupyter_widget.kernel_client.execute(code, silent=False)
-        
+        if self._kernel_error is not None:
+            self.main_window.notify(
+                _('The experiment could not be started, because the Python '
+                  'environment of OpenSesame could not be prepared as a '
+                  'kernel:\n\n%s') % self._kernel_error, category='warning')
+            return False
+        return True
+
+    # ---------------------------------------------------------------------
+    # Running experiments
+    # ---------------------------------------------------------------------
+    def event_run_experiment_in_jupyter(self, quick=False):
+        """Runs the experiment that is open in the GUI in a new console tab,
+        which has a fresh kernel.
+
+        Parameters
+        ----------
+        quick : bool, optional
+            Whether to use default settings for the log-file and subject
+            number.
+        """
+        oslogger.info('run: starting')
+        if self._experiment_tab is not None:
+            oslogger.warning('An experiment is already running')
+            return
+        try:
+            script = self.main_window.experiment.to_string()
+        except Exception as e:  # noqa: BLE001  (shown to the user)
+            md = _('# Error\n\nFailed to generate experiment for the '
+                   'following reason:\n\n- ') + e.markdown()
+            self.tabwidget.open_markdown(md)
+            return self._cancel()
+        settings = get_experiment_settings(self.main_window, quick=quick)
+        if settings is None:
+            return self._cancel()
+        if not self._wait_for_kernel():
+            return self._cancel()
+        oslogger.info('run: kernel ready, opening the console tab')
+        tab = self._add_experiment_tab()
+        oslogger.info('run: console tab open: %r', tab is not None)
+        if tab is None:
+            self.main_window.notify(
+                _('The experiment could not be started: the console tab for '
+                  'the experiment could not be created.'), category='warning')
+            return self._cancel()
+        self._experiment_tab = tab
+        self._finish_notified = False
+        tab.change_directory(self._working_directory())
+        # Requests on the shell channel are executed in order, so the start
+        # cell can be sent right after the setup cell.
+        tab.execute_silently(SETUP_CELL % self._setup_dict(settings),
+                             internal=True, hide_output=True)
+        self._experiment_msg_id = tab.execute_tracked(START_CELL)
+        oslogger.info('run: start cell sent, msg_id=%r',
+                     self._experiment_msg_id)
+        self.main_window.set_run_status('running')
+        self.extension_manager.fire('run_experiment',
+                                    fullscreen=settings['fullscreen'])
+
+    def _setup_dict(self, settings):
+        """The dict that the setup cell stores in the kernel."""
+        return {
+            'script': self.main_window.experiment.to_string(),
+            'pool_folder': self.main_window.experiment.pool.folder(),
+            'experiment_path': self._experiment_path(),
+            'fullscreen': settings['fullscreen'],
+            'subject_nr': settings['subject_nr'],
+            'logfile': settings['logfile'],
+        }
+
+    def _experiment_path(self):
+        """The folder of the experiment (the folder it was loaded from), or
+        None if the experiment has not been saved.
+        """
+        return self.main_window.experiment.experiment_path
+
+    def _working_directory(self):
+        """The working directory of the experiment kernel: the folder of the
+        experiment, or the file pool if the experiment has not been saved.
+        """
+        return self._experiment_path() or \
+            self.main_window.experiment.pool.folder()
+
+    def _add_experiment_tab(self, title=None):
+        """Opens a new console tab with a fresh kernel, in which the
+        experiment will run.
+        """
+        if title is None:
+            title = self.main_window.experiment.var.title
+        spec = self._kernel_spec
+        tab = self._jupyter_console.add_console_tab(
+            EXPERIMENT_KERNEL_NAME,
+            kernel_spec_manager=spec['kernel_spec_manager'],
+            python_executable=sys.executable,
+            display_name=title,
+        )
+        if tab is not None:
+            self._set_visible(True)
+            tab.jupyter_widget.setFocus()
+            # A kernel that dies mid-run never replies to the start cell, so
+            # the run would never end. The restarter brings the kernel back
+            # in the same tab; end the run when it does.
+            tab.kernel_manager.kernel_restarted.connect(
+                lambda: self._on_kernel_restarted(tab))
+        return tab
+
+    def _on_kernel_restarted(self, tab):
+        """The kernel of an experiment tab was restarted, i.e. it died (or
+        was killed, see event_stop_experiment)."""
+        if self._experiment_tab is tab and not self._finish_notified:
+            self._finish_experiment(
+                OSException(_('The Python process of the experiment died '
+                              'unexpectedly and was restarted.')))
+
+    def _cancel(self):
+        """Ends a run that ended before it started."""
+        self.main_window.set_run_status('idle')
+        self.extension_manager.fire('run_experiment_canceled')
+
+    def _on_cell_finished(self, msg_id, content):
+        """A cell has finished in one of the console tabs. Only the start cell
+        of the running experiment matters here."""
+        if self._experiment_tab is None or self._experiment_msg_id is None:
+            return
+        if msg_id != self._experiment_msg_id:
+            return
+        oslogger.info('run: the start cell has finished')
+        # This runs while the shell channel is being dispatched. Reading the
+        # outcome means waiting for another shell reply, so it is deferred
+        # by one turn of the event loop rather than nested here.
+        tab = self._experiment_tab
+        QTimer.singleShot(0, lambda: self._on_start_cell_finished(tab))
+
+    def _on_start_cell_finished(self, tab):
+        """The start cell has finished, whichever way it ended: read the
+        outcome that it recorded, and end the run.
+        """
+        if self._experiment_tab is not tab or self._finish_notified:
+            return
+        from libopensesame.experiment_result import exception_from_description
+        # The outcome is None when the experiment ended cleanly, and a dict
+        # when it did not. It is missing when the cell never got as far as
+        # recording it (or when the kernel has died), which is an error too.
+        description = tab.query_json(
+            f'globals().get({RESULT_NAME!r}, "missing")', timeout=10)
+        oslogger.info('run: outcome read back: %r', description)
+        if description == 'missing' or not isinstance(
+                description, (dict, type(None))):
+            ret_val = OSException(_('The experiment ended unexpectedly.'))
+        else:
+            ret_val = exception_from_description(description)
+        self._finish_experiment(ret_val)
+
+    def _finish_experiment(self, ret_val):
+        """Ends the run. Called once per run, however the run ended: by
+        completing, by an exception, by an interrupt, or by a kernel that
+        was killed.
+        """
+        if self._finish_notified:
+            return
+        self._finish_notified = True
+        if self._stop_timer is not None:
+            self._stop_timer.stop()
+            self._stop_timer = None
+        tab, self._experiment_tab = self._experiment_tab, None
+        self._experiment_msg_id = None
+        self._last_experiment_tab = tab
+        self.main_window.set_run_status('finished')
+        oslogger.info('run: ending the run with %r', ret_val)
+        self.extension_manager.fire('end_experiment', ret_val=ret_val)
+        oslogger.info('run: end_experiment done')
+        # The GUI was disabled when the start cell was sent (see
+        # QtOpenSesame.run_experiment); the run is asynchronous, so it is
+        # enabled again here.
+        self.main_window.enable(True)
+        oslogger.info('run: GUI re-enabled')
+        if ret_val is None and tab is not None:
+            # The data files live in the kernel; after_experiment asks for
+            # them through provide_jupyter_workspace_variable.
+            data_files = tab.query_json('globals().get("data_files")',
+                                        timeout=10)
+            oslogger.info('run: data files read back: %r', data_files)
+            self.extension_manager.fire(
+                'process_data_files',
+                data_files=data_files if isinstance(data_files, list) else [])
+        if tab is not None:
+            # The final table was published before the cell ended; this
+            # refresh picks up anything the user does in the tab afterwards.
+            tab.update_workspace()
+        oslogger.info('run: finished')
+
+    # ---------------------------------------------------------------------
+    # Stopping experiments
+    # ---------------------------------------------------------------------
+    def event_stop_experiment(self):
+        """Stops the running experiment. The first stop sends a keyboard
+        interrupt to the kernel, which ends the experiment. A second stop
+        during the grace period, or a kernel that is still busy when the
+        grace period ends, kills the kernel and restarts it in place.
+        """
+        tab = self._experiment_tab
+        if tab is None:
+            return
+        if self._stop_timer is not None:
+            oslogger.info('Experiment stop requested again: killing kernel')
+            self._restart_kernel(tab)
+            return
+        tab.interrupt_kernel()
+        self._stop_timer = QTimer(self.main_window)
+        self._stop_timer.setSingleShot(True)
+        self._stop_timer.timeout.connect(lambda: self._check_stopped(tab))
+        self._stop_timer.start(cfg.experiment_stop_grace_period * 1000)
+
+    def _check_stopped(self, tab):
+        """Called when the grace period after an interrupt has passed."""
+        self._stop_timer = None
+        if self._experiment_tab is not tab or self._finish_notified:
+            return
+        if tab.is_busy():
+            oslogger.warning('Experiment did not respond to an interrupt')
+            self._restart_kernel(tab)
+
+    def _restart_kernel(self, tab):
+        """Kills the kernel and starts a fresh one in the same tab. The kill
+        takes a few seconds, so it runs on a worker thread; the run ends
+        right away.
+        """
+        threading.Thread(target=self._restart_kernel_off_thread,
+                         args=(tab,), daemon=True).start()
+        self._finish_experiment(
+            UserKilled(_('The experiment was stopped forcibly.')))
+
+    @staticmethod
+    def _restart_kernel_off_thread(tab):
+        try:
+            # Not shutdown_kernel(now=True): that stops the restarter, so
+            # nothing would restart the kernel. restart_kernel(now=True)
+            # kills the kernel and starts a new one in place.
+            tab.kernel_manager.restart_kernel(now=True)
+        except Exception:  # noqa: BLE001  (the tab stays usable)
+            oslogger.warning('Could not restart the experiment kernel',
+                             exc_info=True)
+
+    # ---------------------------------------------------------------------
+    # Provides
+    # ---------------------------------------------------------------------
+    def provide_jupyter_experiment_runner(self):
+        """Indicates that this extension runs experiments."""
+        return True
+
     def provide_jupyter_workspace_variable(self, name=None):
-        # We don't actually query the jupyter kernel, but simply use the global
-        # dict as it was set last. This is a shortcut, but for practical 
-        # purposes it doesn't matter.
-        return self._global_dict.get(name)
+        """The value of a variable in the kernel of the last experiment, or
+        None if it cannot be determined. The kernel must be idle, which it is
+        once the experiment has ended.
 
-    def event_jupyter_write(self, msg):
-        self.write(msg)
+        Parameters
+        ----------
+        name : str, optional
+            The name of the variable.
+        """
+        tab = self._last_experiment_tab
+        if tab is None:
+            return None
+        # globals().get rather than the bare name: a missing name is then
+        # None, not an error.
+        return tab.query_json(f'globals().get({name!r})', timeout=10)
 
-    def write(self, text):
-        """Write text to the Jupyter console widget"""
-        self.jupyter_widget._append_plain_text(str(text))
+    # ---------------------------------------------------------------------
+    # The console dock
+    # ---------------------------------------------------------------------
+    def event_jupyter_run_code(self, code):
+        self._jupyter_console.execute_code(code)
 
-    def flush(self):
-        """Flush method required for file-like objects"""
-        pass
-            
+    def activate(self):
+        self._set_visible(not cfg.jupyter_visible)
+
     def _set_visible(self, visible):
-
         cfg.jupyter_visible = visible
         self.set_checked(visible)
         self._jupyter_console.setVisible(visible)
-            
+
     def _focus(self):
-        
         self._set_visible(True)
+

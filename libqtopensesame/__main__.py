@@ -71,11 +71,7 @@ resources.add_resource_folder(Path(__file__).parent / 'resources')
 
 
 def opensesame():
-    """Entry point for the OpenSesame GUI."""    
-    # Parse environment file for special paths
-    from libopensesame import misc
-    misc.parse_environment_file()
-    
+    """Entry point for the OpenSesame GUI."""
     # Initialize Qt application
     from qtpy.QtWidgets import QApplication
     from qtpy.QtCore import Qt

@@ -1,18 +1,12 @@
 """A Jupyter console"""
 
 label = "Show console"
-tooltip = "Show Jupyter/ IPython console"
+tooltip = "Show the Jupyter console and the workspace explorer"
 priority = 101
 icon = "os-debug"
 settings = {
-    "jupyter_inprocess": False,
     "jupyter_visible": True,
-    "jupyter_focus_shortcut": "Ctrl+3",
-    "jupyter_kernels": {
-        "ide": "",
-        "default": "python"
-    },
-    "jupyter_default_kernel": "python"
+    "jupyter_focus_shortcut": "Ctrl+3"
 }
 shortcut = "Ctrl+Shift+J"
 checkable = True

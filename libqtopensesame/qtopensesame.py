@@ -131,7 +131,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         self.ui.action_run_in_window.triggered.connect(
             self.run_experiment_in_window)
         self.ui.action_run_quick.triggered.connect(self.run_quick)
-        self.ui.action_kill.triggered.connect(self.kill_experiment)
+        self.ui.action_stop.triggered.connect(self.stop_experiment)
         self.ui.action_close_current_tab.triggered.connect(
             self.ui.tabwidget.close_current)
         self.ui.action_close_all_tabs.triggered.connect(
@@ -911,12 +911,13 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
                         redo = True
                         break
 
-    def kill_experiment(self):
-        """Tries to kill a running experiment. This is not supported by all
-        runners.
+    def stop_experiment(self):
+        """Stops the running experiment by sending a keyboard interrupt to
+        the experiment kernel. If the kernel does not respond within the
+        grace period, it is killed (and restarted in place).
         """
-        self._runner.kill()
-        self.ui.action_kill.setDisabled(True)
+        self.extension_manager.fire('stop_experiment')
+        self.ui.action_stop.setDisabled(True)
 
     def run_experiment(self, dummy=None, quick=False):
         """
@@ -927,8 +928,6 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         dummy
             A dummy argument that is passed by signaler.
                                         (default=None)
-        fullscreen : bool, optional
-            A boolean to indicate whether the window should be fullscreen.
         quick : bool, optional
             A boolean to indicate whether default should be used for the
             log-file and subject number. Mostly useful while testing the
@@ -937,27 +936,12 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         self.get_ready()
         self.enable(False)
         print('\n')
-        oslogger.debug('using %s runner' % cfg.runner)
-        self._runner = self.runner_cls(self)
-        self._runner.run(quick=quick)
-        self.enable(True)
-    
+        # The run is asynchronous: the jupyter_console extension enables the
+        # GUI again when the experiment has ended (see its _finish_experiment).
+        self.extension_manager.fire('run_experiment_in_jupyter', quick=quick)
+
     def notify(self, msg, title=None, icon=None, **kwargs):
         self.extension_manager.fire('notify', message=msg, **kwargs)
-
-    @property
-    def runner_cls(self):
-        """
-        Returns
-        -------
-        BaseRunner
-            A runner class.
-        """
-        runner = self.extension_manager.provide('runner')
-        if runner is not None:
-            return runner
-        from libqtopensesame import runners
-        return getattr(runners, '%s_runner' % cfg.runner)
 
     def run_experiment_in_window(self):
         """Runs the experiment in a window"""
@@ -981,11 +965,11 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         self.ui.dock_overview.setEnabled(enabled)
         self.ui.centralwidget.setEnabled(enabled)
         for action in self.ui.toolbar_main.actions():
-            # The kill action should be enabled when the experiment is running
-            # and the runner supports killing
+            # The stop action is the only one that stays usable while an
+            # experiment runs
             action.setEnabled(
-                not enabled and self.runner_cls.supports_kill
-                if action.objectName() == 'action_kill'
+                not enabled
+                if action.objectName() == 'action_stop'
                 else enabled
             )
         self.ui.toolbar_items.setEnabled(enabled)

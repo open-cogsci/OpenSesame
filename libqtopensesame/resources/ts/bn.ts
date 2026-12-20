@@ -3370,85 +3370,6 @@ Edit your experiment in script form</source>
     </message>
 </context>
 <context>
-    <name>ui_opensesamerun</name>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="14" />
-        <source>OpenSesame Run</source>
-        <translation>OpenSesame চালান</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="72" />
-        <source>&lt;b&gt;Run, OpenSesame, run!&lt;/b&gt;&lt;br /&gt;
-&lt;small&gt;%s&lt;/small&gt;</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="83" />
-        <source>Experiment, subject and log file</source>
-        <translation>পরীক্ষা, বিষয় এবং লগ ফাইল</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="161" />
-        <source>Browse</source>
-        <translation>ব্রাউজ করুন</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="136" />
-        <source>Experiment</source>
-        <translation>পরীক্ষা</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="175" />
-        <source>Log file</source>
-        <translation>লগ ফাইল</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="189" />
-        <source>Subject number</source>
-        <translation>বিষয় নম্বর</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="199" />
-        <source>Display</source>
-        <translation>ডিসপ্লে</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="220" />
-        <source>Run fullscreen</source>
-        <translation>পূর্ণ পর্দায় চালান</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="227" />
-        <source>Use custom display resolution</source>
-        <translation>কাস্টম ডিসপ্লে রেজুলেশান ব্যবহার করুন</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="264" />
-        <source>Width</source>
-        <translation>প্রস্থ</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="321" />
-        <source>px</source>
-        <translation>পিক্সেল</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="305" />
-        <source>Height</source>
-        <translation>উচ্চতা</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="384" />
-        <source>Cancel</source>
-        <translation>বাতিল</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="395" />
-        <source>Run</source>
-        <translation>চালান</translation>
-    </message>
-</context>
-<context>
     <name>ui_polar_coordinates</name>
     <message>
         <location filename="../ui/dialogs/polar_coordinates.ui" line="6" />
@@ -3630,11 +3551,6 @@ Edit your experiment in script form</source>
         <location filename="../ui/widgets/preferences_widget.ui" line="198" />
         <source>Run experiment in a separate process (multiprocess)</source>
         <translation>পৃথক প্রক্রিয়ায় পরীক্ষা চালান(মাল্টিপ্রসেস)</translation>
-    </message>
-    <message>
-        <location filename="../ui/widgets/preferences_widget.ui" line="203" />
-        <source>Run experiment with opensesamerun (external)</source>
-        <translation>opensesamerun দ্বারা পরীক্ষা চালান (বাইরের)</translation>
     </message>
     <message>
         <location filename="../ui/widgets/preferences_widget.ui" line="211" />

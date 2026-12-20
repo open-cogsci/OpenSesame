@@ -3370,85 +3370,6 @@ Edit your experiment in script form</source>
     </message>
 </context>
 <context>
-    <name>ui_opensesamerun</name>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="14" />
-        <source>OpenSesame Run</source>
-        <translation>執行OpenSesame</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="72" />
-        <source>&lt;b&gt;Run, OpenSesame, run!&lt;/b&gt;&lt;br /&gt;
-&lt;small&gt;%s&lt;/small&gt;</source>
-        <translation type="unfinished" />
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="83" />
-        <source>Experiment, subject and log file</source>
-        <translation>實驗、受試者和日誌檔</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="161" />
-        <source>Browse</source>
-        <translation>瀏覽</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="136" />
-        <source>Experiment</source>
-        <translation>實驗</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="175" />
-        <source>Log file</source>
-        <translation>日誌檔</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="189" />
-        <source>Subject number</source>
-        <translation>受試者編號</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="199" />
-        <source>Display</source>
-        <translation>顯示</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="220" />
-        <source>Run fullscreen</source>
-        <translation>全螢幕執行</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="227" />
-        <source>Use custom display resolution</source>
-        <translation>使用自訂顯示解析度</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="264" />
-        <source>Width</source>
-        <translation>寬度</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="321" />
-        <source>px</source>
-        <translation>像素</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="305" />
-        <source>Height</source>
-        <translation>高度</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="384" />
-        <source>Cancel</source>
-        <translation>取消</translation>
-    </message>
-    <message>
-        <location filename="../ui/misc/opensesamerun.ui" line="395" />
-        <source>Run</source>
-        <translation>執行</translation>
-    </message>
-</context>
-<context>
     <name>ui_polar_coordinates</name>
     <message>
         <location filename="../ui/dialogs/polar_coordinates.ui" line="6" />
@@ -3630,11 +3551,6 @@ Edit your experiment in script form</source>
         <location filename="../ui/widgets/preferences_widget.ui" line="198" />
         <source>Run experiment in a separate process (multiprocess)</source>
         <translation>在單獨的程序中執行實驗（多程序）</translation>
-    </message>
-    <message>
-        <location filename="../ui/widgets/preferences_widget.ui" line="203" />
-        <source>Run experiment with opensesamerun (external)</source>
-        <translation>使用opensesamerun執行實驗（外部）</translation>
     </message>
     <message>
         <location filename="../ui/widgets/preferences_widget.ui" line="211" />

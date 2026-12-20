@@ -19,7 +19,6 @@ from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc import theme
 from libqtopensesame.misc.config import cfg
 from libopensesame.oslogging import oslogger
-from libqtopensesame.runners import RUNNER_LIST, DEFAULT_RUNNER
 from qtpy import QtCore, QtWidgets
 import os
 from pyqt_code_editor.components.settings_panel import SettingsWidget
@@ -46,7 +45,7 @@ class PreferencesWidget(BaseWidget):
             self.tabwidget.open_general)
         self.ui.checkbox_toolbar_text.toggled.connect(self.apply)
         self.ui.checkbox_small_toolbar.toggled.connect(self.apply)
-        self.ui.combobox_runner.currentIndexChanged.connect(self.apply)
+        self.ui.spinbox_stop_grace_period.valueChanged.connect(self.apply)
         self.ui.combobox_style.currentIndexChanged.connect(self.apply)
         self.ui.combobox_theme.currentIndexChanged.connect(self.apply)
         self.ui.combobox_locale.currentIndexChanged.connect(self.apply)
@@ -101,12 +100,8 @@ class PreferencesWidget(BaseWidget):
             QtCore.Qt.ToolButtonTextUnderIcon
         )
         self.ui.checkbox_small_toolbar.setChecked(cfg.toolbar_size == 16)
-        try:
-            runner_index = RUNNER_LIST.index(cfg.runner)
-        except ValueError:
-            oslogger.warning('invalid runner: {}'.format(cfg.runner))
-            runner_index = RUNNER_LIST.index(DEFAULT_RUNNER)
-        self.ui.combobox_runner.setCurrentIndex(runner_index)
+        self.ui.spinbox_stop_grace_period.setValue(
+            cfg.experiment_stop_grace_period)
         # Set the locale combobox
         self.ui.combobox_locale.addItem('[Default]')
         self.ui.combobox_locale.setCurrentIndex(0)
@@ -155,8 +150,9 @@ class PreferencesWidget(BaseWidget):
         if old_size != new_size:
             cfg.toolbar_size = new_size
             self.theme.set_toolbar_size(cfg.toolbar_size)
-        # Apply runner
-        cfg.runner = RUNNER_LIST[self.ui.combobox_runner.currentIndex()]
+        # Apply the grace period for stopping experiments
+        cfg.experiment_stop_grace_period = \
+            self.ui.spinbox_stop_grace_period.value()
         # Apply theme and style
         cfg.theme = self.ui.combobox_theme.currentText()
         cfg.style = self.ui.combobox_style.currentText()

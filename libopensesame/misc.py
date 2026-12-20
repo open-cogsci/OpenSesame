@@ -14,43 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.encoding import safe_decode, safe_open, safe_yaml_load
+from libopensesame.encoding import safe_decode
 import os
 import re
 import os.path
 import platform
 import sys
 import site
-from libopensesame import metadata
 from libopensesame.oslogging import oslogger
-
-
-def parse_environment_file():
-    """Parses the environment.yaml file if it exists."""
-    if not os.path.exists('environment.yaml'):
-        return
-    with safe_open('environment.yaml') as fd:
-        d = safe_yaml_load(fd.read())
-    # The file is read as UTF-8 text, so all values are plain str and no
-    # decoding is required. (PYTHON_PATH, which may be a list, is handled
-    # separately below.)
-    for key, val in d.items():
-        if isinstance(val, str):
-            continue
-        if not isinstance(val, list) or not all(isinstance(i, str) for i in val):
-            raise TypeError('values in environment.yaml should be str or list')
-    # The Python path is added to sys.path, the rest is added as an environment
-    # variable.
-    if 'PYTHON_PATH' in d:
-        if isinstance(d['PYTHON_PATH'], str):
-            sys.path = d['PYTHON_PATH'].split(';') + sys.path
-        else:
-            sys.path = d['PYTHON_PATH'] + sys.path
-        del d['PYTHON_PATH']
-    for key in ('OPENSESAME_EXTENSION_PATH', 'OPENSESAME_PLUGIN_PATH'):
-        if isinstance(d.get(key, None), list):
-            d[key] = ';'.join(d[key])
-    os.environ.update(d)
 
 
 def change_working_dir():
@@ -66,106 +37,13 @@ def change_working_dir():
             s = s[i:j]
             # Go up the tree until the path of the current script
             while not os.path.exists(os.path.join(s, 'opensesame')) and \
-                    not os.path.exists(os.path.join(s, 'opensesame.exe')) and \
-                    not os.path.exists(os.path.join(s, 'opensesamerun')) and \
-                    not os.path.exists(os.path.join(s, 'opensesamerun.exe')):
+                    not os.path.exists(os.path.join(s, 'opensesame.exe')):
                 s = os.path.dirname(s)
             os.chdir(s)
             if s not in sys.path:
                 sys.path.append(s)
         except Exception as e:
             oslogger.debug('failed to change working directory: %s' % e)
-
-
-def opensesamerun_options():
-    """Parse the command line options for opensesamerun"""
-    import optparse
-
-    parser = optparse.OptionParser(
-        'usage: opensesamerun [experiment] [options]', version='%s \'%s\'' %
-        (metadata.__version__, metadata.codename))
-    parser.set_defaults(subject=0)
-    parser.set_defaults(logfile=None)
-    parser.set_defaults(debug=False)
-    parser.set_defaults(fullscreen=False)
-    parser.set_defaults(width=1024)
-    parser.set_defaults(height=768)
-    parser.set_defaults(custom_resolution=False)
-    group = optparse.OptionGroup(parser, 'Subject and log file options')
-    group.add_option("-s", "--subject", action="store", dest="subject",
-                     help="Subject number")
-    group.add_option("-l", "--logfile", action="store", dest="logfile",
-                     help="Logfile")
-    parser.add_option_group(group)
-    group = optparse.OptionGroup(parser, "Display options")
-    group.add_option("-f", "--fullscreen", action="store_true",
-                     dest="fullscreen", help="Run fullscreen")
-    group.add_option("-c", "--custom_resolution", action="store_true",
-                     dest="custom_resolution", help="Do not use the display resolution specified in the experiment file")
-    group.add_option("-w", "--width", action="store",
-                     dest="width", help="Display width")
-    group.add_option("-e", "--height", action="store", dest="height",
-                     help="Display height")
-    parser.add_option_group(group)
-    group = optparse.OptionGroup(parser, "Miscellaneous options")
-    group.add_option("-d", "--debug", action="store_true", dest="debug",
-                     help="Print lots of debugging messages to the standard output")
-    group.add_option("--stack", action="store_true",
-                     dest="stack", help="Print stack information")
-    parser.add_option_group(group)
-    parser.add_option_group(group)
-    options, args = parser.parse_args(sys.argv)
-
-    # Set the default logfile based on the subject nr
-    if options.logfile is None:
-        options.logfile = "subject-%s.csv" % options.subject
-
-    if len(sys.argv) > 1 and os.path.exists:
-        options.experiment = sys.argv[1]
-    else:
-        options.experiment = ""
-
-    try:
-        options.subject = int(options.subject)
-    except:
-        parser.error("Subject (-s / --subject) should be numeric")
-
-    try:
-        options.width = int(options.width)
-    except:
-        parser.error("Width (-w / --width) should be numeric")
-
-    try:
-        options.height = int(options.height)
-    except:
-        parser.error("Height (-e / --height) should be numeric")
-
-    return options
-
-
-def opensesamerun_ready(options):
-    """
-    Check if the opensesamerun options are sufficiently complete to run the
-    experiment
-
-    Arguments:
-    options -- a dictionary containing the options
-
-    Returns:
-    True or False, depending on whether the options are sufficient
-    """
-    # Check if the experiment exists
-    if not os.path.exists(options.experiment):
-        return False
-
-    # Check if the logfile is writable
-    try:
-        open(options.logfile, "w")
-    except:
-        return False
-
-    # Ready to run!
-    return True
 
 
 def messagebox(title, msg):

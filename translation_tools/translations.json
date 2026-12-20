@@ -7585,25 +7585,6 @@
     "ru": "Запустить эксперимент в отдельном процессе (многопроцессный)",
     "tr": "Ayrı bir işlemde deney çalıştır (çoklu süreç)"
   },
-  "Run experiment with opensesamerun (external)": {
-    "nl": "Experiment uitvoeren met opensesamerun (extern)",
-    "de": "Experiment mit opensesamerun ausführen (extern)",
-    "fr": "Exécuter l'expérience avec opensesamerun (externe)",
-    "es": "Ejecutar experimento con opensesamerun (externo)",
-    "it": "Esegui l'esperimento con opensesamerun (esterno)",
-    "pt": "Executar experimento com opensesamerun (externo)",
-    "zh": "使用opensesamerun运行实验（外部）",
-    "yue": "使用opensesamerun執行實驗（外部）",
-    "jp": "opensesamerunで実験を実行する（外部）",
-    "ko": "opensesamerun을 사용하여 실험 실행 (외부)",
-    "id": "Jalankan eksperimen dengan opensesamerun (eksternal)",
-    "hi": "opensesamerun (बाह्य) के साथ प्रयोग चलाएं",
-    "bn": "opensesamerun দ্বারা পরীক্ষা চালান (বাইরের)",
-    "ar": "تشغيل التجربة باستخدام opensesamerun (خارجي)",
-    "he": "הפעל את הניסוי עם opensesamerun (חיצוני)",
-    "ru": "Запустить эксперимент с помощью opensesamerun (внешний)",
-    "tr": "opensesamerun ile deney çalıştır (dış)"
-  },
   "Language": {
     "nl": "Taal",
     "de": "Sprache",

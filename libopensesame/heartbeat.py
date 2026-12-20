@@ -16,14 +16,29 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from threading import Thread
 import time
+from libopensesame.oslogging import oslogger
+
+# The heartbeat interval in seconds. At 1 s, the iopub traffic of the
+# preview table is negligible, and the workspace explorer still feels live.
+HEARTBEAT_INTERVAL = 1
 
 
 class Heartbeat(Thread):
 
-    """A thread that sends regular heartbeats to the launch process (if any).
-    A heartbeat is a transfer of the experiment workspace.
+    """A thread that copies the experiment workspace into the IPython user
+    namespace and publishes a preview table of it on the kernel's iopub
+    channel, at a fixed interval, while the experiment runs. This is what
+    makes the workspace observable in the Jupyter console (Sigmund Analyst,
+    OpenSesame) during a run. It does nothing when the experiment does not
+    run inside an IPython kernel (e.g. when the experiment is run from the
+    Jupyter console): the sync and publish functions are no-ops then.
+
+    See:
+
+    - libopensesame.experiment.Experiment.sync_workspace
+    - libopensesame.experiment.Experiment.publish_workspace
     """
-    def __init__(self, exp, interval=1):
+    def __init__(self, exp, interval=HEARTBEAT_INTERVAL, daemon=True):
         """Constructor.
 
         Parameters
@@ -32,17 +47,44 @@ class Heartbeat(Thread):
             The experiment object.
         interval : float, int, optional
             The heartbeat interval in seconds.
+        daemon : bool, optional
+            Whether the thread is a daemon thread, so that it never keeps
+            the process alive.
         """
-        super().__init__()
+        super().__init__(daemon=daemon)
         self.exp = exp
         self.interval = interval
 
     def run(self):
-        """Runs the heartbeat loop."""
+        """Runs the heartbeat loop. Stops when the experiment is no longer
+        running. The final sync is done by the experiment thread (see
+        Experiment.end), so a beat that fires late cannot overwrite it.
+        """
         while self.exp.running:
             time.sleep(self.interval)
+            if not self.exp.running:
+                break
             self.beat()
 
+    def stop(self, timeout=None):
+        """Waits for the thread to end, after the experiment has set
+        ``running = False``. Called from the experiment thread, right before
+        the final sync, so that no late beat can overwrite the final state.
+
+        Parameters
+        ----------
+        timeout : float, NoneType, optional
+            How long to wait at most. A beat takes only milliseconds, so the
+            default (no limit) never hangs in practice.
+        """
+        if self.is_alive():
+            self.join(timeout=timeout)
+
     def beat(self):
-        """Sends a single heartbeat."""
-        self.exp.transmit_workspace(__heartbeat__=True)
+        """Sends a single heartbeat: sync the workspace into the user
+        namespace and publish a preview table.
+        """
+        try:
+            self.exp.sync_workspace()
+        except Exception:
+            oslogger.warning('heartbeat failed', exc_info=True)

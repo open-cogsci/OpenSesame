@@ -407,10 +407,9 @@ class VarStore:
 class VarStorePickle(VarStore):
 
     """A read-only view of the var_store, which is used to inspect the Python
-    workspace in the debug window and variable inspector. The real var_store is
-    pickled using the `__reduce__()` method, transferred through the
-    experiment's output_channel, and then unpickled into a `var_store_pickle`
-    object.
+    workspace outside of the running experiment. The real var_store is
+    pickled using the `__reduce__()` method and then unpickled into a
+    `var_store_pickle` object.
     """
     def __init__(self, inspect):
 

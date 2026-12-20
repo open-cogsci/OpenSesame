@@ -240,7 +240,7 @@
    <addaction name="separator"/>
    <addaction name="action_run"/>
    <addaction name="action_run_quick"/>
-   <addaction name="action_kill"/>
+   <addaction name="action_stop"/>
    <addaction name="separator"/>
    <addaction name="action_close_other_tabs"/>
    <addaction name="action_show_overview"/>
@@ -457,15 +457,15 @@
     <string>Alt+T</string>
    </property>
   </action>
-  <action name="action_kill">
+  <action name="action_stop">
    <property name="enabled">
     <bool>false</bool>
    </property>
    <property name="text">
-    <string>Kill experiment</string>
+    <string>Stop experiment</string>
    </property>
    <property name="toolTip">
-    <string>Forcibly kill the experiment</string>
+    <string>Interrupt the experiment. If it does not stop within 10 seconds, the kernel is killed and restarted</string>
    </property>
   </action>
   <action name="action_new_window">
