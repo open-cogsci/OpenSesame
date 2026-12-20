@@ -16,6 +16,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame.encoding import safe_decode, safe_open
 from qtpy import QtGui, QtCore, QtWidgets
+from qtpy.QtCore import Qt
 from openexp import resources
 from libqtopensesame.misc.base_component import BaseComponent
 from libqtopensesame.misc.config import cfg
@@ -145,14 +146,16 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             self.toggle_pool)
         self.ui.action_preferences.triggered.connect(
             self.ui.tabwidget.open_preferences)
-        # Setup the overview area
-        self.ui.dock_overview.show()
+        # Setup the overview area. The toggle actions of the toolbar are
+        # kept in sync with the actual visibility of their docks, so that
+        # the icons also reflect a dock that was closed through its own
+        # close button, or hidden by a restored window state.
         self.ui.dock_overview.visibilityChanged.connect(
             self.ui.action_show_overview.setChecked)
-        # Setup the file pool
-        self.ui.dock_pool.hide()
         self.ui.dock_pool.visibilityChanged.connect(
             self.ui.action_show_pool.setChecked)
+        self.ui.dock_overview.show()
+        self.ui.dock_pool.hide()
         self.ui.pool_widget = PoolWidget(self)
         self.ui.dock_pool.setWidget(self.ui.pool_widget)
         # Initialize keyboard shortcuts
@@ -399,6 +402,14 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             return
         self.restoreState(cfg._initial_window_state)
         self.restoreGeometry(cfg._initial_window_geometry)
+        # The menubar and the toolbars must always be visible: a saved state
+        # in which they were hidden (or floating somewhere off screen) is
+        # never what the user wants, and without them there is no way back.
+        self.ui.menubar.setVisible(True)
+        for toolbar in (self.ui.toolbar_main, self.ui.toolbar_items):
+            toolbar.setVisible(True)
+            self.addToolBar(
+                self.toolBarArea(toolbar) or Qt.TopToolBarArea, toolbar)
 
     def save_state(self):
         """Restores the state of the current window"""
