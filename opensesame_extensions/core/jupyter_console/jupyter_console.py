@@ -42,18 +42,12 @@ EXPERIMENT_KERNEL_NAME = 'python'
 # The first cell of an experiment run. It stores the experiment definition
 # and the run settings in the kernel without showing a 50 KB string literal
 # in the console: it is executed silently.
-SETUP_CELL = "_experiment = %r"
-
-# The cell that starts the experiment. It is shown in the console, so it
-# reads as a plain script. The experiment is built from the script that the
-# setup cell stored and run. Whatever happens, the heartbeat is stopped and
-# the workspace is synced into the user namespace one last time; the
-# outcome is kept in _experiment_result for the GUI to pick up.
-START_CELL = textwrap.dedent("""\
+SETUP_CELL = """def run_experiment():
     # Everything that can fail is inside the try block, so that the outcome
     # of the run is always recorded in _experiment_result. exp.end() already
     # syncs the workspace one last time; the sync here also covers a run that
     # ended with an exception.
+    global _experiment_result, _experiment
     _experiment_result = None
     try:
         import signal
@@ -65,18 +59,19 @@ START_CELL = textwrap.dedent("""\
         # run. ipykernel does this for every cell, but a backend that is
         # initialized during the cell can undo it.
         signal.signal(signal.SIGINT, signal.default_int_handler)
-        from libopensesame.python_workspace_api import Experiment
         from libopensesame.experiment_result import describe_exception
-        exp, win, clock, log = Experiment(
-            osexp_path=_experiment['script'],
+        from libopensesame.experiment import Experiment as RuntimeExperiment
+        exp = RuntimeExperiment(
+            string=_experiment['script'],
             pool_folder=_experiment['pool_folder'],
             experiment_path=_experiment['experiment_path'],
             fullscreen=_experiment['fullscreen'],
             subject_nr=_experiment['subject_nr'],
-            log_path=_experiment['logfile'],
+            logfile=_experiment['logfile'],
         )
         del _experiment
         exp.run()
+        win, clock, log = exp.window, exp.clock, exp.log
     except BaseException as e:
         # A KeyboardInterrupt is the user pressing Stop in the GUI. Turn it
         # into a UserAborted, which is shown as a message rather than as a
@@ -102,7 +97,16 @@ START_CELL = textwrap.dedent("""\
                 exp.heartbeat = None
             exp.sync_workspace(final=True)
             exp.end()
-""")
+            
+_experiment = %r            
+"""
+
+# The cell that starts the experiment. It is shown in the console, so it
+# reads as a plain script. The experiment is built from the script that the
+# setup cell stored and run. Whatever happens, the heartbeat is stopped and
+# the workspace is synced into the user namespace one last time; the
+# outcome is kept in _experiment_result for the GUI to pick up.
+START_CELL = 'run_experiment()'
 
 # The name under which the outcome of a run is kept in the kernel: None, or
 # a description of the exception (see libopensesame.experiment_result).
@@ -280,7 +284,7 @@ class JupyterConsole(BaseExtension):
             return
         try:
             script = self.main_window.experiment.to_string()
-        except Exception as e:  # noqa: BLE001  (shown to the user)
+        except Exception as e:  # SETUP_CELL % self._setup_dict(settings)noqa: BLE001  (shown to the user)
             md = _('# Error\n\nFailed to generate experiment for the '
                    'following reason:\n\n- ') + e.markdown()
             self.tabwidget.open_markdown(md)
@@ -303,9 +307,10 @@ class JupyterConsole(BaseExtension):
         tab.change_directory(self._working_directory())
         # Requests on the shell channel are executed in order, so the start
         # cell can be sent right after the setup cell.
+        print(SETUP_CELL % self._setup_dict(settings))
         tab.execute_silently(SETUP_CELL % self._setup_dict(settings),
                              internal=True, hide_output=True)
-        self._experiment_msg_id = tab.execute_tracked(START_CELL)
+        self._experiment_msg_id = tab.execute_tracked(START_CELL, )
         oslogger.info('run: start cell sent, msg_id=%r',
                      self._experiment_msg_id)
         self.main_window.set_run_status('running')
