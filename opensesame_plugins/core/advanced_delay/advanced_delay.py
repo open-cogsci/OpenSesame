@@ -21,6 +21,10 @@ import random
 
 class AdvancedDelay(Item):
 
+    # Included in the system diagnostics with a short, unjittered delay.
+    # See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'duration': 100, 'jitter': 0}
+
     def reset(self):
         self.var.duration = 1000
         self.var.jitter = 0

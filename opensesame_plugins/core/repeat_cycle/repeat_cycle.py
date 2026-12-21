@@ -19,6 +19,11 @@ from libopensesame.item import Item
 
 class RepeatCycle(Item):
 
+    # Included in the system diagnostics. The default condition ('never')
+    # makes it a no-op that still checks prepare/run.
+    # See libopensesame.diagnostics.discovery.
+    auto_diagnostics = True
+
     def reset(self):
         self.var.condition = 'never'
 

@@ -20,6 +20,10 @@ from libopensesame.sketchpad import Sketchpad
 class Feedback(Sketchpad):
 
     description = 'Provides feedback to the participant'
+    # Set explicitly (not inherited from Sketchpad), so that a change to
+    # Sketchpad's diagnostics does not silently change Feedback's. See
+    # libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
 
     def reset(self):
         """See item."""

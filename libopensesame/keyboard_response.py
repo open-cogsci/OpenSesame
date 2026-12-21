@@ -42,6 +42,9 @@ class KeyboardResponse(KeyboardResponseMixin, BaseResponseItem):
     """An item for collecting keyboard responses."""
     description = 'Collects keyboard responses'
     process_feedback = True
+    # Included in the system diagnostics; a timeout avoids blocking on a
+    # real key press. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
 
     def reset(self):
         """See item."""

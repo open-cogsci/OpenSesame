@@ -31,6 +31,9 @@ widget 1 2 1 1 button text={ok_text}
 class FormTextDisplay(FormBase):
 
     initial_view = 'controls'
+    # Included in the system diagnostics; the timeout avoids waiting for the
+    # Ok button. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
 
     def __init__(self, name, experiment, string=None):
         if string is None or string.strip() == '':

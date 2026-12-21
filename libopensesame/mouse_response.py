@@ -96,6 +96,9 @@ class MouseResponse(MouseResponseMixin, BaseResponseItem):
     """An item for collecting mouse responses."""
     description = 'Collects mouse responses'
     process_feedback = True
+    # Included in the system diagnostics; a timeout avoids blocking on a
+    # real click. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
 
     def reset(self):
         """See item."""

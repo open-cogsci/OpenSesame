@@ -36,6 +36,9 @@ class Item:
     
     encoding = 'utf-8'
     var = None
+    # Items are not included in the system diagnostics unless they opt in.
+    # See libopensesame.diagnostics.discovery for the semantics.
+    auto_diagnostics = False
 
     def __init__(self, name, experiment, string=None):
         if self.var is None:

@@ -24,6 +24,9 @@ from libqtopensesame.items.qtautoplugin import QtAutoPlugin
 class FormMultipleChoice(Item):
 
     lazy_init = False
+    # Included in the system diagnostics; the timeout avoids waiting for a
+    # choice. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
 
     def reset(self):
         self.var.options = 'Yes\nNo\nMaybe'

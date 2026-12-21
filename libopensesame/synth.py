@@ -24,6 +24,10 @@ class Synth(Sampler):
     """An item for synthesized-sound playback."""
     
     description = 'A basic sound synthesizer'
+    # Set explicitly: Synth inherits from Sampler, whose diagnostics set a
+    # 'sample' variable that Synth does not have. The default length (100 ms)
+    # is short enough to not block. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = True
 
     def reset(self):
         self.var.freq = 440

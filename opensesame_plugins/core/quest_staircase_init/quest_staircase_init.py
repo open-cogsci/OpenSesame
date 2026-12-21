@@ -26,6 +26,12 @@ except ImportError:
 
 class QuestStaircaseInit(Item):
 
+    # Included in the system diagnostics with the default variables. Needs
+    # PsychoPy (or the standalone Quest package); the diagnostics report the
+    # item as skipped when it is not installed.
+    # See libopensesame.diagnostics.discovery.
+    auto_diagnostics = True
+
     def reset(self):
         self.var.t_guess = .5
         self.var.t_guess_sd = .25

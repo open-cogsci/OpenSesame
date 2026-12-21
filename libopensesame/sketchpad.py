@@ -28,6 +28,10 @@ class Sketchpad(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
 
     description = 'Displays stimuli'
     is_oneshot_coroutine = True
+    # Included in the system diagnostics. The default duration ('keypress')
+    # would block, so a timeout is set; the real keyboard path is still
+    # exercised. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
 
     def reset(self):
         self.var.duration = 'keypress'

@@ -26,6 +26,10 @@ class Logger(Item):
     
     description = 'Logs experimental data'
     is_oneshot_coroutine = True
+    # Included in the system diagnostics with the default variables; the log
+    # is written to the temporary folder of the diagnostics run. See
+    # libopensesame.diagnostics.discovery.
+    auto_diagnostics = True
 
     def reset(self):
         self.logvars = []

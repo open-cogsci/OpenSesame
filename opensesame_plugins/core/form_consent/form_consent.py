@@ -46,6 +46,16 @@ widget 1 3 1 1 button text={decline_text}
 class FormConsent(FormBase):
 
     initial_view = 'controls'
+    # Included in the system diagnostics. A timeout alone is not enough: the
+    # run() loop repeats until the checkbox is ticked and accepted, so the
+    # response variables are preset to make the first (timed-out) pass the
+    # last one. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {
+        'timeout': 100,
+        'checkbox_text': 'ok',
+        'checkbox_status': 'ok',
+        'accept_status': 'yes',
+    }
 
     def __init__(self, name, experiment, string=None):
         if string is None or string.strip() == '':

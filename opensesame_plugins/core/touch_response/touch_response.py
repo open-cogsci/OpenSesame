@@ -19,6 +19,11 @@ from libopensesame.mouse_response import MouseResponse
 
 class TouchResponse(MouseResponse):
 
+    # Set explicitly (not inherited from MouseResponse), so that a change to
+    # MouseResponse's diagnostics does not silently change TouchResponse's.
+    # See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
+
     def reset(self):
 
         self.var._ncol = 2

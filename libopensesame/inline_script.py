@@ -24,6 +24,12 @@ class InlineScript(Item):
     """Allows users to use Python code in their experiments."""
 
     description = 'Executes Python code'
+    # Included in the system diagnostics. Checks that the prepare and run
+    # phases share a workspace. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {
+        '_prepare': 'diagnostics_value = 1',
+        '_run': 'assert diagnostics_value == 1',
+    }
 
     def reset(self):
         """See item."""

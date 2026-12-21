@@ -19,5 +19,9 @@ from libopensesame.item import Item
 
 class ResetFeedback(Item):
 
+    # Included in the system diagnostics with the default variables.
+    # See libopensesame.diagnostics.discovery.
+    auto_diagnostics = True
+
     def run(self):
         self.experiment.reset_feedback()

@@ -28,6 +28,10 @@ class Sampler(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
     """An item for sound-file playback."""
     description = 'Plays a sound file in .wav or .ogg format'
     is_oneshot_coroutine = True
+    # Included in the system diagnostics. The harness puts a short sound file
+    # named diagnostics.wav in the file pool. See
+    # libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'sample': 'diagnostics.wav'}
 
     def reset(self):
         """See item."""

@@ -24,6 +24,13 @@ from .libsrbox import LibSrbox
 class Srbox(BaseResponseItem):
 
     process_feedback = True
+    # Included in the system diagnostics in dummy mode, which uses the
+    # keyboard backend and therefore needs a timeout. No serial-port
+    # hardware is exercised. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'_dummy': 'yes', 'timeout': 100}
+    auto_diagnostics_note = (
+        'Dummy mode: no serial response box was exercised.'
+    )
 
     def reset(self):
         self.var.timeout = 'infinite'

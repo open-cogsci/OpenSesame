@@ -31,6 +31,9 @@ widget 0 2 1 1 text_input return_accepts=yes focus=yes var={form_var} stub=""
 class FormTextInput(FormBase):
 
     initial_view = 'controls'
+    # Included in the system diagnostics; the timeout avoids waiting for
+    # input. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = {'timeout': 100}
 
     def __init__(self, name, experiment, string=None):
         if string is None or string.strip() == '':

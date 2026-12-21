@@ -19,4 +19,8 @@ from libopensesame.item import Item
 
 class Notepad(Item):
 
+    # Included in the system diagnostics: it does nothing, but checks that
+    # the plugin loads. See libopensesame.diagnostics.discovery.
+    auto_diagnostics = True
+
     pass
