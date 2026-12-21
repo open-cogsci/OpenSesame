@@ -15,7 +15,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 import os
-import sys
 import unittest
 
 # These settings must be configured before qtpy imports Qt, and therefore
@@ -132,65 +131,29 @@ class check_sketchpad_geometry(unittest.TestCase):
 
 
 class _SketchpadGuiTestCase(unittest.TestCase):
-    """Base class that boots a minimal OpenSesame GUI with a sketchpad. The
-    bootstrapping is shared by the test classes below."""
-
-    @classmethod
-    def setUpClass(cls):
-        import libqtopensesame
-        from pathlib import Path
-        from openexp import resources
-
-        resources.add_resource_folder(
-            Path(libqtopensesame.__file__).parent / 'resources')
-        try:
-            from qtpy import QtWebEngineWidgets
-        except ImportError:
-            pass
-        from qtpy.QtWidgets import QApplication
-        # The code editor's worker pool spawns multiprocessing children,
-        # which are not needed by these tests and can keep the test process
-        # alive at exit. The pool is disabled.
-        try:
-            from pyqt_code_editor.worker import manager as worker_manager
-            worker_manager.start_worker_pool = lambda: None
-        except ImportError:
-            pass
-        argv = ['opensesame', '--start-clean']
-        cls._old_argv = sys.argv[:]
-        sys.argv = argv[:]
-        cls.app = QApplication.instance() or QApplication(argv)
-        from libqtopensesame.misc.config import cfg
-        cfg.register('plugin_enabled_analytics', True)
-        cfg.plugin_enabled_analytics = False
-        from libqtopensesame.qtopensesame import QtOpenSesame
-        from libqtopensesame.items.experiment import Experiment
-        cls.win = QtOpenSesame(cls.app)
-        cls.win.resume_init()
-        cls.win.restore_window_state()
-        cls.win.show()
-        cls.app.processEvents()
-        cls.win.open_experiment(
-            Experiment(cls.win, 'experiment', SCRIPT), add_to_recent=False)
-        cls.app.processEvents()
-        cls.sp = cls.win.experiment.items['sp']
-        cls.sp.open_tab()
-        cls.app.processEvents()
-        cls.canvas = cls.sp.canvas
-        cls.editor = cls.canvas.editor
-        cls.view = cls.sp.sketchpad_widget.ui.graphics_view
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.win.save_state = lambda *args, **kwds: None
-        cls.win.save_unsaved_changes = lambda: True
-        cls.win.close()
-        cls.app.processEvents()
-        sys.argv = cls._old_argv
+    """Base class that runs its tests against a minimal OpenSesame GUI with
+    a sketchpad. The main window is the offscreen window shared by all GUI
+    tests (see conftest.py); the sketchpad experiment is opened here.
+    """
 
     def setUp(self):
+        from libqtopensesame.items.experiment import Experiment
+
+        self.app.processEvents()
+        self.win.open_experiment(
+            Experiment(self.win, 'experiment', SCRIPT), add_to_recent=False)
+        self.app.processEvents()
+        self.sp = self.win.experiment.items['sp']
+        self.sp.open_tab()
+        self.app.processEvents()
+        self.canvas = self.sp.canvas
+        self.editor = self.canvas.editor
+        self.view = self.sp.sketchpad_widget.ui.graphics_view
         # Re-parse the sketchpad script, so that every test starts from the
-        # same set of elements, irrespective of what earlier tests did.
+        # same set of elements.
+        self._reset_sketchpad()
+
+    def _reset_sketchpad(self):
         self.editor.cancel()
         self.editor.set_tool(None)
         self.sp.from_string(

@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 import os
-import sys
 import unittest
 from unittest import mock
 
@@ -31,68 +30,15 @@ class check_tree_overview(unittest.TestCase):
     """Tests the overview tree widget: item selection, renaming through both
     the programmatic and the itemChanged signal paths, fold state, and
     deletion of a child item (which rebuilds the whole tree, the code path
-    involved in the #836 crash).
+    involved in the #836 crash). The main window is the offscreen window
+    shared by all GUI tests; see conftest.py.
     """
 
-    @classmethod
-    def setUpClass(cls):
-        import libqtopensesame
-        from pathlib import Path
-        from openexp import resources
-        from libopensesame.encoding import safe_open
-
-        resources.add_resource_folder(
-            Path(libqtopensesame.__file__).parent / 'resources')
-        try:
-            from qtpy import QtWebEngineWidgets
-        except ImportError:
-            pass
-        from qtpy.QtWidgets import QApplication
-        # The code editor's worker pool spawns multiprocessing children,
-        # which are not needed by these tests and can keep the test
-        # process alive at exit. The pool is disabled.
-        try:
-            from pyqt_code_editor.worker import manager as worker_manager
-            worker_manager.start_worker_pool = lambda: None
-        except ImportError:
-            pass
-        argv = ['opensesame', '--start-clean']
-        cls._old_argv = sys.argv[:]
-        sys.argv = argv[:]
-        cls.app = QApplication.instance() or QApplication(argv)
-        from libqtopensesame.misc.config import cfg
-        cfg.register('plugin_enabled_analytics', True)
-        cfg.plugin_enabled_analytics = False
-        from libqtopensesame.qtopensesame import QtOpenSesame
-        from libqtopensesame.items.experiment import Experiment
-        cls.win = QtOpenSesame(cls.app)
-        cls.win.resume_init()
-        cls.win.restore_window_state()
-        cls.win.show()
-        cls.app.processEvents()
-        cls.tree = cls.win.ui.itemtree
-        with safe_open(resources['templates/default.osexp'], 'r') as fd:
-            cls._default_script = fd.read()
-
     def setUp(self):
-        """Reloads the default experiment template, so that every test starts
-        from a known structure, irrespective of what earlier tests did."""
-        from libqtopensesame.items.experiment import Experiment
-
-        self.win.tabwidget.close_all()
-        self.win.open_experiment(
-            Experiment(self.win, 'experiment', self._default_script),
-            add_to_recent=False)
+        """Every test starts from the freshly reset default experiment that
+        the shared fixture provides (see conftest.py)."""
         self.tree = self.win.ui.itemtree
-        self.app.processEvents()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.win.save_state = lambda *args, **kwds: None
-        cls.win.save_unsaved_changes = lambda: True
-        cls.win.close()
-        cls.app.processEvents()
-        sys.argv = cls._old_argv
+        self._default_script = self.win.experiment.to_string()
 
     def _reset_experiment(self):
         """Replaces the current experiment by a fresh copy of the default

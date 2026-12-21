@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 import os
-import sys
 import unittest
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
@@ -138,59 +137,23 @@ class check_schema(unittest.TestCase):
 
 class check_inspector(unittest.TestCase):
     """Tests for the inspector widget: contextual modes, property round-trips,
-    the scroll area, and the separation of item-level settings."""
-
-    @classmethod
-    def setUpClass(cls):
-        import libqtopensesame
-        from pathlib import Path
-        from openexp import resources
-
-        resources.add_resource_folder(
-            Path(libqtopensesame.__file__).parent / 'resources')
-        try:
-            from qtpy import QtWebEngineWidgets
-        except ImportError:
-            pass
-        from qtpy.QtWidgets import QApplication
-        try:
-            from pyqt_code_editor.worker import manager as worker_manager
-            worker_manager.start_worker_pool = lambda: None
-        except ImportError:
-            pass
-        argv = ['opensesame', '--start-clean']
-        cls._old_argv = sys.argv[:]
-        sys.argv = argv[:]
-        cls.app = QApplication.instance() or QApplication(argv)
-        from libqtopensesame.misc.config import cfg
-        cfg.register('plugin_enabled_analytics', True)
-        cfg.plugin_enabled_analytics = False
-        from libqtopensesame.qtopensesame import QtOpenSesame
-        from libqtopensesame.items.experiment import Experiment
-        cls.win = QtOpenSesame(cls.app)
-        cls.win.resume_init()
-        cls.win.restore_window_state()
-        cls.win.show()
-        cls.app.processEvents()
-        cls.win.open_experiment(
-            Experiment(cls.win, 'experiment', SCRIPT), add_to_recent=False)
-        cls.app.processEvents()
-        cls.sp = cls.win.experiment.items['sp']
-        cls.sp.open_tab()
-        cls.app.processEvents()
-        cls.widget = cls.sp.sketchpad_widget
-        cls.inspector = cls.widget.ui.inspector
-        cls.editor = cls.sp.canvas.editor
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.win.save_state = lambda *args, **kwds: None
-        cls.win.save_unsaved_changes = lambda: True
-        cls.win.close()
-        cls.app.processEvents()
-        sys.argv = cls._old_argv
+    the scroll area, and the separation of item-level settings. The main
+    window is the offscreen window shared by all GUI tests (see conftest.py).
+    """
 
     def setUp(self):
+        from libqtopensesame.items.experiment import Experiment
+
+        self.app.processEvents()
+        self.win.open_experiment(
+            Experiment(self.win, 'experiment', SCRIPT), add_to_recent=False)
+        self.app.processEvents()
+        self.sp = self.win.experiment.items['sp']
+        self.sp.open_tab()
+        self.app.processEvents()
+        self.widget = self.sp.sketchpad_widget
+        self.inspector = self.widget.ui.inspector
+        self.editor = self.sp.canvas.editor
         self.editor.cancel()
         self.editor.set_tool(None)
         self.sp.from_string(
