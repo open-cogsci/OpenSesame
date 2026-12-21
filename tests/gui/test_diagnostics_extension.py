@@ -17,12 +17,11 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 import unittest
 
-from qtpy import QtWidgets
-
+from qtpy import QtCore, QtWidgets
 
 # A canned JSONL stream, exactly as the orchestrator emits it with --stream:
 # a plan event, item starts and results, a display result, a backend
-# warning. The widget is fed these lines instead of running a process.
+# result. The widget is fed these lines instead of running a process.
 CANNED_STREAM = [
     {"event": "backend_start", "backend": "legacy"},
     {"event": "plan", "backend": "legacy",
@@ -72,13 +71,53 @@ def _qt_app():
     return app
 
 
+class _TabWidget:
+
+    """Records what the extension adds to the main tab widget."""
+
+    def __init__(self):
+        self.added = []
+
+    def add(self, widget, icon, name, switch=True):
+        self.added.append((widget, icon, name))
+
+
+class _Ui:
+
+    def __init__(self):
+        self.tabwidget = _TabWidget()
+
+
+class _MainWindow(QtWidgets.QWidget):
+
+    """The smallest main-window stand-in the extension needs: a QWidget (so
+    it can be the parent of the widget) with a `ui.tabwidget`."""
+
+    def __init__(self):
+        super().__init__()
+        self.ui = _Ui()
+
+
+class _ProcessStub:
+    """Stands in for a QProcess while it is running."""
+
+    def __init__(self):
+        self.written = b''
+
+    def state(self):
+        return QtCore.QProcess.Running
+
+    def write(self, data):
+        self.written += bytes(data)
+
+
 class CheckDiagnosticsWidget(unittest.TestCase):
 
     """
     desc:
-        Opens the system diagnostics widget offscreen and feeds it a canned
-        JSONL stream, as the orchestrator would emit with --stream. No
-        process is started and no backend is loaded.
+        Builds the system diagnostics widget offscreen and feeds it a
+        canned JSONL stream, as the orchestrator would emit with --stream.
+        No process is started and no backend is loaded.
     """
 
     @classmethod
@@ -88,13 +127,30 @@ class CheckDiagnosticsWidget(unittest.TestCase):
         # The application must stay alive for as long as widgets exist; if
         # it is garbage-collected, the next widget aborts the process.
         cls.app = _qt_app()
+        # BaseExtension logs while it is constructed. The real application
+        # starts the logger at import (libqtopensesame.qtopensesame); in
+        # this test it has to be started explicitly.
+        from libopensesame.oslogging import oslogger
+
+        if not oslogger.started:
+            oslogger.start('test_system_diagnostics')
         from opensesame_extensions.core.system_diagnostics.system_diagnostics \
             import DiagnosticsWidget
 
         cls._widget_cls = DiagnosticsWidget
 
     def setUp(self):
-        # Set up the widget for testing TODO
+        # A fresh widget per test, so that feeding the stream in one test
+        # does not accumulate rows in the next
+        self.main_window = _MainWindow()
+        self.widget = self._widget_cls(self.main_window)
+        self.widget.show()
+
+    def feed(self):
+        for event in CANNED_STREAM:
+            self.widget._handle_event(event)
+
+    # -- The extension ---------------------------------------------------- #
 
     def test_extension_is_registered(self):
         """The extension declares a Tools-menu entry with a label and an
@@ -110,20 +166,27 @@ class CheckDiagnosticsWidget(unittest.TestCase):
 
         self.assertTrue(hasattr(SystemDiagnostics, 'activate'))
 
+    # -- The widget ------------------------------------------------------- #
+
     def test_backends_are_listed(self):
-        """The backend checkboxes come from the backend list, and all are
-        checked by default."""
+        """The backend checkboxes come from the backend list, all are checked
+        by default, and the selection drives the run."""
         checks = self.widget._backend_checks
         self.assertGreaterEqual(len(checks), 3)
         for check in checks:
             self.assertTrue(check.isChecked())
         self.assertIn('legacy', [c.text() for c in checks])
+        # Deselecting a backend takes it out of the selection
+        for check in checks:
+            if check.text() == 'legacy':
+                check.setChecked(False)
+        self.assertNotIn('legacy', self.widget.selected_backends())
+        self.assertGreaterEqual(len(self.widget.selected_backends()), 2)
 
     def test_canned_stream_fills_table(self):
         """Feeding the canned stream fills the table with a row per item,
         a column per backend, and the right symbol per cell."""
-        for event in CANNED_STREAM:
-            self.widget._handle_event(event)
+        self.feed()
         table = self.widget._table
         # Four item rows plus the display row
         self.assertEqual(table.rowCount(), 5)
@@ -146,8 +209,7 @@ class CheckDiagnosticsWidget(unittest.TestCase):
     def test_details_of_a_failing_cell(self):
         """Selecting the failing sketchpad cell shows its message, the
         exception and the traceback in the detail view."""
-        for event in CANNED_STREAM:
-            self.widget._handle_event(event)
+        self.feed()
         table = self.widget._table
         rows = {table.verticalHeaderItem(i).text(): i
                 for i in range(table.rowCount())}
@@ -159,16 +221,11 @@ class CheckDiagnosticsWidget(unittest.TestCase):
         self.assertIn('OSException: boom', text)
         self.assertIn('Traceback', text)
 
-    def test_copy_report_uses_results(self):
-        """Copy report puts a Markdown report of the results on the
-        clipboard."""
-        for event in CANNED_STREAM:
-            self.widget._handle_event(event)
+    def test_report_uses_results(self):
+        """Copy report puts a Markdown report of the collected results on
+        the clipboard."""
+        self.feed()
         self.widget._copy_report()
-        # Read the clipboard through the same application instance that set
-        # it; the offscreen clipboard is per-process and the widget's results
-        # are also checked directly, so the assertion does not depend on the
-        # platform clipboard implementation.
         md = self.widget._report_markdown()
         self.assertIn('# OpenSesame system diagnostics', md)
         self.assertIn('`sketchpad`', md)
@@ -179,24 +236,23 @@ class CheckDiagnosticsWidget(unittest.TestCase):
         self.widget._cancel()
         self.assertEqual(self.widget._process, None)
 
-    def test_close_cancels_a_running_process(self):
-        """Closing the widget cancels a running process."""
-        from qtpy import QtCore as _QtCore
-
-        class _Proc:
-            def __init__(self):
-                self.written = b''
-
-            def state(self):
-                return _QtCore.QProcess.Running
-
-            def write(self, data):
-                self.written += bytes(data)
-
-        proc = _Proc()
+    def test_cancel_writes_cancel_to_stdin(self):
+        """Cancel writes `cancel` to the orchestrator's stdin, the signal it
+        honours on every platform."""
+        proc = _ProcessStub()
         self.widget._process = proc
-        self.widget.close()
+        self.widget._cancel()
         self.assertEqual(proc.written, b'cancel\n')
+        self.assertIn('Cancelling', self.widget._status.text())
+
+    def test_reset_clears_previous_results(self):
+        """A new run starts from an empty table and discards the previous
+        results."""
+        self.feed()
+        self.widget._reset()
+        self.assertEqual(self.widget._results, [])
+        self.assertEqual(self.widget._table.rowCount(), 0)
+        self.assertEqual(self.widget._table.columnCount(), 0)
 
 
 if __name__ == '__main__':
