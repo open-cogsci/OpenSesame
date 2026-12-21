@@ -402,10 +402,9 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             return
         self.restoreState(cfg._initial_window_state)
         self.restoreGeometry(cfg._initial_window_geometry)
-        # The menubar and the toolbars must always be visible: a saved state
+        # The toolbars must always be visible: a saved state
         # in which they were hidden (or floating somewhere off screen) is
         # never what the user wants, and without them there is no way back.
-        self.ui.menubar.setVisible(True)
         for toolbar in (self.ui.toolbar_main, self.ui.toolbar_items):
             toolbar.setVisible(True)
             self.addToolBar(
