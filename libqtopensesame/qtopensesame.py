@@ -79,7 +79,6 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         self.codename = metadata.codename
         self.lock_refresh = False
         self.unsaved_changes = False
-        self._run_status = 'inactive'
         self.block_close_event = False
         self.parse_command_line()
         self.restore_config()
@@ -743,14 +742,6 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             self.set_busy(False)
             return
         self.open_experiment(exp, path, add_to_recent)
-
-    def set_run_status(self, status):
-
-        self._run_status = status
-
-    def run_status(self):
-
-        return self._run_status
 
     def save_file(self):
         """Saves the current experiment.

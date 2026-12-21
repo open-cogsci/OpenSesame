@@ -313,7 +313,6 @@ class JupyterConsole(BaseExtension):
         self._experiment_msg_id = tab.execute_tracked(START_CELL, )
         oslogger.info('run: start cell sent, msg_id=%r',
                      self._experiment_msg_id)
-        self.main_window.set_run_status('running')
         self.extension_manager.fire('run_experiment',
                                     fullscreen=settings['fullscreen'])
 
@@ -374,8 +373,8 @@ class JupyterConsole(BaseExtension):
 
     def _cancel(self):
         """Ends a run that ended before it started."""
-        self.main_window.set_run_status('idle')
         self.extension_manager.fire('run_experiment_canceled')
+        self.main_window.enable(True)
 
     def _on_cell_finished(self, msg_id, content):
         """A cell has finished in one of the console tabs. Only the start cell
@@ -425,7 +424,6 @@ class JupyterConsole(BaseExtension):
         tab, self._experiment_tab = self._experiment_tab, None
         self._experiment_msg_id = None
         self._last_experiment_tab = tab
-        self.main_window.set_run_status('finished')
         oslogger.info('run: ending the run with %r', ret_val)
         self.extension_manager.fire('end_experiment', ret_val=ret_val)
         oslogger.info('run: end_experiment done')
