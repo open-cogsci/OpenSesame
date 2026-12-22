@@ -2,9 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [nightingale]
+    branches: [nightingale, osgood]
   pull_request:
-    branches: [nightingale]
+    branches: [nightingale, osgood]
 
 # Cancel superseded runs on the same ref to save runner minutes.
 concurrency:
