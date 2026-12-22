@@ -17,6 +17,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame.exceptions import InvalidFormScript, OSException, \
     InvalidValue
 from libopensesame.item import Item
+from libopensesame.item_stack import item_stack_singleton
 from libopensesame import widgets
 
 
@@ -125,5 +126,16 @@ class FormBase(Item):
                 self.focus_widget = _w
 
     def var_info(self):
+        # Widget options are evaluated with the item's local variables during
+        # prepare(). Do the same for variable discovery, but make the context
+        # explicit because var_info() can also be called outside item execution.
+        item_stack_singleton.push(self.name, 'prepare')
+        try:
+            variables = [
+                self.syntax.eval_text(var, include_local=True)
+                for var in self._variables
+            ]
+        finally:
+            item_stack_singleton.pop()
         return super().var_info() + \
-            [(var, '[Response variable]') for var in self._variables]
+            [(var, '[Response variable]') for var in variables]

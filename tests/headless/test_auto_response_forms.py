@@ -1,9 +1,11 @@
 """Tests for deterministic form completion during an auto-response run."""
+import csv
 import os
 from pathlib import Path
 import tempfile
 import unittest
 from contextlib import contextmanager
+from unittest.mock import patch
 
 os.environ.setdefault('SDL_VIDEODRIVER', 'dummy')
 os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
@@ -95,6 +97,119 @@ class TestAutoResponseForms(unittest.TestCase):
                 self.assertEqual(values['form_response'], expected)
                 for name, value in extra.items():
                     self.assertEqual(values.get(name), value)
+
+    def test_form_response_variable_discovery(self):
+        global_script = """set rows 1
+set cols 1
+widget 0 0 1 1 text_input return_accepts=yes focus=yes var={response_name}
+"""
+        with running_experiment() as exp:
+            local = exp.items.new(
+                'form_text_input', name='open_question', allow_rename=False)
+            names = [name for name, _ in local.var_info()]
+            self.assertIn('response', names)
+            self.assertEqual(names.count('response'), 1)
+            self.assertNotIn('{form_var}', names)
+            # Resolving variable discovery must not rewrite the widget script.
+            self.assertEqual(local._variables, ['{form_var}'])
+            self.assertNotIn('{form_var}', exp.var.inspect())
+
+            # An item-local property takes precedence over a global with the
+            # same name, just as it does during form preparation.
+            exp.var.form_var = 'global_response'
+            names = [name for name, _ in local.var_info()]
+            self.assertIn('response', names)
+            self.assertNotIn('global_response', names)
+
+            exp.var.response_name = 'global_response'
+            global_form = exp.items.new(
+                'form_base', name='global_question', script=global_script,
+                allow_rename=False)
+            names = [name for name, _ in global_form.var_info()]
+            self.assertIn('global_response', names)
+            self.assertNotIn('{response_name}', names)
+            inspected = exp.var.inspect()
+            self.assertNotIn('{form_var}', inspected)
+            self.assertNotIn('{response_name}', inspected)
+
+            multiple_choice = exp.items.new(
+                'form_multiple_choice', name='mc_question',
+                allow_rename=False)
+            names = [name for name, _ in multiple_choice.var_info()]
+            self.assertEqual(names.count('response'), 1)
+
+    def test_auto_logging_uses_resolved_form_response_variable(self):
+        with running_experiment() as exp:
+            exp.items.new(
+                'form_text_input', name='open_question', allow_rename=False)
+            exp.items.new(
+                'form_multiple_choice', name='mc_question',
+                allow_rename=False)
+            exp.items.new('logger', name='logger', allow_rename=False)
+            sequence = exp.items.new(
+                'sequence', name='sequence', allow_rename=False)
+            # Inspection includes the multiple-choice item even though its
+            # run-if condition prevents it from running.
+            sequence.items = [
+                ('mc_question', 'False', True),
+                ('open_question', 'True', True),
+                ('logger', 'True', True),
+            ]
+            with patch('openexp._log.log.oslogger') as mock_oslogger:
+                exp.items.execute('sequence')
+            warnings = [
+                call.args[0]
+                for call in mock_oslogger.warning.call_args_list
+            ]
+            self.assertNotIn(
+                'cannot evaluate variable name {form_var}', warnings)
+            with open(exp.var.logfile, newline='') as fd:
+                rows = list(csv.DictReader(fd))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]['response'], 'test')
+            self.assertNotIn('{form_var}', rows[0])
+            self.assertNotIn('form_var', rows[0])
+
+    def test_loop_based_response_variable_name(self):
+        form_script = """set rows 1
+set cols 1
+widget 0 0 1 1 text_input return_accepts=yes focus=yes var={response_name}
+"""
+        loop_script = """set order sequential
+set repeat 1
+setcycle 0 response_name loop_response
+run question_sequence
+"""
+        with running_experiment() as exp:
+            form = exp.items.new(
+                'form_base', name='open_question', script=form_script,
+                allow_rename=False)
+            exp.items.new('logger', name='logger', allow_rename=False)
+            sequence = exp.items.new(
+                'sequence', name='question_sequence', allow_rename=False)
+            sequence.items = [
+                ('open_question', 'True', True),
+                ('logger', 'True', True),
+            ]
+            exp.items.new(
+                'loop', name='question_loop', script=loop_script,
+                allow_rename=False)
+            with patch('openexp._log.log.oslogger') as mock_oslogger:
+                exp.items.execute('question_loop')
+            mock_oslogger.warning.assert_not_called()
+            self.assertEqual(exp.var.loop_response, 'test')
+            names = [name for name, _ in form.var_info()]
+            self.assertIn('loop_response', names)
+            self.assertNotIn('{response_name}', names)
+            self.assertNotIn('{response_name}', exp.var.inspect())
+            with open(exp.var.logfile, newline='') as fd:
+                rows = list(csv.DictReader(fd))
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]['loop_response'], 'test')
+            self.assertNotIn('{response_name}', rows[0])
+            # response_name itself is a genuine loop variable, unlike the
+            # unevaluated widget template, and is therefore logged as well.
+            self.assertEqual(rows[0]['response_name'], 'loop_response')
 
     def test_custom_consent_uses_configured_accept_text(self):
         script = """set checkbox_text 'Agree'

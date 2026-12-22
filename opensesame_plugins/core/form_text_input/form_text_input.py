@@ -39,8 +39,3 @@ class FormTextInput(FormBase):
         if string is None or string.strip() == '':
             string = default_script
         super().__init__(name, experiment, string)
-
-    def var_info(self):
-        return super().var_info() + \
-            [(self.var.get('form_var', _eval=False, default=''),
-             '[Depends on response]')]
