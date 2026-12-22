@@ -89,8 +89,10 @@ class Xpyriment(Canvas, XpyrimentCoordinates):
         control.defaults.fast_quit = True
         control.defaults.window_size = experiment.resolution()
         control.defaults.auto_create_subject_id = True
-        control.defaults.open_gl = experiment.var.get('expyriment_opengl',
-                                                      xpyriment.settings['expyriment_opengl']['default']) == 'yes'
+        control.defaults.opengl = experiment.var.get(
+            'expyriment_opengl',
+            xpyriment.settings['expyriment_opengl']['default']
+        ) == 'yes'
         control.defaults.audiosystem_sample_rate = experiment.var.sound_freq
         control.defaults.audiosystem_bit_depth = \
             experiment.var.sound_sample_size
