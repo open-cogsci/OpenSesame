@@ -71,6 +71,47 @@ define inline_script hang
 """
 
 
+FORMS_SCRIPT = """
+define sequence experiment
+\trun text_display always
+\trun text_input always
+\trun check_text always
+\trun multiple_choice always
+\trun check_multiple always
+\trun consent always
+\trun check_consent always
+
+define form_text_display text_display
+
+define form_text_input text_input
+
+define inline_script check_text
+\t___run__
+\tassert var.response == 'test'
+\tassert var.form_response == 'test'
+\t__end__
+
+define form_multiple_choice multiple_choice
+\tset allow_multiple "no"
+\tset advance_immediately "yes"
+
+define inline_script check_multiple
+\t___run__
+\tassert var.response == 'Yes'
+\tassert var.form_response == 'Yes'
+\t__end__
+
+define form_consent consent
+
+define inline_script check_consent
+\t___run__
+\tassert var.accept_status == 'yes'
+\tassert var.checkbox_status == 'I have read and understood the information shown above'
+\tassert var.form_response == 'Participate!'
+\t__end__
+"""
+
+
 def _wait(app, future, timeout=90, label=''):
     """Waits for a Future while the GUI event loop runs, as the test_run tool
     does from the agent thread. Fails (rather than hangs) when the run does
@@ -182,6 +223,16 @@ class check_test_run(unittest.TestCase):
         ext = self.win.extension_manager['JupyterConsole']
         self.assertIsNone(ext._experiment_tab)
         print('  pass run checked', flush=True)
+        # Standard forms complete with deterministic, appropriate input.
+        result = self._run(
+            FORMS_SCRIPT, label='forms',
+            variables=['response', 'accept_status', 'checkbox_status',
+                       'form_response'])
+        self.assertEqual(result['status'], 'PASSED', result)
+        self.assertEqual(result['variables']['response'], 'Yes')
+        self.assertEqual(result['variables']['accept_status'], 'yes')
+        self.assertEqual(result['variables']['form_response'], 'Participate!')
+        print('  forms checked', flush=True)
         # A crashing experiment reports the exception, item and phase.
         result = self._run(CRASH_SCRIPT, label='crash')
         self.assertEqual(result['status'], 'CRASHED', result)

@@ -15,7 +15,7 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
 from libopensesame import type_check
-from libopensesame.exceptions import InvalidFormGeometry
+from libopensesame.exceptions import InvalidFormGeometry, OSException
 from openexp.canvas import canvas
 from openexp.mouse import mouse
 from openexp.keyboard import keyboard
@@ -150,6 +150,8 @@ class Form:
             focus_widget.focus = True
         if len(self) == 0:
             raise InvalidFormGeometry('The form contains no widgets')
+        if getattr(self.experiment, 'auto_response', False):
+            return self._exec_auto_response(focus_widget)
         ms = mouse(self.experiment, buttonlist=[1, 2, 3], timeout=0)
         ms.show_cursor()
         kb = keyboard(self.experiment, timeout=0)
@@ -218,6 +220,225 @@ class Form:
                 pass
         self.experiment.var.form_response = resp
         return resp
+
+    def _exec_auto_response(self, focus_widget=None):
+        """Completes a form with deterministic input for a test run.
+
+        Regular widget coroutines process the messages, preserving their
+        response variables and side effects. Custom input filters and
+        validators that reject the deterministic response raise an error
+        instead of waiting indefinitely.
+        """
+        from libopensesame.widgets._button import Button
+        from libopensesame.widgets._checkbox import Checkbox
+        from libopensesame.widgets._image_button import ImageButton
+        from libopensesame.widgets._rating_scale import RatingScale
+        from libopensesame.widgets._text_input import TextInput
+
+        if focus_widget is not None:
+            focus_widget = self._widget_instance(focus_widget)
+            focus_widget.focus = True
+        widgets = [w for w in self.widgets if w is not None]
+        coroutines = {w: w.coroutine() for w in widgets}
+        next_timestamp = self.experiment.clock.time()
+
+        def timestamp():
+            # Synthetic 1 ms spacing preserves event order without real-time
+            # waits. In particular, Psycho's core.wait(0.001) can block for a
+            # full refresh, which would make typing a short word take seconds.
+            nonlocal next_timestamp
+            next_timestamp += 1
+            return next_timestamp
+
+        def send_key(widget, name):
+            nonlocal focus_widget
+            if focus_widget is not None:
+                focus_widget.focus = False
+            widget.focus = True
+            focus_widget = widget
+            event = {'type': 'key', 'key': name, 'timestamp': timestamp()}
+            return coroutines[widget].send(event)
+
+        def send_click(widget, pos=None):
+            nonlocal focus_widget
+            if focus_widget is not None:
+                focus_widget.focus = False
+            widget.focus = True
+            focus_widget = widget
+            if pos is None:
+                x, y, w, h = widget.rect
+                pos = x + w / 2, y + h / 2
+            event = {'type': 'click', 'pos': pos, 'button': 1,
+                     'timestamp': timestamp()}
+            return coroutines[widget].send(event)
+
+        def enter_text(widget):
+            # TextInput.coroutine() places the caret at the end. Clear any
+            # initial text so that it is not duplicated by the emulated typing.
+            desired = 'test'
+            # Bound clearing even for a stateful custom key filter.
+            for _ in range(len(widget.text)):
+                if not widget._key_filter('backspace'):
+                    raise OSException(
+                        'auto_response cannot clear text_input '
+                        f'{widget.var!r}: backspace is rejected by key_filter')
+                send_key(widget, 'backspace')
+            if widget.text:
+                raise OSException(
+                    'auto_response cannot clear text_input '
+                    f'{widget.var!r} with backspace')
+            for char in desired:
+                name = 'space' if char == ' ' else char
+                if not widget._key_filter(name):
+                    raise OSException(
+                        'auto_response cannot enter the text '
+                        f'{desired!r} in text_input {widget.var!r}: key '
+                        f'{name!r} is rejected by key_filter')
+                send_key(widget, name)
+            if widget.text != desired:
+                raise OSException(
+                    'auto_response could not enter the expected text in '
+                    f'text_input {widget.var!r}')
+            if widget.return_accepts:
+                if not widget._key_filter('return'):
+                    raise OSException(
+                        'auto_response cannot submit text_input '
+                        f'{widget.var!r}: return is rejected by key_filter')
+                return send_key(widget, 'return')
+            return None
+
+        def select_choice(widget):
+            # Preserve an existing selection instead of toggling it off or
+            # replacing it. The caller decides whether an OK click is still
+            # required; a validator always gets the final say.
+            if isinstance(widget, Checkbox) and widget.checked:
+                return widget.text
+            if isinstance(widget, RatingScale) and widget.value is not None:
+                return widget.value
+            if isinstance(widget, RatingScale):
+                if not widget.pos_list:
+                    raise OSException(
+                        'auto_response cannot select a rating_scale without '
+                        'nodes')
+                x, y = widget.pos_list[0]
+                size = widget.box_size
+                return send_click(widget, (x + size / 2, y + size / 2))
+            return send_click(widget)
+
+        def accepted(response):
+            if response is None:
+                return False
+            self.canvas.show()
+            return self._validator()
+
+        def finish(response):
+            if accepted(response):
+                self.experiment.var.form_response = response
+                return True
+            return False
+
+        item_type = getattr(self.item, 'item_type', None)
+        text_inputs = [w for w in widgets if isinstance(w, TextInput)]
+        choices = [w for w in widgets
+                   if isinstance(w, (Checkbox, RatingScale))]
+        buttons = [w for w in widgets
+                   if isinstance(w, (Button, ImageButton)) and
+                   not isinstance(w, Checkbox)]
+
+        try:
+            for coroutine in coroutines.values():
+                coroutine.send(None)
+            self.canvas.show()
+            self.start_time = None
+            response = None
+            for widget in text_inputs:
+                response = enter_text(widget)
+                # These plugins have additional required actions. Do not let
+                # an intermediate Return response bypass them.
+                if item_type not in ('form_text_display',
+                                     'form_multiple_choice', 'form_consent'):
+                    if finish(response):
+                        return response
+
+            if item_type == 'form_consent':
+                # Never fall back to the decline button.
+                accept_text = self.item.experiment.syntax.eval_text(
+                    self.item.var.get('accept_text', _eval=False))
+                accept_buttons = [w for w in buttons
+                                  if w.var == 'accept_status']
+                if not accept_buttons:
+                    accept_buttons = [w for w in buttons
+                                      if w.text == accept_text]
+                checkboxes = [w for w in choices
+                              if isinstance(w, Checkbox)]
+                if len(accept_buttons) != 1 or len(checkboxes) != 1:
+                    raise OSException(
+                        'auto_response could not identify the consent '
+                        'checkbox and accept button')
+                # Consent requires both actions even if the checkbox itself
+                # accepts clicks. Never return before the accept button.
+                select_choice(checkboxes[0])
+                response = send_click(accept_buttons[0])
+            elif item_type == 'form_multiple_choice':
+                # Select one option, not every option. Use OK when required.
+                if not choices:
+                    raise OSException(
+                        'auto_response found no options in '
+                        'form_multiple_choice')
+                choice = choices[0]
+                response = select_choice(choice)
+                if getattr(choice, 'click_accepts', False):
+                    if finish(response):
+                        return response
+                    raise OSException(
+                        'auto_response could not complete the form: the form '
+                        'validator rejected the deterministic response')
+                # A non-immediate choice only selects an option. Confirmation
+                # is required even when the option was already selected.
+                if len(buttons) != 1:
+                    raise OSException(
+                        'auto_response could not identify the OK button '
+                        'in form_multiple_choice')
+                response = send_click(buttons[0])
+            else:
+                if choices:
+                    choice = choices[0]
+                    response = select_choice(choice)
+                    if getattr(choice, 'click_accepts', False):
+                        if finish(response):
+                            return response
+                        raise OSException(
+                            'auto_response could not complete the form: the '
+                            'form validator rejected the deterministic '
+                            'response')
+                    # As above, selection alone does not confirm the form.
+                    if len(buttons) != 1:
+                        raise OSException(
+                            'auto_response could not identify a unique '
+                            'accepting button in the form')
+                    response = send_click(buttons[0])
+                elif buttons:
+                    if len(buttons) != 1:
+                        raise OSException(
+                            'auto_response could not identify a unique '
+                            'accepting button in the form')
+                    response = send_click(buttons[0])
+                elif not text_inputs:
+                    raise OSException(
+                        'auto_response found no interactive widgets in the '
+                        'form')
+
+            if finish(response):
+                return response
+            raise OSException(
+                'auto_response could not complete the form: the form '
+                'validator rejected the deterministic response')
+        finally:
+            for coroutine in coroutines.values():
+                try:
+                    coroutine.send({'type': 'stop'})
+                except StopIteration:
+                    pass
 
     def timed_out(self):
         """
