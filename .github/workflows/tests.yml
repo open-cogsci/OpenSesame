@@ -39,9 +39,16 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libglu1-mesa
+            xvfb libegl1 libgl1 libgl1-mesa-dri libxkbcommon0 libdbus-1-3 libfontconfig1 libglu1-mesa
 
       # This uses an isolated environment. OpenSesame is editable, while all
-      # other packages are installed from PyPI according to uv.lock.
+      # other packages are installed from PyPI according to uv.lock. On Linux
+      # we run the tests on a fake X-server (xvfb). On Mac OS this isn't 
+      # necessary.
       - name: Run tests
-        run: ./run-tests.sh "${{ matrix.python-version }}"
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            xvfb-run -a ./run-tests.sh "${{ matrix.python-version }}"
+          else
+            ./run-tests.sh "${{ matrix.python-version }}"
+          fi
