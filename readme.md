@@ -87,7 +87,7 @@ The easiest way to install OpenSesame on Linux is to download and run the instal
 Currently, the Linux installer is tested on Ubuntu 26.04.
 
 ```
-bash <(curl -L https://github.com/open-cogsci/OpenSesame/raw/refs/heads/nightingale/linux-installer.sh) --install
+bash <(curl -L https://github.com/open-cogsci/OpenSesame/raw/refs/heads/osgood/linux-installer.sh) --install
 ```
 
 ### macOS installer (Apple Silicon and Intel)
@@ -97,5 +97,5 @@ On macOS, the pre-built `.dmg` package is currently only available for Intel Mac
 Currently, using the macOS installer is only recommended if the `.dmg` doesn't work on your system.
 
 ```sh
-bash <(curl -L https://github.com/open-cogsci/OpenSesame/raw/refs/heads/nightingale/macos-installer.sh) --install
+bash <(curl -L https://github.com/open-cogsci/OpenSesame/raw/refs/heads/osgood/macos-installer.sh) --install
 ```
