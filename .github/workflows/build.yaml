@@ -1,0 +1,183 @@
+name: Build binaries
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  # Pull requests validate the complete matrix but do not store the very large
+  # artifacts. Manual builds upload workflow artifacts. GitHub releases upload
+  # the artifacts as release assets, so packaged-release cadence remains an
+  # explicit maintainer decision.
+  pull_request:
+    branches: [osgood]
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+env:
+  UV_VERSION: "0.13.9"
+
+jobs:
+  windows:
+    name: Windows py${{ matrix.python-version }}
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          require-checksums: true
+          enable-cache: true
+
+      - name: Install NSIS and 7-Zip
+        run: choco install nsis 7zip -y
+
+      - name: Package .zip and .exe
+        shell: bash
+        working-directory: scripts/windows
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+          OPENSESAME_SRC: ${{ github.workspace }}
+        run: ./pack.sh
+
+      - name: Upload workflow artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          overwrite: true
+          retention-days: 7
+          name: opensesame-windows-py${{ matrix.python-version }}
+          path: scripts/windows/dist/opensesame_*
+          if-no-files-found: error
+
+      - name: Upload release assets
+        if: github.event_name == 'release'
+        shell: bash
+        working-directory: scripts/windows/dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" opensesame_* --clobber
+
+  macos:
+    name: macOS ${{ matrix.arch }} py${{ matrix.python-version }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.10"
+            runner: macos-15-intel
+            arch: x64
+          - python-version: "3.10"
+            runner: macos-15
+            arch: arm64
+          - python-version: "3.14"
+            runner: macos-15-intel
+            arch: x64
+          - python-version: "3.14"
+            runner: macos-15
+            arch: arm64
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          require-checksums: true
+          enable-cache: true
+
+      - name: Install build tools
+        run: |
+          python3 -m venv /tmp/os-build-tools
+          /tmp/os-build-tools/bin/pip install -r scripts/macos/build-tools-requirements.lock.txt
+
+      - name: Package .app and .dmg
+        working-directory: scripts/macos
+        env:
+          ARCH: ${{ matrix.arch }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
+          PYTHON: /tmp/os-build-tools/bin/python
+          OPENSESAME_SRC: ${{ github.workspace }}
+        run: ./pack.sh
+
+      - name: Upload workflow artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          overwrite: true
+          retention-days: 7
+          name: opensesame-macos-${{ matrix.arch }}-py${{ matrix.python-version }}
+          path: scripts/macos/dist/*.dmg
+          if-no-files-found: error
+
+      - name: Upload release assets
+        if: github.event_name == 'release'
+        shell: bash
+        working-directory: scripts/macos/dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" ./*.dmg --clobber
+
+  linux:
+    name: Linux py${{ matrix.python-version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          require-checksums: true
+          enable-cache: true
+
+      - name: Install runtime smoke-test libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgl1 libegl1 libxkbcommon0 libdbus-1-3 libfontconfig1 \
+            libxcb-cursor0 libportaudio2 libnss3 libnspr4 libasound2t64 \
+            libgbm1 libxcomposite1 libxdamage1 libxrandr2 libxtst6
+
+      - name: Package tarball
+        working-directory: scripts/linux
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+          OPENSESAME_SRC: ${{ github.workspace }}
+        run: ./pack.sh
+
+      - name: Upload workflow artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          overwrite: true
+          retention-days: 7
+          name: opensesame-linux-py${{ matrix.python-version }}
+          path: scripts/linux/dist/opensesame_*.tar.gz
+          if-no-files-found: error
+
+      - name: Upload release assets
+        if: github.event_name == 'release'
+        shell: bash
+        working-directory: scripts/linux/dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ github.event.release.tag_name }}" opensesame_*.tar.gz --clobber
