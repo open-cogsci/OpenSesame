@@ -76,17 +76,25 @@ def _create_main_window():
 
         if not oslogger.started:
             oslogger.start('test_gui')
-        # The analytics extension pings a server through a hidden web view
-        # when the application starts up, which is not appropriate during a
-        # unit test, so the extension is disabled. The corresponding
-        # configuration key needs to be registered first, because it's the
-        # extension itself that normally registers this key, whereas the
-        # extension manager checks it to decide whether the extension should
-        # be built at all.
+        # Extensions that produce background output or make network
+        # connections must be disabled before QtOpenSesame builds the
+        # extension manager. Register the keys first: normally each extension
+        # registers its own key, but that happens too late to prevent it from
+        # being built. In particular, the legacy Sigmund copilot can compete
+        # with another Sigmund connection, and must not be confused with the
+        # separate sigmund_mcp_relay extension.
         from libqtopensesame.misc.config import cfg
 
-        cfg.register('plugin_enabled_analytics', True)
-        cfg.plugin_enabled_analytics = False
+        for name in ('analytics', 'updater', 'sigmund'):
+            key = f'plugin_enabled_{name}'
+            cfg.register(key, True)
+            setattr(cfg, key, False)
+        # get_started defers its startup handler with a QTimer. After this
+        # function restores pytest's arguments, that handler would interpret
+        # the test filename as an experiment to open and could block on an
+        # unsaved-changes dialog. The startup page is not under test here.
+        cfg.register('plugin_enabled_get_started', True)
+        cfg.plugin_enabled_get_started = False
         # The old undo manager is disabled for the whole test session, so
         # that it does not interfere with undo_manager_ng (see
         # test_undo_manager_ng.py).

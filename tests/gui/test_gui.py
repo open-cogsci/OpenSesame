@@ -27,10 +27,13 @@ class check_gui(unittest.TestCase):
     def runTest(self):
 
         print('Checking the graphical user interface offscreen ...')
-        # The analytics extension should not have been built.
-        self.assertFalse('Analytics' in [
+        # Extensions that make background network connections or produce
+        # asynchronous output must not have been built (see conftest.py).
+        extension_names = {
             ext.name() for ext in self.win.extension_manager._extensions
-        ])
+        }
+        self.assertTrue({'Analytics', 'Updater', 'Sigmund'}.isdisjoint(
+            extension_names), extension_names)
         self.assertTrue(self.win.isVisible())
         self.assertIn('OpenSesame', self.win.windowTitle())
         # The default experiment template should have been loaded, just like
