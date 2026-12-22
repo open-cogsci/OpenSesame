@@ -19,7 +19,7 @@ from libqtopensesame.extensions import BaseExtension
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import OSException, UserKilled
 from qtpy.QtWidgets import QShortcut
-from qtpy.QtCore import Qt, QTimer
+from qtpy.QtCore import Qt, QTimer, QObject, Signal, Slot
 from qtpy.QtGui import QKeySequence
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc.experiment_settings import (
@@ -28,27 +28,48 @@ from libqtopensesame.misc.experiment_settings import (
 from pyqt_code_editor.components.jupyter_console import JupyterConsole as JupyterDock
 from pyqt_code_editor.components.jupyter_console import kernel_installer
 from pyqt_code_editor.components.workspace_explorer import WorkspaceExplorer
+import concurrent.futures
 import os
+import shutil
 import sys
-import textwrap
+import tempfile
 import threading
+import time
 _ = translation_context('JupyterConsole', category='extension')
-
-# The name of the temporary kernelspec that kernel_installer writes for the
-# interpreter that runs OpenSesame itself (see kernel_installer
-# .write_temporary_kernelspec). Experiments always run in that interpreter.
-EXPERIMENT_KERNEL_NAME = 'python'
 
 # The first cell of an experiment run. It stores the experiment definition
 # and the run settings in the kernel without showing a 50 KB string literal
 # in the console: it is executed silently.
-SETUP_CELL = """def run_experiment():
+SETUP_CELL = """def _describe_test_run_exception(e):
+    # Inline scripts wrap the original exception in PythonError. Report the
+    # root cause to the test-run caller, but retain the item and phase of the
+    # OpenSesame exception, which the root cause usually does not have.
+    from libopensesame.experiment_result import describe_exception
+    outer = describe_exception(e)
+    cause = e
+    seen = set()
+    while id(cause) not in seen:
+        seen.add(id(cause))
+        next_cause = cause.__cause__ or cause.__context__
+        if next_cause is None:
+            break
+        cause = next_cause
+    description = describe_exception(cause)
+    for attr in ('item', 'phase'):
+        if attr not in description and attr in outer:
+            description[attr] = outer[attr]
+    return description
+
+
+def run_experiment():
     # Everything that can fail is inside the try block, so that the outcome
     # of the run is always recorded in _experiment_result. exp.end() already
     # syncs the workspace one last time; the sync here also covers a run that
     # ended with an exception.
-    global _experiment_result, _experiment
+    global _experiment_result, _experiment, _test_run_exception
     _experiment_result = None
+    _test_run_exception = None
+    _experiment_setup = _experiment
     try:
         import signal
         # The kernel process inherits SIGINT-related state from the process
@@ -70,9 +91,17 @@ SETUP_CELL = """def run_experiment():
             logfile=_experiment['logfile'],
         )
         del _experiment
+        if _experiment_setup.get('_test_run'):
+            # A test run: emulated responses, see TEST_RUN_SETUP.
+            exec(_experiment_setup['_test_run'])
         exp.run()
         win, clock, log = exp.window, exp.clock, exp.log
     except BaseException as e:
+        # The traceback is kept for the test_run tool, which reports where an
+        # exception came from. It is unused for a regular run.
+        global _experiment_traceback
+        import traceback
+        _experiment_traceback = traceback.format_exc()
         # A KeyboardInterrupt is the user pressing Stop in the GUI. Turn it
         # into a UserAborted, which is shown as a message rather than as a
         # traceback, and record the outcome as usual.
@@ -80,8 +109,12 @@ SETUP_CELL = """def run_experiment():
         if isinstance(e, KeyboardInterrupt):
             e = UserAborted('The experiment was aborted')
             _experiment_result = describe_exception(e)
+            if _experiment_setup.get('_test_run'):
+                _test_run_exception = describe_exception(e)
             raise e from None
         _experiment_result = describe_exception(e)
+        if _experiment_setup.get('_test_run'):
+            _test_run_exception = _describe_test_run_exception(e)
         raise
     finally:
         # Experiment.run() ends the experiment itself, also when it was
@@ -112,6 +145,55 @@ START_CELL = 'run_experiment()'
 # a description of the exception (see libopensesame.experiment_result).
 RESULT_NAME = '_experiment_result'
 
+# The name under which the traceback of a failed run is kept in the kernel.
+TRACEBACK_NAME = '_experiment_traceback'
+
+# The root-cause exception description of a test run, stored in the kernel.
+TEST_RUN_EXCEPTION_NAME = '_test_run_exception'
+
+# The default timeout of a test run, in seconds, and its maximum.
+TEST_RUN_TIMEOUT = 60
+TEST_RUN_MAX_TIMEOUT = 600
+
+# How much of the console output and the logfile of a test run is returned,
+# in characters. The head and the tail are kept, because a traceback is at
+# the end and the context is at the start.
+TEST_RUN_OUTPUT_LIMIT = 8000
+
+# The code that a test run executes (see run_test) right before the
+# experiment is run. A test run emulates all keyboard and mouse responses, so
+# that the experiment runs without a user: the auto_response backends are
+# selected through the experiment variables (see
+# openexp._keyboard.auto_response), and items that need hardware are
+# switched to dummy mode. The code is executed with exec() inside the body of
+# run_experiment(), where `exp` is the experiment that is about to run, and
+# must therefore not be indented.
+TEST_RUN_SETUP = '''exp.var.keyboard_backend = 'auto_response'
+exp.var.mouse_backend = 'auto_response'
+exp.auto_response = True
+for _name in list(exp.items):
+    if exp.items[_name].item_type in ('joystick', 'srbox'):
+        exp.items[_name].var._dummy = 'yes'
+'''
+
+
+class _TestRunCleanupDispatcher(QObject):
+
+    """Delivers test-run cleanup completion from a worker to the GUI thread.
+    BaseExtension itself is not a QObject, so the Qt receiver lives here.
+    """
+
+    kernel_shutdown = Signal(object)
+
+    def __init__(self, callback):
+        super().__init__()
+        self._callback = callback
+        self.kernel_shutdown.connect(self._dispatch)
+
+    @Slot(object)
+    def _dispatch(self, state):
+        self._callback(state)
+
 
 class JupyterConsole(BaseExtension):
 
@@ -128,6 +210,14 @@ class JupyterConsole(BaseExtension):
         self._kernel_error = None
         self._kernel_spec = None
         self._kernel_ready = threading.Event()
+        # Bookkeeping of test runs and their asynchronous cleanup (see
+        # run_test). _test_run remains set until the result has been delivered
+        # and the tab and temporary folder have been removed.
+        self._test_run = None
+        self._test_run_cleanup_thread = None
+        self._closing = False
+        self._test_run_dispatcher = _TestRunCleanupDispatcher(
+            self._on_test_run_kernel_shutdown)
         self._jupyter_console = JupyterDock(self.main_window,
                                             start_default_kernel=False)
         self.main_window.addDockWidget(
@@ -152,6 +242,10 @@ class JupyterConsole(BaseExtension):
         # A cell of the experiment tab has finished: the signal carries the
         # msg_id of the cell, so the start cell can be recognised.
         self._jupyter_console.cell_finished.connect(self._on_cell_finished)
+        # The output of a cell, which is how a test run collects the console
+        # output of the experiment (see _on_execution_complete).
+        self._jupyter_console.execution_complete.connect(
+            self._on_execution_complete)
         self._add_workspace_explorer_action()
         self._set_console_visible(cfg.jupyter_visible)
         self._set_workspace_explorer_visible(cfg.workspace_explorer_visible)
@@ -166,7 +260,45 @@ class JupyterConsole(BaseExtension):
 
     def event_close(self):
         """Shuts down every kernel, and removes the temporary kernelspec."""
+        if self._closing:
+            return
+        self._closing = True
+        if not hasattr(self, '_jupyter_console'):
+            # Startup failed before the console was constructed.
+            return
         self._kernel_ready.wait(timeout=2)
+        if self._test_run_cleanup_thread is not None:
+            self._test_run_cleanup_thread.join(timeout=10)
+        if self._test_run is not None:
+            state = self._test_run
+            if state['result'] is None:
+                # Do not leave an MCP caller waiting forever if the window is
+                # closed during startup or result collection.
+                state['result'] = {
+                    'status': 'ABORTED',
+                    'exception': {
+                        'type': 'UserAborted',
+                        'msg': 'OpenSesame was closed during the test run',
+                    },
+                }
+            self._close_test_run_tab(state['tab'], shutdown_kernel=True)
+            self._resolve_test_run()
+        # event_close is also called directly by tests, which do not always
+        # close the main window. Stop channels before the QApplication and its
+        # ZMQ sockets are destroyed, so that the interpreter can exit cleanly.
+        # Remove tabs directly: JupyterDock.close_tab() creates a replacement
+        # when the last tab is closed, which would make a drain loop endless.
+        dock = self._jupyter_console
+        tabs = [dock.tab_widget.widget(i)
+                for i in range(dock.tab_widget.count())]
+        for tab in tabs:
+            try:
+                tab.shutdown_kernel()
+            except Exception:  # noqa: BLE001  (the application is closing)
+                oslogger.warning('Could not shut down a console kernel',
+                                 exc_info=True)
+            dock.tab_widget.removeTab(dock.tab_widget.indexOf(tab))
+            tab.deleteLater()
         kernel_installer.remove_temporary_kernelspec(self._kernel_spec and
                                                      self._kernel_spec[
                                                          'temporary_spec_dir'])
@@ -207,8 +339,13 @@ class JupyterConsole(BaseExtension):
     def _kernel_env():
         """The environment for the experiment kernel: PYTHONPATH, set to the
         entries that this process added to sys.path beyond the interpreter's
-        own defaults, in order, joined with os.pathsep. Empty entries are
-        skipped. Returns {} if there is nothing to add.
+        own defaults, in order, joined with os.pathsep. Returns {} if there is
+        nothing to add.
+
+        Entries are made absolute in this process. A relative entry such as
+        '.' would otherwise be resolved against the experiment kernel's
+        working directory, not against this process, and could select an
+        unrelated or stale installed copy of OpenSesame.
 
         Returns
         -------
@@ -231,9 +368,17 @@ class JupyterConsole(BaseExtension):
             os.path.join(sysconfig.get_path('stdlib'), 'lib-dynload'),
         })
         default_entries.update(site.getsitepackages())
+        # The interpreter represents the script directory/current directory
+        # as an empty entry, and PYTHONPATH may contain relative entries such
+        # as '.'. Both must be resolved before the environment crosses into a
+        # process with a different working directory.
+        default_entries = {
+            os.path.realpath(entry) for entry in default_entries if entry
+        }
         extra = []
         for entry in sys.path:
-            if not entry or entry in default_entries:
+            entry = os.path.realpath(entry or os.curdir)
+            if entry in default_entries:
                 continue
             if entry not in extra:
                 extra.append(entry)
@@ -279,12 +424,13 @@ class JupyterConsole(BaseExtension):
             number.
         """
         oslogger.info('run: starting')
-        if self._experiment_tab is not None:
-            oslogger.warning('An experiment is already running')
+        if self._experiment_tab is not None or self._test_run is not None:
+            oslogger.warning('An experiment is already running or its result '
+                             'is still being collected')
             return
         try:
             script = self.main_window.experiment.to_string()
-        except Exception as e:  # SETUP_CELL % self._setup_dict(settings)noqa: BLE001  (shown to the user)
+        except Exception as e:  # noqa: BLE001  (shown to the user)
             md = _('# Error\n\nFailed to generate experiment for the '
                    'following reason:\n\n- ') + e.markdown()
             self.tabwidget.open_markdown(md)
@@ -292,34 +438,155 @@ class JupyterConsole(BaseExtension):
         settings = get_experiment_settings(self.main_window, quick=quick)
         if settings is None:
             return self._cancel()
+        self._start_run(settings, script=script)
+
+    def run_test(self, timeout_s=TEST_RUN_TIMEOUT, log=False, variables=None):
+        """Runs the experiment that is open in the GUI as a test run, that is,
+        without any user interaction: all keyboard and mouse responses are
+        emulated (see openexp._keyboard.auto_response), the experiment runs
+        in a window (not fullscreen), and the logfile is written to a
+        temporary folder so that the user's data is never touched. Used by
+        the test_run tool of the Sigmund MCP server.
+
+        Must be called on the GUI thread. Returns a
+        `concurrent.futures.Future` that is resolved with a dict when the run
+        has ended (see _collect_test_run_result), or with an `Exception` when
+        the run could not be started. A second call while an experiment is
+        running raises `RuntimeError`.
+
+        Parameters
+        ----------
+        timeout_s : int, optional
+            The maximum duration of the run, in seconds. The run is stopped
+            when it takes longer.
+        log : bool, optional
+            Whether the logfile is read back and included in the result.
+        variables : list of str, NoneType, optional
+            The names of workspace variables to include in the result, or
+            None for the variables that response items set.
+
+        Returns
+        -------
+        concurrent.futures.Future
+            Resolved with the result dict, or with an exception.
+        """
+        if self._experiment_tab is not None or self._test_run is not None:
+            raise RuntimeError('An experiment is already running or its '
+                               'result is still being collected')
+        timeout_s = max(1, min(int(timeout_s), TEST_RUN_MAX_TIMEOUT))
+        workdir = tempfile.mkdtemp(prefix='opensesame_test_run_')
+        settings = {
+            'fullscreen': False,
+            'subject_nr': 999,
+            'logfile': os.path.join(workdir, 'log.csv'),
+        }
+        self._test_run = {
+            'future': concurrent.futures.Future(),
+            'timeout_s': timeout_s,
+            'log': bool(log),
+            'variables': list(variables) if variables else None,
+            'output': [],
+            'start_time': None,
+            'workdir': workdir,
+            'timer': None,
+            'tab': None,
+            'result': None,
+            'cleanup_started': False,
+            # Set by the watchdog (see _check_test_run_timed_out).
+            'timed_out': False,
+        }
+        # The Future is kept here, because _start_run may end the run right
+        # away (when the kernel or the console tab is not available) and
+        # then clears self._test_run.
+        future = self._test_run['future']
+        try:
+            script = self.main_window.experiment.to_string()
+        except Exception as e:  # noqa: BLE001  (reported to the caller)
+            self._test_run['result'] = {
+                'status': 'SETUP_FAILED',
+                'exception': {'type': type(e).__name__, 'msg': str(e)},
+            }
+            self._resolve_test_run()
+            return future
+        self._start_run(settings, script=script, test_run=True)
+        return future
+
+    def _start_run(self, settings, script, test_run=False):
+        """The shared start of a regular run and a test run: opens the console
+        tab, sends the setup cell and the start cell, and starts the watchdog
+        of a test run.
+
+        Parameters
+        ----------
+        settings : dict
+            The run settings: fullscreen, subject_nr and logfile.
+        script : str
+            The experiment script.
+        test_run : bool, optional
+            Whether this is a test run.
+        """
         if not self._wait_for_kernel():
-            return self._cancel()
+            self._cancel()
+            if test_run and self._test_run is not None:
+                self._test_run['result'] = {
+                    'status': 'SETUP_FAILED',
+                    'exception': {'type': 'OSException',
+                                  'msg': self._kernel_error},
+                }
+                self._resolve_test_run()
+            return
         oslogger.info('run: kernel ready, opening the console tab')
-        tab = self._add_experiment_tab()
+        tab = self._add_experiment_tab(test_run=test_run)
         oslogger.info('run: console tab open: %r', tab is not None)
         if tab is None:
             self.main_window.notify(
                 _('The experiment could not be started: the console tab for '
                   'the experiment could not be created.'), category='warning')
-            return self._cancel()
+            self._cancel()
+            if test_run and self._test_run is not None:
+                self._test_run['result'] = {'status': 'SETUP_FAILED'}
+                self._resolve_test_run()
+            return
         self._experiment_tab = tab
         self._finish_notified = False
         tab.change_directory(self._working_directory())
+        setup = SETUP_CELL % {
+            **self._setup_dict(settings, script=script),
+            '_test_run': TEST_RUN_SETUP if test_run else '',
+        }
         # Requests on the shell channel are executed in order, so the start
         # cell can be sent right after the setup cell.
-        print(SETUP_CELL % self._setup_dict(settings))
-        tab.execute_silently(SETUP_CELL % self._setup_dict(settings),
-                             internal=True, hide_output=True)
+        tab.execute_silently(setup, internal=True, hide_output=True)
         self._experiment_msg_id = tab.execute_tracked(START_CELL, )
         oslogger.info('run: start cell sent, msg_id=%r',
                      self._experiment_msg_id)
+        if test_run and self._test_run is not None:
+            self._test_run['start_time'] = time.monotonic()
+            # The watchdog of the test run. A regular run has no watchdog: the
+            # user stops it.
+            timer = QTimer(self.main_window)
+            timer.setSingleShot(True)
+            timer.timeout.connect(self._check_test_run_timed_out)
+            self._test_run['timer'] = timer
+            timer.start(self._test_run['timeout_s'] * 1000)
         self.extension_manager.fire('run_experiment',
                                     fullscreen=settings['fullscreen'])
 
-    def _setup_dict(self, settings):
-        """The dict that the setup cell stores in the kernel."""
+    def _setup_dict(self, settings, script=None):
+        """The dict that the setup cell stores in the kernel.
+
+        Parameters
+        ----------
+        settings : dict
+            The run settings.
+        script : str, optional
+            The experiment script, or None to generate it from the GUI
+            experiment.
+        """
+        if script is None:
+            script = self.main_window.experiment.to_string()
         return {
-            'script': self.main_window.experiment.to_string(),
+            'script': script,
             'pool_folder': self.main_window.experiment.pool.folder(),
             'experiment_path': self._experiment_path(),
             'fullscreen': settings['fullscreen'],
@@ -340,15 +607,18 @@ class JupyterConsole(BaseExtension):
         return self._experiment_path() or \
             self.main_window.experiment.pool.folder()
 
-    def _add_experiment_tab(self, title=None):
+    def _add_experiment_tab(self, title=None, test_run=False):
         """Opens a new console tab with a fresh kernel, in which the
-        experiment will run.
+        experiment will run. A test run owns its tab and removes it later.
         """
         if title is None:
             title = self.main_window.experiment.var.title
         spec = self._kernel_spec
         tab = self._jupyter_console.add_console_tab(
-            EXPERIMENT_KERNEL_NAME,
+            # Use the name returned by prepare_environment(), rather than a
+            # hard-coded alias. In particular, KernelManager rewrites 'python'
+            # to 'python3' and would bypass the temporary spec and its env.
+            spec['kernel_name'],
             kernel_spec_manager=spec['kernel_spec_manager'],
             python_executable=sys.executable,
             display_name=title,
@@ -356,6 +626,12 @@ class JupyterConsole(BaseExtension):
         if tab is not None:
             self._set_console_visible(True)
             tab.jupyter_widget.setFocus()
+            if test_run:
+                self._test_run['tab'] = tab
+                # The runner collects the variables it needs explicitly.
+                # Automatic refreshes would leave deferred queries and timers
+                # behind when this owned tab is removed.
+                tab.execution_complete.disconnect(tab._on_execution_complete)
             # A kernel that dies mid-run never replies to the start cell, so
             # the run would never end. The restarter brings the kernel back
             # in the same tab; end the run when it does.
@@ -390,6 +666,24 @@ class JupyterConsole(BaseExtension):
         tab = self._experiment_tab
         QTimer.singleShot(0, lambda: self._on_start_cell_finished(tab))
 
+    def _on_execution_complete(self, output, content):
+        """A cell has produced output. The output of the start cell of a test
+        run is collected for the result of the run.
+
+        Parameters
+        ----------
+        output : str
+            The text output of the cell.
+        content : dict
+            The raw output parts, and the msg_id of the cell.
+        """
+        if self._test_run is None or self._experiment_msg_id is None:
+            return
+        if not isinstance(content, dict) or \
+                content.get('msg_id') != self._experiment_msg_id:
+            return
+        self._test_run['output'].append(output or '')
+
     def _on_start_cell_finished(self, tab):
         """The start cell has finished, whichever way it ended: read the
         outcome that it recorded, and end the run.
@@ -423,8 +717,13 @@ class JupyterConsole(BaseExtension):
             self._stop_timer = None
         tab, self._experiment_tab = self._experiment_tab, None
         self._experiment_msg_id = None
-        self._last_experiment_tab = tab
+        if self._test_run is None:
+            self._last_experiment_tab = tab
         oslogger.info('run: ending the run with %r', ret_val)
+        # The result of a test run is collected before end_experiment fires,
+        # while the kernel still holds the outcome and the variables of the
+        # run.
+        test_result = self._collect_test_run_result(ret_val, tab)
         self.extension_manager.fire('end_experiment', ret_val=ret_val)
         oslogger.info('run: end_experiment done')
         # The GUI was disabled when the start cell was sent (see
@@ -432,7 +731,8 @@ class JupyterConsole(BaseExtension):
         # enabled again here.
         self.main_window.enable(True)
         oslogger.info('run: GUI re-enabled')
-        if ret_val is None and tab is not None:
+        is_test_run = test_result is not None
+        if ret_val is None and tab is not None and not is_test_run:
             # The data files live in the kernel; after_experiment asks for
             # them through provide_jupyter_workspace_variable.
             data_files = tab.query_json('globals().get("data_files")',
@@ -441,13 +741,245 @@ class JupyterConsole(BaseExtension):
             self.extension_manager.fire(
                 'process_data_files',
                 data_files=data_files if isinstance(data_files, list) else [])
-        if tab is not None:
+        if tab is not None and not is_test_run:
             # The final table was published before the cell ended; this
             # refresh picks up anything the user does in the tab afterwards.
             # (While the kernel is being killed and restarted, the tab skips
             # the query itself and relinks once the new kernel is up.)
             tab.update_workspace()
+        if is_test_run:
+            self._finish_test_run(tab, test_result)
         oslogger.info('run: finished')
+
+    def _finish_test_run(self, tab, result):
+        """Cleans up a test run and resolves its Future with `result`.
+
+        A forced stop needs kernel shutdown on a worker thread. Otherwise the
+        tab is closed immediately. In both cases the Future is resolved only
+        after the tab and temporary folder are gone, so a subsequent run starts
+        with clean state.
+        """
+        state = self._test_run
+        if state is None:
+            return
+        state['result'] = result
+        state['tab'] = tab
+        if state['cleanup_started']:
+            # A forced-stop worker is already shutting down the kernel and
+            # will finish cleanup through _on_test_run_kernel_shutdown().
+            return
+        state['cleanup_started'] = True
+        self._close_test_run_tab(tab, shutdown_kernel=True)
+        self._resolve_test_run()
+
+    def _shutdown_test_run_kernel_off_thread(self, tab, state):
+        """Shuts down the kernel of a forcibly stopped test run off the GUI
+        thread, then asks the GUI thread to remove its tab.
+        """
+        try:
+            if tab is not None:
+                # Stop channel threads before the manager's ZMQ context is
+                # destroyed. Kernel shutdown itself blocks until the process
+                # and its connection resources are cleaned up.
+                tab.kernel_client.stop_channels()
+                tab.kernel_manager.shutdown_kernel(now=True)
+        except Exception:  # noqa: BLE001  (the tab can still be removed)
+            oslogger.warning('Could not shut down the test-run kernel',
+                             exc_info=True)
+        self._test_run_dispatcher.kernel_shutdown.emit(state)
+
+    def _on_test_run_kernel_shutdown(self, state):
+        """Completes test-run cleanup on the GUI thread after a worker has
+        shut down its kernel.
+        """
+        if self._test_run is not state:
+            return
+        self._test_run_cleanup_thread = None
+        self._close_test_run_tab(state.get('tab'))
+        self._resolve_test_run()
+
+    def _close_test_run_tab(self, tab, shutdown_kernel=False):
+        """Removes a test-run console tab without creating a replacement.
+        The kernel is shut down first unless a cleanup worker already did so.
+        """
+        if tab is None:
+            return
+        if shutdown_kernel:
+            try:
+                tab.shutdown_kernel()
+            except Exception:  # noqa: BLE001  (the tab can still be removed)
+                oslogger.warning('Could not shut down the test-run kernel',
+                                 exc_info=True)
+        dock = self._jupyter_console
+        index = dock.tab_widget.indexOf(tab)
+        if index >= 0:
+            dock.tab_widget.removeTab(index)
+        tab.deleteLater()
+
+    def _discard_test_run(self):
+        """Drops test-run bookkeeping and removes its temporary folder."""
+        state, self._test_run = self._test_run, None
+        if state is None:
+            return
+        if state['timer'] is not None:
+            state['timer'].stop()
+        shutil.rmtree(state['workdir'], ignore_errors=True)
+
+    # ---------------------------------------------------------------------
+    # Test runs
+    # ---------------------------------------------------------------------
+    def _collect_test_run_result(self, ret_val, tab):
+        """The result dict of a test run, read back from the kernel. Returns
+        None when the run that ended was not a test run.
+
+        Parameters
+        ----------
+        ret_val : Exception, NoneType
+            The exception that ended the run, or None.
+        tab : JupyterConsoleTab
+            The tab in which the experiment ran.
+
+        Returns
+        -------
+        dict, NoneType
+        """
+        if self._test_run is None:
+            return None
+        state = self._test_run
+        if state['timer'] is not None:
+            state['timer'].stop()
+        import time
+
+        duration_s = None
+        if state['start_time'] is not None:
+            duration_s = round(time.monotonic() - state['start_time'], 3)
+        result = {
+            'status': self._test_run_status(ret_val, state['timed_out']),
+            'duration_s': duration_s,
+            'stdout': _truncate('\n'.join(state['output'])),
+            'exception': None,
+            'traceback': None,
+            'log': None,
+            'variables': {},
+            'auto_response': True,
+        }
+        if ret_val is not None:
+            result['exception'] = {
+                'type': type(ret_val).__name__,
+                'msg': str(ret_val),
+                'item': getattr(ret_val, 'item', None),
+                'phase': getattr(ret_val, 'phase', None),
+            }
+        # A forced stop shuts down the kernel, so it cannot be asked for
+        # anything then. The outcome of the run is still reported through
+        # ret_val. An interrupt that ended the cell normally can still be
+        # queried, even when the watchdog initiated the stop.
+        if tab is not None and not state['cleanup_started']:
+            description = tab.query_json(
+                f'globals().get({TEST_RUN_EXCEPTION_NAME!r})', timeout=10)
+            if isinstance(description, dict):
+                # Unlike the GUI's reconstructed exception, this retains the
+                # original exception class (for example ValueError rather
+                # than the PythonError wrapper of an inline script).
+                result['exception'] = {
+                    key: description.get(key)
+                    for key in ('type', 'msg', 'item', 'phase')
+                }
+            traceback_text = tab.query_json(
+                f'globals().get({TRACEBACK_NAME!r})', timeout=10)
+            if isinstance(traceback_text, str) and traceback_text:
+                result['traceback'] = _truncate(traceback_text)
+            result['variables'] = self._query_test_run_variables(
+                tab, state['variables'])
+        if state['log']:
+            result['log'] = _truncate(_read_logfile(state['workdir']))
+        oslogger.info('test_run: %s', {
+            k: (v if k != 'log' else '<%d chars>' % len(v or ''))
+            for k, v in result.items()})
+        return result
+
+    @staticmethod
+    def _test_run_status(ret_val, timed_out=False):
+        """The status of a finished test run.
+
+        Parameters
+        ----------
+        ret_val : Exception, NoneType
+            The exception that ended the run, or None.
+        timed_out : bool, optional
+            Whether the watchdog stopped the run.
+
+        Returns
+        -------
+        str
+            PASSED, CRASHED, TIMED_OUT or ABORTED.
+        """
+        from libopensesame.exceptions import UserAborted
+
+        if timed_out:
+            return 'TIMED_OUT'
+        if ret_val is None:
+            return 'PASSED'
+        if isinstance(ret_val, UserAborted):
+            # UserKilled is a subclass of UserAborted. Without the watchdog
+            # flag above, a manual stop is an abort, not a timeout.
+            return 'ABORTED'
+        return 'CRASHED'
+
+    @staticmethod
+    def _query_test_run_variables(tab, names=None):
+        """The values of variables after a test run, read back from the
+        kernel. With names=None, the variables that response items set are
+        returned.
+
+        Parameters
+        ----------
+        tab : JupyterConsoleTab
+            The tab in which the experiment ran.
+        names : list of str, NoneType, optional
+            The names of the variables.
+
+        Returns
+        -------
+        dict
+        """
+        if not names:
+            names = ['response', 'response_time', 'correct', 'acc', 'avg_rt']
+        # VarStore.get() treats a default of None as no default and raises
+        # VariableDoesNotExist. Check membership first, and fetch all requested
+        # variables in one query so that missing ones are simply omitted.
+        value = tab.query_json(
+            '({name: var.get(name, _eval=False) for name in %r if name in var} '
+            'if "var" in globals() else {})' % names,
+            timeout=10)
+        return value if isinstance(value, dict) else {}
+
+    def _resolve_test_run(self):
+        """Resolves the Future of the current test run after cleanup."""
+        state = self._test_run
+        if state is None:
+            return
+        result = state['result']
+        self._discard_test_run()
+        if not state['future'].done():
+            state['future'].set_result(result)
+
+    def _check_test_run_timed_out(self):
+        """The watchdog of a test run has fired: the experiment is still
+        running. It is stopped through the regular stop machinery (an
+        interrupt, then a forced kill when that does not end the run), which
+        ends the run with a UserKilled, reported as TIMED_OUT (see
+        _test_run_status).
+        """
+        if self._test_run is None or self._experiment_tab is None:
+            return
+        oslogger.warning('test_run: the experiment did not finish within %s s',
+                         self._test_run['timeout_s'])
+        # The interrupt normally ends the run as a UserAborted (a
+        # KeyboardInterrupt in the start cell); the flag is what makes the
+        # result say TIMED_OUT rather than ABORTED.
+        self._test_run['timed_out'] = True
+        self.event_stop_experiment()
 
     # ---------------------------------------------------------------------
     # Stopping experiments
@@ -504,8 +1036,9 @@ class JupyterConsole(BaseExtension):
         self._restart_kernel(tab)
 
     def _restart_kernel(self, tab):
-        """Kills the kernel and starts a fresh one in the same tab, and ends
-        the run as stopped forcibly. The fallback kill of a pending grace
+        """Stops the kernel and ends the run as stopped forcibly. Ordinary
+        runs restart the kernel in the same tab; test runs shut it down for
+        cleanup. The fallback kill of a pending grace
         period is cancelled first, so that the kernel is never killed twice
         (and the run never ended twice). The kill itself takes a few seconds,
         so it runs on a worker thread; the run ends right away, before the
@@ -514,6 +1047,30 @@ class JupyterConsole(BaseExtension):
         if self._stop_timer is not None:
             self._stop_timer.stop()
             self._stop_timer = None
+        is_test_run = self._test_run is not None
+        if is_test_run:
+            # The test-run cleanup worker shuts down the old kernel. Restarting
+            # it would only create a process that nobody will use.
+            state = self._test_run
+            if state['cleanup_started']:
+                return
+            # Collect the outcome and any remaining kernel data before the
+            # worker destroys the kernel. _finish_test_run() sees that cleanup
+            # has started and leaves final completion to the worker's signal.
+            state['cleanup_started'] = True
+            # stop_restarter() stops a QTimer and must run on the GUI thread.
+            # This tab is being discarded, so disable autorestart before the
+            # worker calls shutdown_kernel(), which also stops the restarter.
+            tab.kernel_manager.autorestart = False
+            tab.kernel_manager.stop_restarter()
+            self._finish_experiment(
+                UserKilled(_('The experiment was stopped forcibly.')))
+            thread = threading.Thread(
+                target=self._shutdown_test_run_kernel_off_thread,
+                args=(tab, state), daemon=True)
+            self._test_run_cleanup_thread = thread
+            thread.start()
+            return
         threading.Thread(target=self._restart_kernel_off_thread,
                          args=(tab,), daemon=True).start()
         self._finish_experiment(
@@ -630,4 +1187,53 @@ class JupyterConsole(BaseExtension):
 
     def _focus(self):
         self._set_console_visible(True)
+
+
+# ----------------------------------------------------------------------
+# Helpers of test runs
+# ----------------------------------------------------------------------
+
+def _truncate(text, limit=TEST_RUN_OUTPUT_LIMIT):
+    """Truncates text to `limit` characters, keeping the head and the tail
+    (a traceback is at the end, the context is at the start).
+
+    Parameters
+    ----------
+    text : str, NoneType
+        The text to truncate.
+    limit : int, optional
+        The maximum length.
+
+    Returns
+    -------
+    str
+    """
+    if not text:
+        return ''
+    if len(text) <= limit:
+        return text
+    half = limit // 2
+    return (f'{text[:half]}\n... ({len(text) - limit} characters truncated) '
+            f'...\n{text[-half:]}')
+
+
+def _read_logfile(workdir):
+    """The content of the logfile of a test run, as text, or a message when
+    it could not be read.
+
+    Parameters
+    ----------
+    workdir : str
+        The folder in which the logfile was written.
+
+    Returns
+    -------
+    str
+    """
+    path = os.path.join(workdir, 'log.csv')
+    try:
+        with open(path, encoding='utf-8', errors='replace') as fd:
+            return fd.read()
+    except OSError as e:
+        return f'(the logfile could not be read: {e})'
 

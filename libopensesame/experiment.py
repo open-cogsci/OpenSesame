@@ -97,6 +97,11 @@ class Experiment(Item):
             self._python_workspace = workspace
         self.running = False
         self.heartbeat = None
+        # Indicates whether responses are emulated by the auto_response
+        # backends (see openexp._keyboard.auto_response). Set by the
+        # test-run setup of the jupyter_console extension; never set for
+        # a regular run.
+        self.auto_response = False
         self.plugin_folder = 'plugins'
         self._start_response_interval = None
         self.cleanup_functions = []
@@ -324,7 +329,13 @@ class Experiment(Item):
     def pause(self):
         """Pauses the experiment, shows a pause screen, and waits for the
         spacebar to be pressed (or Q to abort).
+
+        In a test run, where responses are emulated (see `auto_response`), the
+        pause screen is not shown: nobody can press the spacebar to resume,
+        so the experiment is aborted instead.
         """
+        if self.auto_response:
+            raise UserAborted('The experiment was paused during a test run')
         if self.paused:
             return
 
