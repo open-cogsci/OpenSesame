@@ -33,22 +33,49 @@ jobs:
           require-checksums: true
           enable-cache: true
 
-      # PyQt6 wheels need EGL/GL system libraries on headless Linux runners.
-      - name: Install Qt system dependencies (Linux)
+      # The Linux tests need OpenGL, a virtual X server, and PortAudio with
+      # a PulseAudio server for PsychoPy's sounddevice backend.
+      - name: Install Linux system dependencies
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            xvfb libportaudio2 libegl1 libgl1 libgl1-mesa-dri libxkbcommon0 libdbus-1-3 libfontconfig1 libglu1-mesa
+            xvfb xauth pulseaudio pulseaudio-utils \
+            libportaudio2 libegl1 libgl1 libglu1-mesa libgl1-mesa-dri \
+            libxkbcommon0 libdbus-1-3 libfontconfig1
 
       # This uses an isolated environment. OpenSesame is editable, while all
-      # other packages are installed from PyPI according to uv.lock. On Linux
-      # we run the tests on a fake X-server (xvfb). On Mac OS this isn't 
-      # necessary.
-      - name: Run tests
+      # other packages are installed from PyPI according to uv.lock. On Linux,
+      # PsychoPy needs both a virtual X server and a virtual audio sink.
+      # SDL_AUDIODRIVER=dummy only affects SDL, not PortAudio/sounddevice.
+      - name: Run tests (Linux)
+        if: runner.os == 'Linux'
         run: |
-          if [ "$RUNNER_OS" = "Linux" ]; then
-            xvfb-run -a ./run-tests.sh "${{ matrix.python-version }}"
-          else
-            ./run-tests.sh "${{ matrix.python-version }}"
-          fi
+          export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg-runtime"
+          export PULSE_SERVER="unix:$XDG_RUNTIME_DIR/pulse/native"
+          mkdir -p "$XDG_RUNTIME_DIR"
+          chmod 700 "$XDG_RUNTIME_DIR"
+
+          # Skip the normal hardware-oriented PulseAudio configuration and
+          # load only a client socket and a sink that discards audio output.
+          pulseaudio -n --daemonize=yes --exit-idle-time=-1 \
+            --load="module-native-protocol-unix" \
+            --load="module-null-sink sink_name=ci_sink sink_properties=device.description=CI"
+          trap 'pulseaudio --kill 2>/dev/null || true' EXIT
+
+          # Wait until PulseAudio accepts client connections.
+          for _ in {1..50}; do
+            if pactl info >/dev/null 2>&1; then
+              break
+            fi
+            sleep 0.1
+          done
+          pactl info >/dev/null
+          pactl set-default-sink ci_sink
+          pactl list short sinks
+
+          xvfb-run -a ./run-tests.sh "${{ matrix.python-version }}"
+
+      - name: Run tests (macOS)
+        if: runner.os == 'macOS'
+        run: ./run-tests.sh "${{ matrix.python-version }}"
