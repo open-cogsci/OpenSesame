@@ -181,7 +181,7 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         self._btn_cancel.setEnabled(True)
         self._btn_copy.setEnabled(False)
         self._btn_save.setEnabled(False)
-        self._status.setText(_('Running… a fullscreen window may be open. Follow the instructions on the screen.'))
+        self._status.setText(_('Running… Windows may be open and close during testing. Follow the instructions on the screen.'))
         env = self._child_environment()
         self._process = QtCore.QProcess(self)
         self._process.setProcessEnvironment(env)
