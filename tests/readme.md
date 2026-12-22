@@ -20,15 +20,28 @@ to the three sub-folders of the `tests` folder:
 Shared configuration for all three groups lives in the `config/` folder, and
 example experiments and other test data live in the `data/` folder.
 
-To run all tests:
+To run the full suite in isolated Python 3.10 and 3.14 environments:
 
-~~~
-pytest tests
+~~~bash
+./run-tests.sh
 ~~~
 
-To run a single group:
+To test just one of these versions, or to pass additional arguments to pytest:
 
+~~~bash
+./run-tests.sh 3.10
+./run-tests.sh 3.14 tests/basic -x
 ~~~
+
+The script uses `uv run --isolated --locked --no-sources`. OpenSesame itself is
+installed editable from this checkout; every other dependency comes from PyPI
+according to `uv.lock`. Your persistent development `.venv` and any local
+editable dependency checkouts are not used. If `pyproject.toml` changes, run
+`uv lock` and commit the updated lockfile before running the tests.
+
+To run a single group in the current environment instead:
+
+~~~bash
 pytest tests/basic
 pytest tests/headless
 pytest tests/gui

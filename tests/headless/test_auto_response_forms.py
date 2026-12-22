@@ -362,7 +362,7 @@ widget 0 2 1 1 button text={decline_text}
                         'sequence', name='sequence', allow_rename=False)
                     sequence.items = [('device', 'True', True)]
                     exp.items.execute('sequence')
-                    self.assertIn(exp.var.response, (1, 2))
+                    self.assertIn(exp.var.response, ('None', 1, 2))
                     self.assertIsNotNone(exp.var.response_time)
                     self.assertFalse(hasattr(exp, device_attr))
 

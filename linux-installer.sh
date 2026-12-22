@@ -27,7 +27,7 @@ ICON_OPENSESAME_URL="https://github.com/open-cogsci/OpenSesame/raw/refs/heads/os
 ICON_SIGMUND_ANALYST_URL="https://raw.githubusercontent.com/open-cogsci/opensesame-extension-sigmund/refs/heads/master/opensesame_extensions/sigmund/sigmund/sigmund.png"
 MIME_DIR="$HOME/.local/share/mime"
 MIME_FILE="$MIME_DIR/packages/opensesame.xml"
-PYTHON_VERSION="3.15"
+PYTHON_VERSION="3.14"
 
 # TODO: Once OpenSesame 5.0 is on PyPI, replace this assignment with
 # OPENSESAME_PACKAGE="opensesame-core"
@@ -67,10 +67,9 @@ install() {
     uv venv --no-project --python "$PYTHON_VERSION" --clear "$VENV_DIR"
 
     echo "▶ Installing packages ..."
-    # pygame and ffpyplayer have no Python 3.15 wheels. pygame-ce provides the
-    # pygame module; without ffpyplayer, only PsychoPy's ffpyplayer video/camera
-    # backend is unavailable. Standard Expyriment also avoids the stale numpy<2
-    # bound in the old OpenSesame-specific wheel.
+    # We exclude a number of dependencies that aren't available for Python
+    # 3.14 and aren't necessary. pygame-ce is a drop-in replacement for
+    # pygame.
     uv pip install --python "$VENV_DIR/bin/python" \
         --excludes <(printf '%s\n' pygame ffpyplayer) \
         "$OPENSESAME_PACKAGE" \
