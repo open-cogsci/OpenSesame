@@ -39,7 +39,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+            libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1 libglu1-mesa
 
       # This uses an isolated environment. OpenSesame is editable, while all
       # other packages are installed from PyPI according to uv.lock.

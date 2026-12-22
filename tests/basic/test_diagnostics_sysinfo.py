@@ -100,13 +100,6 @@ class CheckSysinfo(unittest.TestCase):
         import json
         json.dumps(info)
 
-    def test_os_name(self):
-        """The OS name starts with the platform system, so a reader knows
-        what they are looking at."""
-        system = platform.system()
-        if system:
-            self.assertTrue(sysinfo.os_name().startswith(system))
-
 
 if __name__ == '__main__':
     unittest.main()

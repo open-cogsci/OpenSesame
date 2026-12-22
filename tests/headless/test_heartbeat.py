@@ -193,9 +193,19 @@ def test_heartbeat_syncs_while_running_and_stops_afterwards(monkeypatch,
     exp.running = True
     heartbeat = Heartbeat(exp, interval=0.01)
     heartbeat.start()
-    time.sleep(0.05)
-    exp.running = False
-    heartbeat.stop()
+    # To make sure the heartbeats tick, we wait until we have enough ticks.
+    try:
+        deadline = time.monotonic() + 2
+        while (len(kernel.session.sent) < 2
+               and time.monotonic() < deadline):
+            time.sleep(0.005)
+    
+        assert len(kernel.session.sent) >= 2
+        assert kernel.shell.user_ns['exp'] is exp
+    finally:
+        exp.running = False
+        heartbeat.stop()
+    
     assert not heartbeat.is_alive()
     # The beats copied the variables into the user namespace ...
     assert kernel.shell.user_ns['exp'] is exp
