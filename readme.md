@@ -88,7 +88,7 @@ Currently, the Linux installer is tested on Ubuntu 26.04.
 
 ```
 # First install uv, which is a tool to manage Python environments
-sudo snap install uv-astral --classic
+sudo snap install astral-uv --classic
 # Then download and run the installation script
 bash <(curl -L https://github.com/open-cogsci/OpenSesame/raw/refs/heads/osgood/linux-installer.sh) --install
 ```
