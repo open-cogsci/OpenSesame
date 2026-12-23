@@ -19,6 +19,28 @@ from libopensesame.mouse_response import MouseResponse
 
 class TouchResponse(MouseResponse):
 
+    reference_doc = '''# Reference for touch_response (unindented item body, without `define`).
+# Divides the display into a grid and encodes clicks as 1-based cell numbers,
+# counted left-to-right and top-to-bottom. With 2 columns and 2 rows:
+# 1 2
+# 3 4
+set description "A grid-based response item, convenient for touch screens"
+set _ncol 2
+set _nrow 2
+set timeout infinite
+set show_cursor yes
+# Optional expected cell number(s), semicolon-separated.
+set correct_response "1"
+# Optional allowed cell numbers; empty accepts every cell.
+set allowed_responses "1;2;3;4"
+# Inherits mouseclick/mouserelease, flush, and linked-sketchpad behavior from
+# mouse_response. The grid replaces the raw button response with the cell number;
+# cursor_x, cursor_y, response_time, and feedback variables are also updated.
+set event_type "mouseclick"
+set flush yes
+set linked_sketchpad ""
+'''
+
     # Set explicitly (not inherited from MouseResponse), so that a change to
     # MouseResponse's diagnostics does not silently change TouchResponse's.
     # See libopensesame.diagnostics.discovery.

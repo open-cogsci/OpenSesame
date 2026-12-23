@@ -23,6 +23,23 @@ _ = translation_context('logger', category='item')
 
 class Logger(LoggerRuntime, QtItem):
     """GUI controls for the logger item."""
+    reference_doc = '''# Reference for the body of a logger item (without `define`).
+set description "Logs experimental data"
+# Automatically log all detected variables: yes or no.
+set auto_log yes
+# Explicitly include variables, especially when auto_log is no or a variable
+# was not detected automatically. Syntax: log variable_name
+log condition
+log response_time
+log response
+log correct
+# Exclude variables or shell-style patterns when auto_log is yes.
+# Syntax: exclude variable_name_or_pattern
+exclude "*_backend"
+exclude "count_*"
+exclude "time_*"
+# Use one linked logger item at multiple locations, not multiple unlinked loggers.
+'''
     
     description = _('Logs experimental data')
     help_url = 'manual/logging'

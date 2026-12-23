@@ -29,6 +29,23 @@ widget 1 2 1 1 button text={ok_text}
 
 
 class FormTextDisplay(FormBase):
+    reference_doc = '''# Reference for the body of a form_text_display item (without `define`).
+set description "A simple text display form"
+set timeout infinite
+# Relative column and row sizes.
+set cols "1;2;1"
+set rows "1;1;1"
+set ok_text Start
+set form_title "<b>Instructions</b>"
+__form_text__
+Some text, possibly including {variables}.
+__end__
+# Syntax: widget column row colspan rowspan type [options]
+# Widget positions and spans must fit within cols and rows.
+widget 0 0 3 1 label text="{form_title}"
+widget 0 1 3 1 label center=no text="{form_text}"
+widget 1 2 1 1 button text="{ok_text}"
+'''
 
     initial_view = 'controls'
     # Included in the system diagnostics; the timeout avoids waiting for the

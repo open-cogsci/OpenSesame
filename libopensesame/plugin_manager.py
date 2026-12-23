@@ -60,7 +60,12 @@ class Plugin:
     def attribute(self, attr, default=None):
         return self._mod.__dict__.get(attr, default)
     
-    def build(self, *args, **kwargs):
+    def item_class(self):
+        """Returns the item class without creating an item instance.
+
+        Loading the class can import plugin code and register its resources,
+        but does not modify an experiment or its item store.
+        """
         if self._cls is None:
             resources.add_resource_folder(self.folder)
             oslogger.debug(f'finding plugin runtime for {self.name}')
@@ -69,8 +74,11 @@ class Plugin:
             self._cls = self._get_cls(mod)
             if not hasattr(self._cls, 'description'):
                 self._cls.description = self.description
+        return self._cls
+
+    def build(self, *args, **kwargs):
         oslogger.debug(f'building plugin gui for {self.name}')
-        return self._cls(*args, **kwargs)
+        return self.item_class()(*args, **kwargs)
         
     @property
     def description(self):

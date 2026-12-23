@@ -26,6 +26,34 @@ except ImportError:
 
 class QuestStaircaseInit(Item):
 
+    reference_doc = '''# Reference for quest_staircase_init (unindented body, without `define`).
+# Initializes a named QUEST staircase and computes its first test value.
+# Requires the standalone Quest package or psychopy.contrib.quest.
+set description "Initializes a new Quest staircase procedure"
+# Initial threshold estimate.
+set t_guess 0.5
+# Standard deviation of that estimate.
+set t_guess_sd 0.25
+# Desired proportion correct.
+set p_threshold 0.75
+# Steepness of the Weibull psychometric function.
+set beta 3.5
+# Lapse rate at maximum stimulus intensity.
+set delta 0.01
+# Chance performance.
+set gamma 0.5
+# Method used to select the next value: quantile, mean, or mode.
+set test_value_method "quantile"
+# Clamp the generated value to this inclusive range.
+set min_test_value 0
+set max_test_value 1
+# Global variable that receives the current value; also mirrored to
+# quest_test_value for use by quest_staircase_next.
+set var_test_value "quest_test_value"
+# Independent staircases can use different names.
+set quest_name "default"
+'''
+
     # Included in the system diagnostics with the default variables. Needs
     # PsychoPy (or the standalone Quest package); the diagnostics report the
     # item as skipped when it is not installed.

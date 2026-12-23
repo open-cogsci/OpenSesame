@@ -19,6 +19,16 @@ from libopensesame.item import Item
 
 class RepeatCycle(Item):
 
+    reference_doc = '''# Reference for repeat_cycle (unindented item body, without `define`).
+# Place after the response in a loop to repeat the current cycle conditionally.
+set description "Optionally repeat a cycle from a loop"
+# Python expression evaluated during the run phase. `never` disables repetition;
+# `always` repeats indefinitely unless the experiment is otherwise stopped.
+set condition "response_time > 3000 or correct == 0"
+# When true, sets the global repeat_cycle variable to 1. The enclosing loop
+# repeats its current row before advancing. Use a bounded condition in practice.
+'''
+
     # Included in the system diagnostics. The default condition ('never')
     # makes it a no-op that still checks prepare/run.
     # See libopensesame.diagnostics.discovery.

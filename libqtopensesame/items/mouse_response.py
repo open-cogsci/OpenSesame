@@ -24,8 +24,23 @@ _ = translation_context('mouse_response', category='item')
 
 
 class MouseResponse(MouseResponseRuntime, QtItem):
-
     """mouse_response item GUI"""
+
+    reference_doc = '''# Reference for the body of a mouse_response item (without `define`).
+set description "Collects mouse responses"
+set timeout infinite
+set show_cursor yes
+# Optional sketchpad for region-of-interest analysis. Names of elements under
+# the clicked position are stored in cursor_roi.
+set linked_sketchpad sketchpad_with_named_elements
+# Collect on mouseclick or mouserelease.
+set event_type mouseclick
+# Optional expected button; otherwise the global correct_response is used.
+set correct_response "{my_correct_response}"
+# Semicolon-separated allowed buttons; other buttons are ignored.
+set allowed_responses "left_button;right_button"
+set flush yes
+'''
     description = _('Collects mouse responses')
     help_url = 'manual/response/mouse'
     lazy_init = True

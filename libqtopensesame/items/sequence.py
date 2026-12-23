@@ -37,6 +37,19 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
     string, optional
         A definition string.
     """
+
+    reference_doc = '''# Reference for the body of a sequence item (without `define`).
+set description "Runs a number of items in sequence"
+# Prefer new_item, add_existing_item_to_parent, remove_item_from_parent, and
+# update_run_if_expression over editing child run commands directly.
+# Children run in order. Syntax: run item_name [run_if] [disabled]
+# Run-if expressions are Python expressions; quote expressions containing spaces.
+run target_display True
+run keyboard_response True
+run incorrect_feedback "correct == 0"
+# Set flush_keyboard to no to preserve pending key events at sequence start.
+set flush_keyboard yes
+'''
     
     description = _('Runs a number of items in sequence')
     help_url = 'manual/structure/sequence'

@@ -23,6 +23,20 @@ _ = translation_context('synth', category='item')
 
 class Synth(SynthRuntime, QtItem):
     """GUI controls for the synth item."""
+    reference_doc = '''# Reference for the body of a synth item (without `define`).
+set description "A basic sound synthesizer"
+# Waveform: sine, square, saw, or white_noise.
+set osc sine
+set length 100
+# Frequency in Hertz, or a note name such as A1.
+set freq 440
+set decay 5
+set attack 0
+set volume 1.0
+set pan 0
+# Time before advancing: milliseconds, sound, keypress, or mouseclick.
+set duration sound
+'''
     
     description = _('A basic sound synthesizer')
     help_url = 'manual/stimuli/sound'

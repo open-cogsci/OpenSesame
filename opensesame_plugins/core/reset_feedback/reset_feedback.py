@@ -19,6 +19,14 @@ from libopensesame.item import Item
 
 class ResetFeedback(Item):
 
+    reference_doc = '''# Reference for reset_feedback (unindented item body, without `define`).
+# Excludes all earlier responses from subsequent accuracy/RT feedback.
+# Place between blocks or after instructions to prevent old responses affecting
+# acc, accuracy, avg_rt, average_response_time, and related totals.
+set description "Reset feedback variables"
+# This item has no other settings. It does not erase the response history.
+'''
+
     # Included in the system diagnostics with the default variables.
     # See libopensesame.diagnostics.discovery.
     auto_diagnostics = True

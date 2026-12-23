@@ -22,8 +22,23 @@ _ = translation_context('sampler', category='item')
 
 
 class Sampler(SamplerRuntime, QtItem):
-
     """GUI controls for the sampler item."""
+
+    reference_doc = '''# Reference for the body of a sampler item (without `define`).
+set description "Plays a sound file in .wav or .ogg format"
+# Stop playback after this many ms, or 0 to play the entire sample.
+set stop_after 0
+# The sound file must exist in the file pool.
+set sample "my_sound.ogg"
+set pitch 1
+set fade_in 0
+set volume 1.0
+# 0 is centered; positive values pan right. "left" and "right" are also accepted.
+set pan 0
+# Time before advancing: milliseconds, sound, keypress, or mouseclick.
+# 0 advances immediately while audio continues; sound waits for playback to end.
+set duration sound
+'''
     description = _('Plays a sound file in .wav or .ogg format')
     help_url = 'manual/stimuli/sound'
     lazy_init = True

@@ -82,6 +82,120 @@ class check_item_store(unittest.TestCase):
             self.win.experiment.items.rename(result, 'welcome')
         self.assertIn('welcome', self.win.experiment.items)
 
+    def test_available_item_types(self):
+        """Availability is filtered, ordered, and free of duplicates."""
+        from unittest import mock
+        from libqtopensesame.misc.config import cfg
+
+        items = self.win.experiment.items
+        with mock.patch.object(items, 'is_supported',
+                               side_effect=lambda item_type: item_type != 'loop'):
+            available = items.available_item_types()
+        self.assertNotIn('loop', available)
+        self.assertIn('sequence', available)
+        self.assertEqual(len(available), len(set(available)))
+        core = [item for item in self.win.experiment.core_items
+                if item in available]
+        self.assertEqual(available[:len(core)], core)
+
+        key = 'plugin_enabled_notepad'
+        cfg.register(key, True)
+        old_value = cfg[key]
+        try:
+            cfg[key] = False
+            self.assertNotIn('notepad', items.available_item_types())
+        finally:
+            cfg[key] = old_value
+
+    def test_reference_docs(self):
+        """Reference lookup is side-effect free and script bodies parse."""
+        from libopensesame.exceptions import ItemTypeDoesNotExist
+        from libopensesame.item import Item
+        from libqtopensesame.items.qtitem import QtItem
+
+        items = self.win.experiment.items
+        names_before = set(items)
+        unsaved_before = self.win.unsaved_changes
+        item_types = (
+            'sequence', 'loop', 'sketchpad', 'feedback', 'keyboard_response',
+            'mouse_response', 'sampler', 'synth', 'logger', 'inline_script',
+            'advanced_delay', 'coroutines', 'form_base', 'form_consent',
+            'form_multiple_choice', 'form_text_display', 'form_text_input',
+            'joystick', 'notepad', 'quest_staircase_init',
+            'quest_staircase_next', 'repeat_cycle', 'reset_feedback', 'srbox',
+            'touch_response'
+        )
+        for item_type in item_types:
+            with self.subTest(item_type=item_type):
+                doc = items.reference_doc(item_type)
+                self.assertIsInstance(doc, str)
+                self.assertTrue(doc)
+                self.assertFalse(doc.startswith('\n'))
+                if item_type not in ('inline_script'):
+                    # These are script bodies. The two inline-code documents
+                    # are API guides and are validated separately below.
+                    self.assertFalse(doc.startswith('define '))
+                    item_class = items.item_class(item_type)
+                    item = item_class.__new__(item_class)
+                    Item.__init__(item, f'reference_doc_{item_type}',
+                                  self.win.experiment, doc)
+        self.assertEqual(names_before, set(items))
+        self.assertEqual(unsaved_before, self.win.unsaved_changes)
+        self.assertIsNone(QtItem.reference_doc)
+        self.assertNotEqual(items.reference_doc('coroutines'),
+                            items.reference_doc('sequence'))
+        with self.assertRaises(ItemTypeDoesNotExist):
+            items.reference_doc('definitely_not_a_plugin')
+
+    def test_all_first_party_plugins_have_reference_docs(self):
+        """Every built-in plugin and bundled extension has a reference."""
+        items = self.win.experiment.items
+        first_party = {
+            'advanced_delay', 'coroutines', 'form_base', 'form_consent',
+            'form_multiple_choice', 'form_text_display', 'form_text_input',
+            'joystick', 'notepad', 'quest_staircase_init',
+            'quest_staircase_next', 'repeat_cycle', 'reset_feedback', 'srbox',
+            'touch_response'
+        }
+        discovered = {plugin.name for plugin in items.plugin_manager}
+        self.assertTrue(first_party <= discovered,
+                        first_party - discovered)
+        for item_type in sorted(first_party):
+            with self.subTest(plugin=item_type):
+                doc = items.reference_doc(item_type)
+                self.assertIsInstance(doc, str)
+                self.assertTrue(doc.strip())
+                self.assertFalse(doc.startswith('\n'))
+        # Deprecated old-style plugins use a separate loading API and return
+        # no reference document rather than failing class resolution.
+        for plugin in items.plugin_manager:
+            if not hasattr(plugin, 'item_class'):
+                self.assertIsNone(items.reference_doc(plugin.name))
+
+    def test_inline_reference_examples(self):
+        """The complete inline examples are syntactically valid."""
+        import ast
+
+        doc = self.win.experiment.items.reference_doc('inline_script')
+        for phase in ('PREPARE', 'RUN'):
+            script = doc.split(f'# START_{phase}_PHASE\n', 1)[1].split(
+                f'# END_{phase}_PHASE', 1)[0]
+            ast.parse(script)
+
+    def test_toolbar_uses_shared_availability(self):
+        """The toolbar and append menu share the item-store enumeration."""
+        from unittest import mock
+
+        items = self.win.experiment.items
+        toolbar = self.win.ui.toolbar_items
+        with mock.patch.object(items, 'available_item_types',
+                               return_value=['sketchpad', 'notepad']) as available:
+            toolbar.build()
+            self.assertEqual([item.item for item in toolbar._items],
+                             ['sketchpad', 'notepad'])
+            available.assert_called_once_with(
+                check_supported=hasattr(self.win, 'extension_manager'))
+
 
 class check_markdown_parser(unittest.TestCase):
     """Tests the Markdown parser used by the embedded browser to render

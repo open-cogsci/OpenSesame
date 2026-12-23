@@ -21,7 +21,6 @@ from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.widgets.toolbar_items_label import ToolbarItemsLabel
 from libqtopensesame.widgets.toolbar_items_item import ToolbarItemsItem
 from libqtopensesame.misc.translate import translation_context
-from libqtopensesame.misc.config import cfg
 _ = translation_context('toolbar_items', category='core')
 
 
@@ -52,6 +51,8 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
         content : list
             A list of content widgets.
         """
+        if not content:
+            return
         self._items += content
         w = None
         for i, c in enumerate(content):
@@ -80,19 +81,24 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
         except:
             return
         self.clear()
+        self._items = []
         if self.orientation() == QtCore.Qt.Vertical:
             self.addWidget(ToolbarItemsLabel(self, _('Commonly used')))
+        # During startup, build() can be called before the extension manager
+        # exists. The startup event triggers a complete filtered rebuild.
+        available = self.experiment.items.available_item_types(
+            check_supported=hasattr(self.main_window, 'extension_manager'))
         # Add the core items
-        self.add_content([ToolbarItemsItem(self, item)
-                          for item in self.experiment.core_items])
+        core_items = [item for item in self.experiment.core_items
+                      if item in available]
+        self.add_content([ToolbarItemsItem(self, item) for item in core_items])
         # Create a dictionary of plugins by category. We also maintain a list
         # to preserve the order of the categories.
         cat_dict = OrderedDict()
-        for plugin in self.plugin_manager.filter(modes=self.main_window.mode):
-            # Ignoring disabled extensions
-            cfg_key = f'plugin_enabled_{plugin.name}'
-            if cfg_key in cfg and not cfg[cfg_key]:
+        for item_type in available:
+            if item_type in self.experiment.core_items:
                 continue
+            plugin = self.plugin_manager[item_type]
             cat = plugin['category']
             if cat not in cat_dict:
                 cat_dict[cat] = []
@@ -115,8 +121,9 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
             self._expand_button.click()
             
     def _refresh_enabled(self):
-        for item in self._items:
-            item.setEnabled(self.experiment.items.is_supported(item.item))
+        # Availability can change with the experiment, so rebuild rather than
+        # only changing the enabled state of the existing buttons.
+        self.build()
 
     def event_change_experiment(self): self._refresh_enabled()
     def event_open_experiment(self, path): self._refresh_enabled()

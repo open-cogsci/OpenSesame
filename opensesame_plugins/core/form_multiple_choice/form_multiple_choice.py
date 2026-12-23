@@ -22,6 +22,27 @@ from libqtopensesame.items.qtautoplugin import QtAutoPlugin
 
 
 class FormMultipleChoice(Item):
+    reference_doc = '''# Reference for the body of a form_multiple_choice item (without `define`).
+set description "A simple multiple choice item"
+set timeout infinite
+set spacing 10
+__question__
+{question_text}
+__end__
+# One response option per line; variables in braces are allowed.
+__options__
+{question_option1}
+{question_option2}
+{question_option3}
+__end__
+set allow_multiple no
+# When allow_multiple is no: yes advances on selection; no requires Ok.
+set advance_immediately yes
+# Selected options are stored as a semicolon-separated list in this variable.
+set form_var response
+set form_title "Multiple-choice question"
+set button_text Ok
+'''
 
     lazy_init = False
     # Included in the system diagnostics; the timeout avoids waiting for a
