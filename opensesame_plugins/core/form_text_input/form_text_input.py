@@ -29,6 +29,21 @@ widget 0 2 1 1 text_input return_accepts=yes focus=yes var={form_var} stub=""
 
 
 class FormTextInput(FormBase):
+    reference_doc = '''# Reference for the body of a form_text_input item (without `define`).
+set description "A simple text input form"
+set timeout infinite
+set cols "1"
+set rows "1;1;1"
+set form_var response
+set form_title "Open question"
+__form_question__
+{question_text}
+__end__
+# Syntax: widget column row colspan rowspan type [options]
+widget 0 0 1 1 label text="{form_title}"
+widget 0 1 1 1 label center=no text="{form_question}"
+widget 0 2 1 1 text_input focus=yes return_accepts=yes stub="" var="{form_var}"
+'''
 
     initial_view = 'controls'
     # Included in the system diagnostics; the timeout avoids waiting for

@@ -29,6 +29,30 @@ _ = translation_context('coroutines', category='plugins')
 
 class QtCoroutines(Coroutines, Sequence):
 
+    reference_doc = '''# Reference for coroutines (unindented item body, without `define`).
+# Runs supported items in rapid alternation on a shared timeline, not in parallel.
+set description "Run items simultaneously"
+# Maximum timeline duration in milliseconds.
+set duration 2000
+# Optional item whose completion aborts the timeline, e.g. a response item.
+set end_after_item keyboard_response
+# Optional name of a Python generator function defined in an inline_script.
+# It runs for the full duration; its body must yield regularly and be non-blocking.
+set function_name ""
+# Retained for script compatibility; timeline scheduling controls response time.
+set flush_keyboard yes
+# Syntax: run item_name start=<ms> end=<ms> runif="<Python expr>" enabled=yes|no
+# End time is ignored for one-shot items such as sketchpad. Run-if expressions
+# are evaluated once during preparation. Only items with a coroutine() method
+# can be scheduled; use the coroutines editor or script to set start/end times.
+run target_sketchpad start=0 end=0 runif="always" enabled=yes
+run stop_sketchpad start="{stop_after}" end=0 runif="stop_after != ''" enabled=yes
+run keyboard_response start=0 end=2000 runif="always" enabled=yes
+# Inline-script Run phases execute every cycle and should be very short.
+# Raise AbortCoroutines() to end the timeline early. Timing variables:
+# coroutines_cycles, coroutines_duration, coroutines_mean_cycle_duration.
+'''
+
     help_url = 'manual/structure/coroutines'
 
     def __init__(self, name, experiment, string=None):

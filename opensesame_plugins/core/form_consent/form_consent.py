@@ -45,6 +45,31 @@ widget 1 3 1 1 button text={decline_text}
 
 class FormConsent(FormBase):
 
+    reference_doc = '''# Reference for form_consent (unindented item body, without `define`).
+# Repeats until the consent checkbox is checked and the accept button is clicked.
+set description "A simple consent form"
+set form_title "Consent form"
+__form_text__
+You are about to participate in an experiment.
+You can stop at any time if you feel uncomfortable.
+__end__
+set checkbox_text "I have read and understood the information above"
+set accept_text "Participate!"
+set decline_text "Do not participate"
+# Shown for five seconds whenever consent is not accepted.
+set decline_message "You need to accept the consent form to participate!"
+set rows "1;4;1;1"
+set cols "1;1"
+widget 0 0 2 1 label text="{form_title}"
+widget 0 1 2 1 label text="{form_text}" center=no
+widget 0 2 2 1 checkbox text="{checkbox_text}" var=checkbox_status
+widget 0 3 1 1 button text="{accept_text}" var=accept_status
+widget 1 3 1 1 button text="{decline_text}"
+# Acceptance requires checkbox_status == checkbox_text and accept_status == yes.
+# The form inherits the grid, spacing, margins, theme, and timeout settings of
+# form_base; a timeout alone does not bypass the consent loop.
+'''
+
     initial_view = 'controls'
     # Included in the system diagnostics. A timeout alone is not enough: the
     # run() loop repeats until the checkbox is ticked and accepted, so the

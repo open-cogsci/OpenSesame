@@ -26,6 +26,20 @@ _ = translation_context('keyboard_response', category='item')
 
 class KeyboardResponse(KeyboardResponseRuntime, QtItem):
     """keyboard_response item GUI"""
+    reference_doc = '''# Reference for the body of a keyboard_response item (without `define`).
+set description "Collects keyboard responses"
+# Optional expected response. If omitted, the global correct_response variable
+# (often defined in a loop table) is used.
+set correct_response "{my_correct_response}"
+# Semicolon-separated allowed keys; other keys are ignored.
+set allowed_responses "z;/"
+# Timeout in milliseconds, or infinite.
+set timeout infinite
+# Collect on keypress or keyrelease.
+set event_type keypress
+# Whether pending key events are flushed before response collection.
+set flush yes
+'''
     
     description = _('Collects keyboard responses')
     help_url = 'manual/response/keyboard'

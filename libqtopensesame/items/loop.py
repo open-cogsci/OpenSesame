@@ -28,8 +28,33 @@ _ = translation_context('loop', category='item')
 
 
 class Loop(QtStructureItem, QtItem, LoopRuntime):
-
     """The GUI for the loop item"""
+
+    reference_doc = '''# Reference for the body of a loop item (without `define`).
+set description "Repeatedly runs another item"
+# The single child item to run, typically a sequence. A loop has one child;
+# use new_item or add_existing_item_to_parent to set it through the MCP tools.
+run child_sequence
+# Number of times each table row is repeated; may be a float or variable.
+set repeat 1
+# Row order: random or sequential.
+set order random
+# Optional Python stop expression, evaluated after each cycle.
+set break_if "acc > 75"
+# Whether break_if is also evaluated before the first cycle: yes or no.
+set break_if_on_first yes
+# Each setcycle command sets one cell: setcycle row column value.
+setcycle 0 cue_direction left
+setcycle 0 cue_validity valid
+setcycle 1 cue_direction right
+setcycle 1 cue_validity valid
+setcycle 2 cue_direction left
+setcycle 2 cue_validity invalid
+# Optional table source settings (the default source is table).
+set source table
+set source_file ""
+set continuous no
+'''
     description = _('Repeatedly runs another item')
     help_url = 'manual/structure/loop'
     lazy_init = True

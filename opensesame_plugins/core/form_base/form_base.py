@@ -23,6 +23,33 @@ from libopensesame import widgets
 
 class FormBase(Item):
 
+    reference_doc = '''# Reference for form_base (unindented item body, without `define`).
+# Builds a custom form from widgets arranged on a grid.
+set description "A generic form"
+# Relative column and row sizes; each list determines the grid dimensions.
+set cols "1;1"
+set rows "1;2;1;1"
+set spacing 10
+# Margins are top;right;bottom;left in pixels.
+set margins "50;50;50;50"
+# Available themes include gray, gray_large, and plain.
+set _theme "gray"
+# Timeout in milliseconds or infinite. only_render=yes displays without input.
+set timeout infinite
+set only_render no
+# Syntax: widget column row colspan rowspan type [keywords]
+# Positions are zero-based. focus=yes selects initial keyboard focus (at most one).
+widget 0 0 2 1 label text="Question" frame=no center=yes
+widget 0 1 2 1 label text="Enter your answer" center=no
+widget 0 2 2 1 text_input text="" stub="Type here" return_accepts=yes var=response focus=yes
+widget 0 3 1 1 button text="OK" var=accepted
+widget 1 3 1 1 rating_scale nodes="Disagree;Neutral;Agree" default=1 var=rating
+# Other widget types: checkbox, image, image_button. Checkbox groups allow one
+# selection; ungrouped checkboxes allow multiple. image/image_button paths are
+# resolved through the file pool. Buttons set var to yes/no; rating_scale stores
+# the zero-based selected node or None; text_input stores the entered text.
+'''
+
     initial_view = 'script'
 
     def reset(self):

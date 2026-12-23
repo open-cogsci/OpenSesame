@@ -26,6 +26,20 @@ class QuestNotInitialized(OSException):
 
 class QuestStaircaseNext(Item):
 
+    reference_doc = '''# Reference for quest_staircase_next (unindented body, without `define`).
+# Call after a response to update the named QUEST staircase and next test value.
+set description "Updates the Quest test value based on a response"
+# Variable containing 1 for correct and 0 for incorrect. Non-numeric values
+# are ignored. Usually this is the `correct` variable from a response item.
+set response_var "correct"
+# Must match the quest_name of an earlier quest_staircase_init item.
+set quest_name "default"
+# The update uses the current global quest_test_value and then writes the next
+# value to that variable and to var_test_value configured during initialization.
+# Place stimulus presentation between init and next so each response is evaluated
+# at the intensity that was actually presented.
+'''
+
     def reset(self):
         self.var.response_var = 'correct'
         self.var.quest_name = 'default'

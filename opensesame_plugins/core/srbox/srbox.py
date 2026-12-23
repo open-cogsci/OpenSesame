@@ -23,6 +23,28 @@ from .libsrbox import LibSrbox
 
 class Srbox(BaseResponseItem):
 
+    reference_doc = '''# Reference for srbox (unindented item body, without `define`).
+# Collects buttons from a serial response box or compatible device.
+set description "Collects input from a serial response box"
+# Milliseconds or infinite.
+set timeout infinite
+# Semicolon-separated allowed button numbers; empty accepts all buttons.
+set allowed_responses "1;2;3;4;5"
+set correct_response "1"
+# yes ignores buttons that were already pressed at response onset.
+set require_state_change no
+# Serial device name, or autodetect. Explicit names avoid autodetect freezes.
+# Examples: /dev/ttyUSB0 or COM4.
+set dev "autodetect"
+# Semicolon-separated light numbers to encode during preparation. For direct
+# light control, use srbox.send() from inline_script on compatible devices.
+set lights "1;3"
+# yes uses keyboard input and requires no serial hardware.
+set _dummy no
+# The first srbox item determines the shared device and dummy mode for
+# subsequent srbox items.
+'''
+
     process_feedback = True
     # Included in the system diagnostics in dummy mode, which uses the
     # keyboard backend and therefore needs a timeout. No serial-port

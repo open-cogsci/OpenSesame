@@ -17,7 +17,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame.misc import snake_case
 from libopensesame.cistr import CIStr
 from libopensesame.oslogging import oslogger
-from libopensesame.exceptions import ItemDoesNotExist
+from libopensesame.exceptions import ItemDoesNotExist, ItemTypeDoesNotExist
 from libopensesame.item_stack import item_stack_singleton
 
 
@@ -118,6 +118,24 @@ class ItemStore:
         item_stack_singleton.push(name, 'prepare')
         self[name].prepare()
         item_stack_singleton.pop()
+
+    def item_class(self, _type):
+        """Returns the class for an item type without creating an item.
+
+        This is the side-effect-free counterpart of the class-loading part of
+        new(): it does not add an item to the store or change the experiment.
+        Loading a plugin class can still import plugin code and register its
+        resources.
+        """
+        if _type in self.experiment.plugin_manager:
+            plugin = self.experiment.plugin_manager[_type]
+            if hasattr(plugin, 'item_class'):
+                return plugin.item_class()
+            raise ItemTypeDoesNotExist(_type)
+        if _type not in self.built_in_types:
+            raise ItemTypeDoesNotExist(_type)
+        item_module = __import__(self.item_module(_type), fromlist=['dummy'])
+        return getattr(item_module, _type)
 
     def new(self, _type, name=None, script=None, allow_rename=True):
         """Creates a new item.

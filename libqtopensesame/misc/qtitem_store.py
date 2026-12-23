@@ -17,6 +17,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from libopensesame.item_store import ItemStore
 from libopensesame.cistr import CIStr
 from libqtopensesame.misc.translate import translation_context
+from libqtopensesame.misc.config import cfg
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import ItemTypeDoesNotExist
 _ = translation_context('qtitem_store', category='core')
@@ -195,6 +196,48 @@ class QtItemStore(ItemStore):
         if _type in self.plugin_manager:
             return self.plugin_manager[_type].supports(self.experiment)
         return True
+
+    def available_item_types(self, check_supported=True):
+        """Returns the item types that can be created in this experiment.
+
+        Core items retain their toolbar order. Plugins follow in their
+        priority order, filtered by mode and the plugin-enabled settings. If
+        check_supported is True, the same support checks as the item menus are
+        applied. It can be disabled during early GUI startup, before the
+        extension manager exists.
+        """
+        item_types = list(self.experiment.core_items)
+        item_types += [
+            plugin.name for plugin in self.plugin_manager.filter(
+                modes=self.main_window.mode)
+            if not (
+                f'plugin_enabled_{plugin.name}' in cfg and
+                not cfg[f'plugin_enabled_{plugin.name}']
+            )
+        ]
+        # Plugin aliases must not result in duplicate entries.
+        return list(dict.fromkeys(
+            item_type for item_type in item_types
+            if not check_supported or self.is_supported(item_type)
+        ))
+
+    def reference_doc(self, _type):
+        """Returns the reference document for an item type, or None.
+
+        The class is loaded without creating an item or changing the item
+        store. This also works for item types that are not used in the current
+        experiment. Availability is deliberately not checked: reference
+        documentation can be useful when an item is unsupported in this mode.
+        """
+        try:
+            item_class = self.item_class(_type)
+        except ItemTypeDoesNotExist:
+            # Deprecated old-style plugins have no class-loading API, but are
+            # still valid item types. They simply have no reference document.
+            if self.valid_type(_type):
+                return None
+            raise
+        return getattr(item_class, 'reference_doc', None)
 
 # Alias for backwards compatibility
 qtitem_store = QtItemStore

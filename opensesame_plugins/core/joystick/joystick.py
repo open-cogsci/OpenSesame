@@ -21,6 +21,23 @@ from openexp.keyboard import Keyboard
 
 class Joystick(BaseResponseItem):
 
+    reference_doc = '''# Reference for joystick (unindented item body, without `define`).
+# Collects a button from a joystick/gamepad, or numeric keys in dummy mode.
+set description "Collects input from a joystick or gamepad"
+# Milliseconds or infinite.
+set timeout infinite
+# Semicolon-separated button numbers; empty accepts the device defaults.
+set allowed_responses "1;2;3"
+# Optional expected button number(s), used to compute `correct`.
+set correct_response "1"
+# Device index when multiple joysticks are connected.
+set _device 0
+# yes uses numeric keyboard input and requires no joystick hardware.
+set _dummy no
+# Responses update response, response_time, correct, acc, and avg_rt.
+# The joystick object also supports axes, balls, and hats through inline_script.
+'''
+
     process_feedback = True
     # Included in the system diagnostics in dummy mode, which uses the
     # keyboard backend and therefore needs a timeout. No joystick hardware is

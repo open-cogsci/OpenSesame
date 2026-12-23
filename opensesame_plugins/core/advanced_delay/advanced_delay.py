@@ -21,6 +21,20 @@ import random
 
 class AdvancedDelay(Item):
 
+    reference_doc = '''# Reference for advanced_delay (unindented item body, without `define`).
+# Waits for a randomly jittered duration in milliseconds.
+set description "A random delay sampled from either a normal or uniform distribution"
+# Mean delay in milliseconds. Must be non-negative.
+set duration 1000
+# Size of the random variation in milliseconds.
+set jitter 200
+# Uniform: duration +/- jitter/2. Std. Dev.: Gaussian with jitter as SD.
+# Negative sampled durations are clamped to 0 and the result is truncated to int.
+# Alternative: "Std. Dev.".
+set jitter_mode "Uniform"
+# The sampled delay is also stored in the global variable delay_<item_name>.
+'''
+
     # Included in the system diagnostics with a short, unjittered delay.
     # See libopensesame.diagnostics.discovery.
     auto_diagnostics = {'duration': 100, 'jitter': 0}

@@ -75,6 +75,11 @@ class QtItem:
     label_align = 'right'
     help_url = None
     lazy_init = True
+    # Reference documentation for tools that edit items. OpenSesame script
+    # examples are unindented item bodies without a `define` line; documents
+    # can also contain explanatory text and API guides. None means that no
+    # document is available. Items and plugins can override this attribute.
+    reference_doc = None
 
     def __init__(self, plugin_file=None):
         """Constructor"""

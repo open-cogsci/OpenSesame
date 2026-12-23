@@ -17,7 +17,6 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy import QtWidgets, QtGui
 from libqtopensesame.misc.translate import translation_context
-from libqtopensesame.misc.config import cfg
 _ = translation_context('tree_append_menu', category='core')
 
 
@@ -191,20 +190,13 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
         if self._new_items_menu is not None:
             return self._new_items_menu
         self._new_items_menu = QtWidgets.QMenu(self)
-        for item_type in self.experiment.core_items + [None] + \
-                [plugin.name for plugin in self.plugin_manager]:
-            # Ignoring disabled extensions
-            cfg_key = f'plugin_enabled_{item_type}'
-            if cfg_key in cfg and not cfg[cfg_key]:
-                continue
-            # Ignoring unsupported items
-            if not self.experiment.items.is_supported(item_type):
-                continue
-            if item_type is None:
+        item_types = self.experiment.items.available_item_types()
+        n_core = sum(item in item_types for item in self.experiment.core_items)
+        for i, item_type in enumerate(item_types):
+            if i == n_core and 0 < i < len(item_types):
                 self._new_items_menu.addSeparator()
-            else:
-                self._new_items_menu.addAction(
-                    AppendNewAction(self, self._new_items_menu, item_type))
+            self._new_items_menu.addAction(
+                AppendNewAction(self, self._new_items_menu, item_type))
         return self._new_items_menu
 
     def event_change_experiment(self): self._new_items_menu = None
