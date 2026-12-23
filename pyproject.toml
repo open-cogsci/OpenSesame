@@ -45,8 +45,7 @@ test = [
     "psychopy",
     "psychopy-visionscience",
     "psychopy-sounddevice",
-    # These extensions are installed from PyPI in test environments. Local
-    # editable checkouts are intentionally only used by uv-venv.sh.
+    # Default extensions
     "opensesame-extension-sigmund",
     "opensesame-extension-osweb",
     "opensesame-plugin-psychopy",
@@ -54,10 +53,8 @@ test = [
 ]
 
 [tool.uv]
-# PsychoPy requires pygame only through its optional legacy extra, which is
-# not used. pygame-ce supplies the pygame module for OpenSesame's legacy and
-# Xpyriment backends. Standard Expyriment avoids the old OpenSesame-specific
-# wheel's stale NumPy<2 constraint.
+# gevent and tables block PsychoPy on some Python versions, and are not
+# necessary. pygame-ce is used as a drop-in replacement for pygame.
 exclude-dependencies = ["pygame", "gevent", "tables"]
 
 [build-system]
