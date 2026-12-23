@@ -20,9 +20,10 @@ from qtpy.QtCore import Qt
 from openexp import resources
 from libqtopensesame.misc.base_component import BaseComponent
 from libqtopensesame.misc.config import cfg
+from libqtopensesame.misc.experiment_settings import get_experiment_settings
 from libqtopensesame.items.experiment import Experiment
 from libopensesame import metadata
-from libopensesame.exceptions import OSException
+from libopensesame.exceptions import OSException, UnexpectedError
 from libopensesame.oslogging import oslogger
 import os
 import sys
@@ -927,6 +928,10 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         """
         Runs the current experiment.
 
+        An extension can override the default JupyterConsole execution by
+        providing a callable through `experiment_run_handler`. If no callable
+        is provided, the experiment is run in JupyterConsole.
+
         Parameters
         ----------
         dummy
@@ -938,11 +943,61 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             experiment.
         """
         self.get_ready()
+        handler = self.extension_manager.provide('experiment_run_handler')
+        if handler is not None:
+            self._run_with_handler(handler, quick=quick)
+            return
         self.enable(False)
         print('\n')
         # The run is asynchronous: the jupyter_console extension enables the
         # GUI again when the experiment has ended (see its _finish_experiment).
         self.extension_manager.fire('run_experiment_in_jupyter', quick=quick)
+
+    def _run_with_handler(self, handler, quick=False):
+        """Runs the current experiment through a synchronous custom handler.
+
+        The handler is called on the GUI thread with the `fullscreen`,
+        `subject_nr`, and `logfile` keyword arguments. It must return None or
+        an OSException. The main window retains responsibility for collecting
+        the run settings, firing the regular run events, and re-enabling the
+        GUI.
+
+        Parameters
+        ----------
+        handler : callable
+            The custom experiment runner.
+        quick : bool, optional
+            Whether to use default settings for the log-file and subject
+            number.
+        """
+        self.enable(False)
+        print('\n')
+        try:
+            settings = get_experiment_settings(self, quick=quick)
+            if settings is None:
+                self.extension_manager.fire('run_experiment_canceled')
+                return
+            self.extension_manager.fire(
+                'run_experiment', fullscreen=settings['fullscreen'])
+            try:
+                ret_val = handler(**settings)
+                if ret_val is not None and not isinstance(ret_val, OSException):
+                    raise TypeError(
+                        'Experiment run handlers must return None or an '
+                        'OSException'
+                    )
+            except OSException as e:
+                ret_val = e
+            except Exception as e:  # noqa: BLE001  (reported to the user)
+                oslogger.error('Experiment run handler failed: %s', e,
+                               exc_info=True)
+                # Construct this inside the except block to retain the
+                # traceback for AfterExperiment.
+                ret_val = UnexpectedError(str(e))
+            self.extension_manager.fire('end_experiment', ret_val=ret_val)
+        finally:
+            # A cancelled or failed handler must not leave the GUI disabled.
+            self.enable(True)
 
     def notify(self, msg, title=None, icon=None, **kwargs):
         self.extension_manager.fire('notify', message=msg, **kwargs)
