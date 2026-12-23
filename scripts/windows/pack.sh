@@ -9,7 +9,8 @@
 #   ./pack.sh --exe      # NSIS installer only
 #   PYTHON_VERSION=3.10 ./pack.sh
 #
-# Requires uv, makensis (NSIS 3), and 7-Zip. Override tool paths with MAKENSIS
+# Requires the exact uv version from scripts/versions.env, makensis (NSIS 3),
+# and 7-Zip. Override tool paths with MAKENSIS
 # and SEVENZIP.
 set -euo pipefail
 

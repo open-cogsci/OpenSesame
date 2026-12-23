@@ -141,48 +141,17 @@ DMG_BACKGROUND = str(RESOURCES_DIR / "instructions.png")
 
 LOCAL_LIB_FOLDER = "/usr/local/lib"
 
-# Try to obtain OpenSesame version from OpenSesame source
-# Use configured Python version path, with fallback to auto-detect.
-os_metadata_file = os.path.join(
-    ENV_PATH, 'lib', f'python{PYTHON_VERSION}', 'site-packages', 'libopensesame', 'metadata.py'
-)
-
-# Auto-detect Python version if needed
-if not os.path.exists(os_metadata_file):
-    # Try to find the correct Python version by scanning lib/python*
-    lib_path = Path(ENV_PATH) / 'lib'
-    try:
-        python_dirs = sorted(
-            [d for d in lib_path.iterdir() if d.is_dir() and d.name.startswith('python')],
-            key=lambda p: p.name,
-            reverse=True
-        )
-    except Exception:
-        python_dirs = []
-    if python_dirs:
-        os_metadata_file = str(python_dirs[0] / 'site-packages' / 'libopensesame' / 'metadata.py')
-
-try:
-    with open(os_metadata_file, 'r') as fp:
-        metadata = fp.read()
-except Exception as e:
-    print(f"Could not read OpenSesame version from metadata: {e}")
-else:
-    version_match = re.search(r"(?<=__version__)\s*=\s*u?'(.*)'", metadata)
-    if version_match:
-        VERSION = version_match.group(1)
-
-    codename_match = re.search(r"(?<=codename)\s*=\s*u?'(.*)'", metadata)
-    if codename_match:
-        codename = codename_match.group(1)
-        LONG_VERSION = f"{VERSION} {codename}"
-    else:
-        LONG_VERSION = VERSION
-
-    # Overwrite name of the DMG file that will be created in OUTPUT_FOLDER
-    DMG_FILE = os_dmg_template.format(VERSION)
-
-    print(f"Creating app for {APP_NAME} {LONG_VERSION}")
+# Read the OpenSesame version from pyproject.toml, independent of git tags,
+# releases, or the legacy metadata.py copy of the version.
+pyproject_file = BUILD_SCRIPTS_DIR.parent.parent / 'pyproject.toml'
+pyproject_text = pyproject_file.read_text(encoding='utf-8')
+version_match = re.search(r'(?m)^version\s*=\s*[\"\']([^\"\']+)', pyproject_text)
+if version_match is None:
+    raise RuntimeError(f'Could not read OpenSesame version from {pyproject_file}')
+VERSION = version_match.group(1)
+LONG_VERSION = VERSION
+DMG_FILE = os_dmg_template.format(VERSION)
+print(f"Creating app for {APP_NAME} {VERSION}")
 
 def extra():
     """Called after copying the environment to perform OpenSesame-specific modifications"""

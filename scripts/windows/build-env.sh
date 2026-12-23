@@ -5,7 +5,9 @@
 #   ./build-env.sh                 # Python 3.14 (default)
 #   PYTHON_VERSION=3.10 ./build-env.sh
 #
-# Requires uv. Produces a self-contained python-build-standalone prefix at
+# Requires the exact uv version from scripts/versions.env. PYTHON_VERSION selects
+# the 3.10 or 3.14 series; versions.env selects the exact maintenance release.
+# Produces a self-contained python-build-standalone prefix at
 # ./env/opensesame-py<tag>, installs the fully pinned target lockfile, installs
 # opensesame-core from the local checkout with --no-deps, and copies the Windows
 # launchers/icons into the environment.
@@ -15,9 +17,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 export OPENSESAME_SRC="${OPENSESAME_SRC:-${REPO_ROOT}}"
 export PYTHON_VERSION="${PYTHON_VERSION:-3.14}"
+# shellcheck disable=SC1091
+source "${REPO_ROOT}/scripts/versions.env"
 
 case "${PYTHON_VERSION}" in
-  3.10|3.14) ;;
+  3.10) EXACT_PYTHON_VERSION="${PYTHON_310_VERSION}" ;;
+  3.14) EXACT_PYTHON_VERSION="${PYTHON_314_VERSION}" ;;
   *)
     echo "Error: PYTHON_VERSION must be 3.10 or 3.14" >&2
     exit 1
@@ -35,18 +40,24 @@ if [[ ! -f "${LOCK}" ]]; then
   exit 1
 fi
 
-command -v uv >/dev/null 2>&1 || {
-  echo "uv not found on PATH — install it: https://docs.astral.sh/uv/" >&2
+UV_BIN="${UV:-uv}"
+command -v "${UV_BIN}" >/dev/null 2>&1 || {
+  echo "uv not found on PATH — install uv ${UV_VERSION}: https://docs.astral.sh/uv/" >&2
   exit 1
 }
+ACTUAL_UV_VERSION="$("${UV_BIN}" --version | awk '{print $2}')"
+if [[ "${ACTUAL_UV_VERSION}" != "${UV_VERSION}" ]]; then
+  echo "Error: builds require uv ${UV_VERSION} (found ${ACTUAL_UV_VERSION})" >&2
+  exit 1
+fi
 
 # uv is a native Windows binary and needs Windows-style paths.
 OPENSESAME_SRC_WIN="$(cygpath -m "${OPENSESAME_SRC}")"
 
 # python-build-standalone is a relocatable prefix (python.exe, Lib/, DLLs/), so
 # copying it gives a conda-env-equivalent layout without conda.
-uv python install "${PYTHON_VERSION}" --install-dir "$(cygpath -m "${SCRIPT_DIR}/.python")"
-PYDIR="$(find "${SCRIPT_DIR}/.python" -maxdepth 1 -type d -name "cpython-${PYTHON_VERSION}.*" | head -1)"
+"${UV_BIN}" python install "${EXACT_PYTHON_VERSION}" --install-dir "$(cygpath -m "${SCRIPT_DIR}/.python")"
+PYDIR="$(find "${SCRIPT_DIR}/.python" -maxdepth 1 -type d -name "cpython-${EXACT_PYTHON_VERSION}-*" | head -1)"
 if [[ -z "${PYDIR}" ]]; then
   echo "Error: could not locate installed CPython under ${SCRIPT_DIR}/.python" >&2
   exit 1
@@ -65,8 +76,8 @@ rm -f "${ENV_DIR}/Lib/EXTERNALLY-MANAGED"
 # (or pull opensesame-core from PyPI) during installation.
 PYEXE="$(cygpath -m "${ENV_DIR}/python.exe")"
 LOCK_WIN="$(cygpath -m "${LOCK}")"
-uv pip install --python "${PYEXE}" --system --no-deps -r "${LOCK_WIN}"
-uv pip install --python "${PYEXE}" --system --no-deps "${OPENSESAME_SRC_WIN}"
+"${UV_BIN}" pip install --python "${PYEXE}" --system --no-deps -r "${LOCK_WIN}"
+"${UV_BIN}" pip install --python "${PYEXE}" --system --no-deps "${OPENSESAME_SRC_WIN}"
 
 # Smoke-test the bundled runtime. Besides catching missing dependencies, this
 # verifies that intentionally excluded packages were not reintroduced.
