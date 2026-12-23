@@ -73,6 +73,7 @@ install() {
     uv pip install --python "$VENV_DIR/bin/python" \
         --excludes <(printf '%s\n' pygame ffpyplayer) \
         "$OPENSESAME_PACKAGE" \
+        opensesame-extension-sigmund \
         opensesame-extension-updater \
         opensesame-extension-osweb \
         opensesame-plugin-psychopy \
