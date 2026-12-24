@@ -17,7 +17,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 from distutils.version import StrictVersion
 import sys
 
-__version__ = '5.0.0a1'
+__version__ = '5.0.0a2'
 strict_version = StrictVersion(__version__)
 # The version without the prerelease (if any): e.g. 3.0.0
 main_version = '.'.join([str(i) for i in strict_version.version])
