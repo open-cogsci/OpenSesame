@@ -74,7 +74,7 @@ jobs:
           pactl set-default-sink ci_sink
           pactl list short sinks
 
-          xvfb-run -a ./run-tests.sh "${{ matrix.python-version }}"
+          xvfb-run -a ./run-tests.sh "${{ matrix.python-version }}" tests/basic
 
       - name: Run tests (macOS)
         if: runner.os == 'macOS'

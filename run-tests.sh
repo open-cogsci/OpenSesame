@@ -19,7 +19,7 @@ fi
 
 pytest_args=("$@")
 if [[ ${#pytest_args[@]} -eq 0 ]]; then
-    pytest_args=(tests/ -q --ignore=tests/gui/)
+    pytest_args=(tests/ -q)
 fi
 
 if [[ ! -f uv.lock ]]; then

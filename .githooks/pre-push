@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Run the full test suite before every push. A non-zero exit status prevents
+# the push. To skip the tests for one push, use `git push --no-verify`.
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+if ! command -v uv >/dev/null 2>&1; then
+    echo 'pre-push: uv is required to run the tests.' >&2
+    echo 'Install uv, or skip this push with `git push --no-verify`.' >&2
+    exit 1
+fi
+
+./run-tests.sh

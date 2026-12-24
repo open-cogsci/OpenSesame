@@ -39,6 +39,19 @@ according to `uv.lock`. Your persistent development `.venv` and any local
 editable dependency checkouts are not used. If `pyproject.toml` changes, run
 `uv lock` and commit the updated lockfile before running the tests.
 
+## Pre-push hook
+
+To run the full suite before every push, enable the versioned Git hooks once
+per clone:
+
+~~~bash
+git config core.hooksPath .githooks
+~~~
+
+The pre-push hook runs `./run-tests.sh` and prevents the push if the tests fail.
+A push can be skipped for one time with `git push --no-verify`, for example
+when making a work-in-progress backup.
+
 To run a single group in the current environment instead:
 
 ~~~bash
