@@ -235,7 +235,7 @@ opensesame-extension-osweb==2.2.9.6
     # via -r scripts/macos/../requirements-common.in
 opensesame-extension-sigmund==2.0.0
     # via -r scripts/macos/../requirements-common.in
-opensesame-extension-updater==0.3.0
+opensesame-extension-updater==0.3.1
     # via -r scripts/macos/../requirements-common.in
 opensesame-eyelink-coregraphics==2.2.592.0
     # via opensesame-plugin-eyelink
