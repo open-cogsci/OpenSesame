@@ -37,7 +37,7 @@ cffi==2.1.1
     #   cryptography
     #   sounddevice
     #   soundfile
-chardet==7.7.0
+chardet==7.8.0
     # via pyqt-code-editor
 charset-normalizer==3.5.3
     # via requests
@@ -61,7 +61,7 @@ datamatrix==1.0.20
     #   qdatamatrix
 debugpy==1.8.23
     # via ipykernel
-decorator==5.3.2
+decorator==4.4.2
     # via
     #   ipython
     #   moviepy
@@ -84,7 +84,7 @@ exceptiongroup==1.3.2
 executing==2.3.0
     # via stack-data
 expyriment==1.0.1
-    # via -r scripts/windows/requirements.in
+    # via -r scripts/windows/../requirements-common.in
 fastapi==0.162.5
     # via sigmund-mcp-relay
 fonttools==4.65.0
@@ -98,6 +98,10 @@ h11==0.16.0
     #   httpcore
     #   httpcore2
     #   uvicorn
+h5py==3.16.0
+    # via
+    #   opensesame-plugin-titta-eyetracking
+    #   titta
 httpcore==1.0.9
     # via httpx
 httpcore2==2.14.0
@@ -139,6 +143,8 @@ jedi==0.20.2
     #   ipython
     #   psychopy
     #   pyqt-code-editor
+jinja2==3.1.6
+    # via opensesame-extension-sigmund
 json-tricks==3.20.0
     # via
     #   datamatrix
@@ -162,8 +168,10 @@ kiwisolver==1.5.1
     # via matplotlib
 markdown==3.10.3
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
+markupsafe==3.0.4
+    # via jinja2
 matplotlib==3.10.9
     # via psychopy
 matplotlib-inline==0.2.2
@@ -184,7 +192,7 @@ meshpy==2026.1.1
     # via psychopy
 mistralai==3.14.0
     # via pyqt-code-editor
-moviepy==2.2.1
+moviepy==1.0.3
     # via
     #   mediadecoder
     #   psychopy
@@ -198,10 +206,11 @@ nest-asyncio2==1.7.4
     # via ipykernel
 numpy==2.2.6
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   contourpy
     #   datamatrix
     #   expyriment
+    #   h5py
     #   imageio
     #   matplotlib
     #   mediadecoder
@@ -217,6 +226,8 @@ numpy==2.2.6
     #   questplus
     #   scipy
     #   soundfile
+    #   titta
+    #   tittapy
     #   xarray
 opencv-python==5.1.0.95
     # via psychopy
@@ -224,14 +235,26 @@ openpyxl==3.1.5
     # via
     #   datamatrix
     #   psychopy
-opensesame-extension-osweb==2.2.9.4
-    # via -r scripts/windows/requirements.in
+opensesame-extension-osweb==2.2.9.6
+    # via -r scripts/windows/../requirements-common.in
+opensesame-extension-sigmund==2.0.0
+    # via -r scripts/windows/../requirements-common.in
 opensesame-extension-updater==0.3.0
-    # via -r scripts/windows/requirements.in
+    # via -r scripts/windows/../requirements-common.in
+opensesame-eyelink-coregraphics==2.2.592.0
+    # via opensesame-plugin-eyelink
+opensesame-plugin-audio-low-latency==14.2.1
+    # via -r scripts/windows/../requirements-common.in
+opensesame-plugin-eyelink==2.2.592.0
+    # via -r scripts/windows/../requirements-common.in
 opensesame-plugin-media-player-mpy==0.2.3
-    # via -r scripts/windows/requirements.in
-opensesame-plugin-psychopy==0.8.0
-    # via -r scripts/windows/requirements.in
+    # via -r scripts/windows/../requirements-common.in
+opensesame-plugin-parallel-port-trigger==5.1.3
+    # via -r scripts/windows/../requirements-common.in
+opensesame-plugin-psychopy==0.8.1
+    # via -r scripts/windows/../requirements-common.in
+opensesame-plugin-titta-eyetracking==7.1.5
+    # via -r scripts/windows/../requirements-common.in
 opentelemetry-api==1.46.2
     # via
     #   fastapi
@@ -252,19 +275,21 @@ packaging==26.4
     #   xarray
 pandas==2.3.3
     # via
+    #   opensesame-plugin-titta-eyetracking
     #   psychopy
+    #   titta
     #   xarray
 parso==0.8.8
     # via jedi
 pathspec==1.1.1
     # via pyqt-code-editor
-pillow==11.3.0
+pillow==12.3.0
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   imageio
     #   matplotlib
-    #   moviepy
     #   opensesame-core
+    #   opensesame-plugin-titta-eyetracking
     #   psychopy
 pip==26.3.1
     # via
@@ -285,11 +310,11 @@ psutil==7.2.2
     #   psychopy
     #   pyqt-code-editor
 psychopy==2026.2.5
-    # via -r scripts/windows/requirements.in
+    # via -r scripts/windows/../requirements-common.in
 psychopy-sounddevice==0.0.1
-    # via -r scripts/windows/requirements.in
+    # via -r scripts/windows/../requirements-common.in
 psychopy-visionscience==0.0.10
-    # via -r scripts/windows/requirements.in
+    # via -r scripts/windows/../requirements-common.in
 psychtoolbox==3.0.22.2
     # via psychopy
 pure-eval==0.2.4
@@ -307,7 +332,7 @@ pydantic==2.14.4
 pydantic-core==2.50.5
     # via pydantic
 pygame-ce==2.5.8
-    # via -r scripts/windows/requirements.in
+    # via -r scripts/windows/../requirements-common.in
 pyglet==1.4.11
     # via psychopy
 pygments==2.21.1
@@ -328,8 +353,9 @@ pypiwin32==223
     # via psychopy
 pyqt-code-editor==2.0.0
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
+    #   opensesame-extension-sigmund
     #   opensesame-extension-updater
 pyqt6==6.12.2
     # via
@@ -346,7 +372,7 @@ pyqt6-sip==13.13.2
     #   pyqt6-webengine
 pyqt6-webengine==6.140.1
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
 pyqt6-webengine-qt6==6.140.1
     # via pyqt6-webengine
@@ -363,22 +389,20 @@ python-dateutil==3.0.0
     #   mistralai
     #   pandas
 python-dotenv==1.2.4
-    # via
-    #   moviepy
-    #   uvicorn
+    # via uvicorn
 python-fileinspector==1.0.2
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
 python-multipart==0.0.32
     # via mcp
 python-pseudorandom==0.3.2
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
 python-qnotifications==2.0.6
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
 python-vlc==3.0.21203
     # via psychopy
@@ -390,7 +414,7 @@ pywin32==312
     #   pypiwin32
 pyyaml==6.0.5
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
     #   psychopy
     #   uvicorn
@@ -401,7 +425,7 @@ pyzmq==27.3.0
     #   psychopy
 qdatamatrix==0.1.35
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
 qtawesome==1.4.2
     # via
@@ -423,6 +447,7 @@ referencing==0.37.0
     #   jsonschema-specifications
 requests==2.34.2
     # via
+    #   moviepy
     #   psychopy
     #   requests-toolbelt
 requests-toolbelt==1.0.0
@@ -440,11 +465,11 @@ scipy==1.15.3
     #   questplus
 setuptools==84.2.1
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
     #   zope-event
     #   zope-interface
-sigmund-mcp-relay==0.4.2
+sigmund-mcp-relay==0.4.4
     # via pyqt-code-editor
 six==1.17.0
     # via
@@ -452,6 +477,7 @@ six==1.17.0
     #   python-dateutil
 sounddevice==0.5.6
     # via
+    #   opensesame-plugin-audio-low-latency
     #   psychopy
     #   psychopy-sounddevice
 soundfile==0.14.0
@@ -460,6 +486,10 @@ soundfile==0.14.0
     #   psychopy-sounddevice
 soupsieve==2.10
     # via beautifulsoup4
+sr-research-pylink==2.2.596.0
+    # via
+    #   opensesame-eyelink-coregraphics
+    #   opensesame-plugin-eyelink
 sse-starlette==3.5.1
     # via mcp
 stack-data==0.6.3
@@ -469,6 +499,10 @@ starlette==1.7.0
     #   fastapi
     #   mcp
     #   sse-starlette
+titta==2.2.2
+    # via opensesame-plugin-titta-eyetracking
+tittapy==2.1.0
+    # via titta
 tomlkit==0.15.3
     # via datamatrix
 tornado==6.5.10
@@ -476,7 +510,9 @@ tornado==6.5.10
     #   ipykernel
     #   jupyter-client
 tqdm==4.70.2
-    # via proglog
+    # via
+    #   moviepy
+    #   proglog
 traitlets==5.16.1
     # via
     #   ipykernel
@@ -551,10 +587,13 @@ wcwidth==0.9.6
     #   prompt-toolkit
 webcolors==25.10.0
     # via
-    #   -r scripts/windows/requirements.in
+    #   -r scripts/windows/../requirements-common.in
     #   opensesame-core
+websocket-client==1.9.2
+    # via titta
 websockets==16.1.1
     # via
+    #   opensesame-extension-sigmund
     #   psychopy
     #   sigmund-mcp-relay
     #   uvicorn
