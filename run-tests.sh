@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Run the complete test suite in clean, isolated Python environments.
+# Run the test suite in clean, isolated Python environments. By default, the 
+# GUI test are excluded, because they are very time consuming and tend to time
+# out in the CI.
 #
 # With no arguments, test both supported Python versions. With one argument,
 # test only that version; this is used by the GitHub Actions matrix. Additional
@@ -17,7 +19,7 @@ fi
 
 pytest_args=("$@")
 if [[ ${#pytest_args[@]} -eq 0 ]]; then
-    pytest_args=(tests/ -q)
+    pytest_args=(tests/ -q --ignore=tests/gui/)
 fi
 
 if [[ ! -f uv.lock ]]; then

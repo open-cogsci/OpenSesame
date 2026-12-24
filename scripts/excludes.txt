@@ -1,0 +1,5 @@
+pygame
+ffpyplayer
+gevent
+tables
+pywinhook

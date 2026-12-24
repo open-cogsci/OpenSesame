@@ -1,0 +1,3 @@
+-r ../requirements-common.in
+
+# Windows-specific additions can go here.

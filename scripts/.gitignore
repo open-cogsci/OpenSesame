@@ -1,0 +1,9 @@
+# Binary-build environments and output
+*/.python/
+*/env/
+*/dist/
+windows/build.nsi
+
+# Python cache files
+__pycache__/
+*.pyc
