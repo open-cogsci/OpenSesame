@@ -80,6 +80,16 @@ Installation instructions and documentation are available on the documentation w
 - <https://github.com/smathot/osdoc>
 
 
+## Windows packages
+
+Windows packages based on Python 3.10 and 3.14 are available under releases.
+
+
+## Mac OS packages
+
+Mac OS packages for ARM (Apple silicon) and Intel based on Python 3.10 and 3.14 are available under releases.
+
+
 ### Linux installer
 
 The easiest way to install OpenSesame on Linux is to download and run the installer script. This will create a Virtual Environment, pip install OpenSesame and all dependencies into this environment, and add a Desktop file to your system to easily start Sigmund Analyst. To upgrade, simply run the script again.
@@ -92,14 +102,4 @@ Currently, the Linux installer is tested on Ubuntu 26.04.
 sudo snap install astral-uv --classic
 # Then download and run the installation script
 bash <(curl -L https://github.com/open-cogsci/OpenSesame/raw/refs/heads/osgood/linux-installer.sh) --install
-```
-
-### macOS installer (Apple Silicon and Intel)
-
-On macOS, the pre-built `.dmg` package is currently only available for Intel Macs. Apple Silicon users can install OpenSesame natively from PyPI by downloading and running the macOS installer script. This creates a Virtual Environment, pip installs OpenSesame and its dependencies, and adds an `OpenSesame.app` launcher to `~/Applications`.
-
-Currently, using the macOS installer is only recommended if the `.dmg` doesn't work on your system.
-
-```sh
-bash <(curl -L https://github.com/open-cogsci/OpenSesame/raw/refs/heads/osgood/macos-installer.sh) --install
 ```

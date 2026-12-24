@@ -1,29 +1,3 @@
-# OpenSesame 5.0 binary-build requirements (input for `uv pip compile`).
-# This mirrors linux-installer.sh. opensesame-core itself is installed from
-# the local checkout with --no-deps, so its pyproject.toml dependencies are
-# also listed explicitly below and frozen into the generated lockfile.
+-r ../requirements-common.in
 
-# Extensions, plugins, and experiment backends
-opensesame-extension-updater
-opensesame-extension-osweb
-opensesame-plugin-psychopy
-opensesame-plugin-media_player_mpy
-pygame-ce
-expyriment
-psychopy
-psychopy-visionscience
-psychopy-sounddevice
-
-# opensesame-core dependencies (see pyproject.toml)
-pyqt6-webengine
-numpy
-pyqt-code-editor>=2.0.0
-setuptools
-qdatamatrix>=0.1.34
-python-pseudorandom>=0.3.2
-python-qnotifications>=2.0.6
-python-fileinspector>=1.0.2
-PyYAML
-webcolors
-pillow
-markdown
+# macOS-specific additions can go here.
