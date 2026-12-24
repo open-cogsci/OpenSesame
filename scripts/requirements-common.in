@@ -35,4 +35,3 @@ opensesame-plugin-media_player_mpy
 opensesame-plugin-titta-eyetracking ; python_version == "3.10"
 opensesame-plugin-eyelink
 opensesame-plugin-parallel-port-trigger
-opensesame-plugin-audio-low-latency

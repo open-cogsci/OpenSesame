@@ -239,8 +239,6 @@ opensesame-extension-updater==0.3.1
     # via -r scripts/macos/../requirements-common.in
 opensesame-eyelink-coregraphics==2.2.592.0
     # via opensesame-plugin-eyelink
-opensesame-plugin-audio-low-latency==14.2.1
-    # via -r scripts/macos/../requirements-common.in
 opensesame-plugin-eyelink==2.2.592.0
     # via -r scripts/macos/../requirements-common.in
 opensesame-plugin-media-player-mpy==0.2.3
@@ -637,7 +635,6 @@ six==1.17.0
     #   python-dateutil
 sounddevice==0.5.6
     # via
-    #   opensesame-plugin-audio-low-latency
     #   psychopy
     #   psychopy-sounddevice
 soundfile==0.14.0
