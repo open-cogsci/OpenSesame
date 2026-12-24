@@ -36,7 +36,6 @@ from pyqt_code_editor import watchdog, settings
 from pyqt_code_editor.worker import manager
 _ = translation_context('qtopensesame', category='core')
 oslogger.start('gui')
-settings.set_font_family()  # detect best font
 
 SAVE_FILE_FILTER = 'OpenSesame files (*.osexp)'
 OPEN_FILE_FILTER = (
@@ -72,6 +71,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             )
         else:
             QtWidgets.QMainWindow.__init__(self, parent)
+        settings.set_font_family()  # detect best font
         self._locale = None
         self.app = app
         self.first_show = True
