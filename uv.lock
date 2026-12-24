@@ -2841,7 +2841,7 @@ wheels = [
 
 [[package]]
 name = "opensesame-core"
-version = "5.0.0a1"
+version = "5.0.0a2"
 source = { editable = "." }
 dependencies = [
     { name = "markdown", version = "3.10.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
