@@ -695,7 +695,14 @@ class QtItem:
         return False
 
     def auto_edit_widget(self):
-        """Updates the GUI controls based on the auto-widgets."""
+        """Updates the GUI controls based on the auto-widgets.
+
+        Items that need to adjust control states, for example to disable a
+        control based on the value of another control, should override this
+        method, call ``super().auto_edit_widget()`` first, and then adjust the
+        control states. The automatic update may enable controls when their
+        values can be represented in the GUI.
+        """
         for var, edit in self.auto_line_edit.items():
             if isinstance(var, int):
                 continue

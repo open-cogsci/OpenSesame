@@ -149,6 +149,10 @@ class QtFormMultipleChoice(FormMultipleChoice, QtAutoPlugin):
         self.custom_interactions()
         return True
 
+    def auto_edit_widget(self):
+        super().auto_edit_widget()
+        self.custom_interactions()
+
     def custom_interactions(self):
         """
         The advance_immediately option is not applicable if multiple items can
