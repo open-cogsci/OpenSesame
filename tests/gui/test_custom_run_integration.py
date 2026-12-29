@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import unittest
 from unittest.mock import patch
 
@@ -27,7 +28,6 @@ RUN_SETTINGS = {
 
 
 class check_experiment_run_handler(unittest.TestCase):
-
     """Tests custom execution against the real offscreen main window."""
 
     def test_osweb_handler_bypasses_jupyter_console(self):
@@ -43,29 +43,32 @@ class check_experiment_run_handler(unittest.TestCase):
 
         # Use the real provider registration and provider method. Only the
         # browser launcher itself is replaced, so no HTML or browser is needed.
-        with patch.object(
-                osweb, 'event_osweb_run', return_value=error) as handler, \
-                patch.object(manager, 'fire', wraps=manager.fire) as fire, \
-                patch(
-                    'libqtopensesame.qtopensesame.get_experiment_settings',
-                    return_value=RUN_SETTINGS,
-                ):
-            self.assertEqual(
-                manager.provide('experiment_run_handler'), handler)
+        with (
+            patch.object(osweb, 'event_osweb_run', return_value=error) as handler,
+            patch.object(manager, 'fire', wraps=manager.fire) as fire,
+            patch(
+                'libqtopensesame.qtopensesame.get_experiment_settings',
+                return_value=RUN_SETTINGS,
+            ),
+        ):
+            self.assertEqual(manager.provide('experiment_run_handler'), handler)
             self.win.run_experiment(quick=True)
 
         handler.assert_called_once_with(**RUN_SETTINGS)
         self.assertEqual(dock.tab_widget.count(), tab_count)
         self.assertIsNone(jupyter._experiment_tab)
-        self.assertFalse(any(
-            call.args == ('run_experiment_in_jupyter',)
-            for call in fire.call_args_list
-        ))
-        self.assertTrue(any(
-            call.args == ('end_experiment',)
-            and call.kwargs == {'ret_val': error}
-            for call in fire.call_args_list
-        ))
+        self.assertFalse(
+            any(
+                call.args == ('run_experiment_in_jupyter',)
+                for call in fire.call_args_list
+            )
+        )
+        self.assertTrue(
+            any(
+                call.args == ('end_experiment',) and call.kwargs == {'ret_val': error}
+                for call in fire.call_args_list
+            )
+        )
         # The synchronous handler must not leave the real GUI disabled.
         self.assertTrue(self.win.centralWidget().isEnabled())
         self.assertFalse(self.win.block_close_event)
@@ -79,7 +82,8 @@ class check_experiment_run_handler(unittest.TestCase):
         # decline the default experiment, allowing the normal event dispatch.
         try:
             with patch.object(
-                    jupyter, 'event_run_experiment_in_jupyter') as run_jupyter:
+                jupyter, 'event_run_experiment_in_jupyter'
+            ) as run_jupyter:
                 self.win.run_experiment(quick=True)
             run_jupyter.assert_called_once_with(quick=True)
         finally:

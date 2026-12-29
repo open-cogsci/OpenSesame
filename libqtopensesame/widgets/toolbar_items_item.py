@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc import drag_and_drop
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('toolbar_items_item', category='core')
 
 
 class ToolbarItemsItem(BaseSubcomponent, QtWidgets.QLabel):
-
     """A draggable toolbar icon."""
+
     def __init__(self, parent, item, pixmap=None):
         """Constructor.
 
@@ -44,8 +46,12 @@ class ToolbarItemsItem(BaseSubcomponent, QtWidgets.QLabel):
         else:
             self.pixmap = pixmap
         # self.setMargin(6)
-        self.setToolTip(_("Drag this <b>%s</b> item to the intended location in the overview area or into the item list of a sequence tab")
-                        % self.item)
+        self.setToolTip(
+            _(
+                'Drag this <b>%s</b> item to the intended location in the overview area or into the item list of a sequence tab'
+            )
+            % self.item
+        )
         self.setCursor(QtGui.QCursor(QtCore.Qt.OpenHandCursor))
         self.setPixmap(self.pixmap)
 
@@ -63,11 +69,7 @@ class ToolbarItemsItem(BaseSubcomponent, QtWidgets.QLabel):
         data = {
             'type': 'item-snippet',
             'main-item-name': name,
-            'items': [{
-                'item-type': self.item,
-                'item-name': name,
-                'script': ''
-            }]
+            'items': [{'item-type': self.item, 'item-name': name, 'script': ''}],
         }
         self.item_toolbar.collapse()
         drag_and_drop.send(self, data)

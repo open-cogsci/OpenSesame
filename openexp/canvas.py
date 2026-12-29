@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp import backend
 from libopensesame.oslogging import oslogger
 import tempfile
@@ -77,7 +78,7 @@ def clean_up(verbose=False):
     """
     global temp_files
     if verbose:
-        oslogger.debug("cleaning up temporary pool folders")
+        oslogger.debug('cleaning up temporary pool folders')
     for path in temp_files:
         if verbose:
             oslogger.debug("removing '%s'" % path)
@@ -104,6 +105,7 @@ def gabor_file(*arglist, **kwdict):
     A path to the image file.
     """
     from openexp._canvas import canvas as _canvas
+
     fd, fname = tempfile.mkstemp(suffix='.png')
     temp_files.append(fname)
     im = _canvas._gabor(*arglist, **kwdict)
@@ -128,6 +130,7 @@ def noise_file(*arglist, **kwdict):
     A path to the image file.
     """
     from openexp._canvas import canvas as _canvas
+
     fd, fname = tempfile.mkstemp(suffix='.png')
     temp_files.append(fname)
     im = _canvas._noise_patch(*arglist, **kwdict)

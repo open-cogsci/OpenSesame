@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from qtpy.QtWidgets import QSizePolicy, QTabWidget, QVBoxLayout, QWidget
 import ast
@@ -23,13 +24,14 @@ from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.misc.translate import translation_context
 from pyqt_code_editor.code_editors import create_editor
 from pyqt_code_editor.environment_manager import environment_manager
+
 _ = translation_context('inline_script', category='item')
 
 
 # This import prefix helps Jedi know about the Python workspace API. It also
 # tells ruff to ignore certain errors, such as imports not at the top (E402)
 # which do not make sense in the context of OpenSesame.
-IMPORT_PREFIX = '''# ruff: noqa: E402
+IMPORT_PREFIX = """# ruff: noqa: E402
 # ruff: noqa: F401
 from libopensesame.python_workspace_api import (
     # Core factory functions
@@ -77,12 +79,13 @@ acc: float = None  # type: ignore
 correct: bool = None  # type: ignore
 response: str = None  # type: ignore
 response_time: float = None  # type: ignore
-'''
+"""
 
 
 class InlineScript(InlineScriptRuntime, QtItem):
     """The inline_script GUI controls"""
-    reference_doc = '''# Instructions for Python in inline_script items in OpenSesame
+
+    reference_doc = """# Instructions for Python in inline_script items in OpenSesame
 
 - Stimulus preparation should be done in Prepare phase. Stimulus presentation, response collection, etc. should be done in Run phase. The Prepare and Run phase are tabs in the `inline_script` GUI item. When providing scripts to the user, use the START_PREPARE_PHASE and START_RUN_PHASE comments to clearly indicate what goes where.
 - Canvas, Keyboard, FixDot, Rect, Circle, xy_random, responses, clock, etc. are always available and do not need to be imported.
@@ -427,8 +430,8 @@ response_time = t1 - t0
 correct = 1 if key == correct_response else 0  # Assumes correct_response exists.
 responses.add(response=key, correct=correct, response_time=response_time)
 # END_RUN_PHASE
-'''
-    
+"""
+
     description = _('Executes Python code')
     help_url = 'manual/python/about'
     language = 'python'
@@ -447,58 +450,53 @@ responses.add(response=key, correct=correct, response_time=response_time)
         self.var._run = sr
         self._var_cache = None
         super().apply_edit_changes()
-        
+
     def _prepare_modified(self, editor, modified):
-        self._tab_widget.setTabText(
-            0, ('* ' if modified else '') + _('Prepare'))
-        
+        self._tab_widget.setTabText(0, ('* ' if modified else '') + _('Prepare'))
+
     def _run_modified(self, editor, modified):
-        self._tab_widget.setTabText(
-            1, ('* ' if modified else '') + _('Run'))
+        self._tab_widget.setTabText(1, ('* ' if modified else '') + _('Run'))
 
     def set_focus(self):
         self._tab_widget.setFocus()
 
     def init_edit_widget(self):
         super().init_edit_widget(stretch=False)
-        
+
         # Create tab widget manually since pyqt_code_editor doesn't provide one
         self._tab_widget = QTabWidget()
-        self._tab_widget.setSizePolicy(
-            QSizePolicy.Expanding,
-            QSizePolicy.Expanding
-        )
+        self._tab_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self._tab_widget.setTabsClosable(False)
         self._tab_widget.currentChanged.connect(self.update_script_prefix)
-        
+
         # Create prepare phase editor
         prepare_container = QWidget()
         prepare_layout = QVBoxLayout(prepare_container)
         prepare_layout.setContentsMargins(0, 0, 0, 0)
-        self._prepare_editor = create_editor(language=self.language,
-                                             parent=prepare_container)
+        self._prepare_editor = create_editor(
+            language=self.language, parent=prepare_container
+        )
         self._prepare_editor.modification_changed.connect(self._prepare_modified)
         prepare_layout.addWidget(self._prepare_editor)
-        
+
         # Create run phase editor
         run_container = QWidget()
         run_layout = QVBoxLayout(run_container)
         run_layout.setContentsMargins(0, 0, 0, 0)
-        self._run_editor = create_editor(language=self.language,
-                                         parent=run_container)
+        self._run_editor = create_editor(language=self.language, parent=run_container)
         self._run_editor.modification_changed.connect(self._run_modified)
         run_layout.addWidget(self._run_editor)
-        
+
         # Add tabs
         self._tab_widget.addTab(prepare_container, _('Prepare'))
         self._tab_widget.addTab(run_container, _('Run'))
-        
+
         # Set up focus out events
         self._run_editor.lost_focus.connect(self._editor_focus_out)
         self._prepare_editor.lost_focus.connect(self._editor_focus_out)
-        
+
         self.edit_vbox.addWidget(self._tab_widget)
-        
+
         # Set initial tab
         if not self.var._run and self.var._prepare:
             self._tab_widget.setCurrentIndex(0)
@@ -518,7 +516,7 @@ responses.add(response=key, correct=correct, response_time=response_time)
         if self.container_widget is None:
             return
         self.apply_edit_changes()
-        
+
     def update_script_prefix(self):
         """Determines the prefix for the inline script. This consists of a set of
         manually crafted import statements and object definitions as specified
@@ -531,28 +529,28 @@ responses.add(response=key, correct=correct, response_time=response_time)
             # For inline_scripts, we simply include the scripts
             if item.item_type == 'inline_script':
                 if item != self or index == 1:
-                    scripts.append(f'''
+                    scripts.append(f"""
 # START_PREPARE_PHASE (item: {item.name})
 {item.var._prepare}
 # END_PREPARE_PHASE (item: {item.name})
-''')        
+""")
                 if item != self or index == 0:
-                    scripts.append(f'''
+                    scripts.append(f"""
 # START_RUN_PHASE (item: {item.name})
 {item.var._run}
 # END_RUN_PHASE (item: {item.name})
-''')
+""")
             # For loop items, we include directions to ignore the variables
             # offered by that item
             else:
-                scripts.append(
-                    f'# Variables defined in {item.name}')
+                scripts.append(f'# Variables defined in {item.name}')
                 for colname, value in item.var_info():
                     scripts.append(
-                        f'{colname}: {(value).__class__.__name__} = None  # type: ignore')
+                        f'{colname}: {(value).__class__.__name__} = None  # type: ignore'
+                    )
         environment_manager.prefix = '\n'.join(scripts)
         print(environment_manager.prefix)
-        
+
     def open_tab(self, select_in_tree=True, **kwargs):
         super().open_tab(select_in_tree=select_in_tree, **kwargs)
         if 'phase' not in kwargs:
@@ -569,38 +567,42 @@ responses.add(response=key, correct=correct, response_time=response_time)
             cursor.movePosition(cursor.Down, cursor.MoveAnchor, line - 1)
             edit.setTextCursor(cursor)
             edit.centerCursor()
-            
+
     def show_tab(self):
         self.update_script_prefix()
         super().show_tab()
 
     def var_info(self):
         if self._var_cache is None:
-            script = self.var.get('_prepare', _eval=False, default='') + \
-                self.var.get('_run', _eval=False, default='')
-            self._var_cache = [
-                (key, None) for key in self._extract_assignments(script)]
+            script = self.var.get('_prepare', _eval=False, default='') + self.var.get(
+                '_run', _eval=False, default=''
+            )
+            self._var_cache = [(key, None) for key in self._extract_assignments(script)]
         return super().var_info() + self._var_cache
-    
+
     @staticmethod
     def _extract_assignments(script):
         """Extracts variables that are assigned in the script.
-        
+
         Parameters
         ----------
         script: str
-        
+
         Returns
         -------
         list
             A list of extracted variable names
         """
+
         def inner(body, only_globals=False):
             assignments = []
             for element in body:
                 if isinstance(element, ast.Attribute):
-                    assignments += [target.attr for target in element.targets
-                                    if element.value == 'var']
+                    assignments += [
+                        target.attr
+                        for target in element.targets
+                        if element.value == 'var'
+                    ]
                 elif isinstance(element, ast.Assign) and not only_globals:
                     for target in element.targets:
                         if isinstance(target, ast.Attribute):
@@ -613,10 +615,10 @@ responses.add(response=key, correct=correct, response_time=response_time)
                     assignments += element.names
                 elif hasattr(element, 'body'):
                     assignments += inner(
-                        element.body,
-                        only_globals=isinstance(element, ast.FunctionDef))
+                        element.body, only_globals=isinstance(element, ast.FunctionDef)
+                    )
             return assignments
-        
+
         try:
             return inner(ast.parse(script).body)
         except Exception as e:

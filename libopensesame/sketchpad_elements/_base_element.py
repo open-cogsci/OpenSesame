@@ -14,14 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.misc import snake_case
-from libopensesame.exceptions import InvalidSketchpadElementScript, \
-    ConditionalExpressionError
+from libopensesame.exceptions import (
+    InvalidSketchpadElementScript,
+    ConditionalExpressionError,
+)
 
 
 class BaseElement:
     """A base class from which all sketchpad elements are derived."""
-    
+
     def __init__(self, sketchpad, string, defaults=[]):
         """Constructor.
 
@@ -35,11 +38,7 @@ class BaseElement:
             A list with (name, default_value) tuples for all keywords.
         """
         self._type = snake_case(self.__class__.__name__)
-        self.defaults = defaults + [
-            ('z_index', 0),
-            ('show_if', 'always'),
-            ('name', '')
-        ]
+        self.defaults = defaults + [('z_index', 0), ('show_if', 'always'), ('name', '')]
         self.sketchpad = sketchpad
         self.var = self.sketchpad.var
         self.from_string(string)
@@ -53,19 +52,24 @@ class BaseElement:
         return p['name']
 
     @property
-    def canvas(self): return self.sketchpad.canvas
+    def canvas(self):
+        return self.sketchpad.canvas
 
     @property
-    def pool(self): return self.sketchpad.experiment.pool
+    def pool(self):
+        return self.sketchpad.experiment.pool
 
     @property
-    def name(self): return self.sketchpad.name
+    def name(self):
+        return self.sketchpad.name
 
     @property
-    def syntax(self): return self.sketchpad.syntax
+    def syntax(self):
+        return self.sketchpad.syntax
 
     @property
-    def experiment(self): return self.sketchpad.experiment
+    def experiment(self):
+        return self.sketchpad.experiment
 
     @property
     def z_index(self):
@@ -92,8 +96,7 @@ class BaseElement:
         """
         cmd, arglist, kwdict = self.syntax.parse_cmd(s)
         if cmd != 'draw' or len(arglist) == 0 or arglist[0] != self._type:
-            raise InvalidSketchpadElementScript(
-                f'Invalid script: "{s}"')
+            raise InvalidSketchpadElementScript(f'Invalid script: "{s}"')
         # First load the default values
         self.properties = {}
         for var, val in self.defaults:
@@ -111,7 +114,8 @@ class BaseElement:
             if val is None:
                 raise InvalidSketchpadElementScript(
                     f'Required keyword {var} has not been specified in '
-                    f'sketchpad element {self._type}')
+                    f'sketchpad element {self._type}'
+                )
         # Check if no non-existing keywords have been specified
         for var in self.properties.keys():
             valid = False
@@ -122,7 +126,8 @@ class BaseElement:
             if not valid:
                 raise InvalidSketchpadElementScript(
                     f'The keyword {var} is not applicable to '
-                    f'sketchpad element {self._type}')
+                    f'sketchpad element {self._type}'
+                )
 
     def valid_keyword(self, keyword):
         """Checks whether a particular keyword is valid for this element.
@@ -178,10 +183,11 @@ class BaseElement:
         unicode
             A string representation.
         """
-        return self.syntax.create_cmd('draw', [self._type],
-                                      {var: val for var, val in self.properties.items()
-                                       if var != 'name' or val}
-                                      )
+        return self.syntax.create_cmd(
+            'draw',
+            [self._type],
+            {var: val for var, val in self.properties.items() if var != 'name' or val},
+        )
 
     def eval_properties(self):
         """Evaluates all properties.
@@ -191,15 +197,16 @@ class BaseElement:
         A new property dictionary.
         """
         properties = {}
-        xc = self.var.width/2
-        yc = self.var.height/2
+        xc = self.var.width / 2
+        yc = self.var.height / 2
         for var, val in self.properties.items():
             if var == 'text':
                 round_float = True
             else:
                 round_float = False
             val = self.sketchpad.syntax.auto_type(
-                self.sketchpad.syntax.eval_text(val, round_float=round_float))
+                self.sketchpad.syntax.eval_text(val, round_float=round_float)
+            )
             properties[var] = val
         return properties
 
@@ -213,13 +220,13 @@ class BaseElement:
             A bool indicating whether the element should be shown.
         """
         self.experiment.python_workspace['self'] = self.sketchpad
-        bytecode = self.experiment.syntax.compile_cond(
-            self.properties['show_if'])
+        bytecode = self.experiment.syntax.compile_cond(self.properties['show_if'])
         try:
             return self.experiment.python_workspace._eval(bytecode)
         except Exception as e:
             raise ConditionalExpressionError(
-                'Error while evaluating show-if expression')
+                'Error while evaluating show-if expression'
+            )
 
 
 # Alias for backwards compatibility

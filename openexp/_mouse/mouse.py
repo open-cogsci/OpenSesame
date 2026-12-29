@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp.backend import Backend, configurable
 from libopensesame.exceptions import InvalidValue
 import warnings
@@ -23,9 +24,9 @@ class Mouse(Backend):
     """The `Mouse` class is used to collect mouse input. You generally create a
     `Mouse` object with the `Mouse()` factory function, as described in the
     section [Creating a Mouse](#creating-a-mouse).
-    
+
     __Example__
-    
+
     ~~~ .python
     # Draw a 'fixation-dot mouse cursor' until a button is clicked
     my_mouse = Mouse()
@@ -39,54 +40,54 @@ class Mouse(Backend):
         my_canvas.fixdot(x, y)
         my_canvas.show()
     ~~~
-    
+
     [TOC]
-    
+
     ## Things to know
-    
+
     ### Creating a Mouse
-    
+
     You generally create a `Mouse` with the `Mouse()` factory function:
-    
+
     ~~~ .python
     my_mouse = Mouse()
     ~~~
-    
+
     Optionally, you can pass [Response keywords](#response-keywords) to `Mouse()`
     to set the default behavior:
-    
+
     ~~~ .python
     my_mouse = Mouse(timeout=2000)
     ~~~
-    
+
     ### Coordinates
-    
+
     - When *Uniform coordinates* is set to 'yes', coordinates are relative to the
       center of the display. That is, (0,0) is the center. This is the default as
       of OpenSesame 3.0.0.
     - When *Uniform coordinates* is set to 'no', coordinates are relative to the
       top-left of the display. That is, (0,0) is the top-left. This was the default
       in OpenSesame 2.9.X and earlier.
-    
+
     ### Button numbers
-    
+
     Mouse buttons are numbered as follows:
-    
+
     1. Left button
     2. Middle button
     3. Right button
     4. Scroll up
     5. Scroll down
-    
+
     ### Touch screens
-    
+
     When working with a touch screen, a touch is registered as button 1
     (left button).
-    
+
     ### Response keywords
-    
+
     Functions that accept `**resp_args` take the following keyword arguments:
-    
+
     - `timeout` specifies a timeout value in milliseconds, or is set to `None` to
       disable the timeout.
     - `buttonlist` specifies a list of buttons that are accepted, or is set to
@@ -94,17 +95,17 @@ class Mouse(Backend):
     - `visible` indicates whether the mouse cursor becomes visible when a click is
       collected (`True` or `False`). To immediately change cursor visibility, use
       `Mouse.show_cursor()`.
-    
+
     ~~~ .python
     # Get a left or right button press with a timeout of 3000 ms
     my_mouse = Mouse()
     button, time = my_mouse.get_click(buttonlist=[1,3], timeout=3000)
     ~~~
-    
+
     Response keywords only affect the current operation (except when passed to
     `Mouse()` when creating the object). To change the behavior for all subsequent
     operations, set the response properties directly:
-    
+
     ~~~ .python
     # Get two left or right presses with a 5000 ms timeout
     my_mouse = Mouse()
@@ -113,9 +114,9 @@ class Mouse(Backend):
     button1, time1 = my_mouse.get_click()
     button2, time2 = my_mouse.get_click()
     ~~~
-    
+
     Or pass the response keywords to `Mouse()` when creating the object:
-    
+
     ~~~ .python
     # Get two left or right presses with a 5000 ms timeout
     my_mouse = Mouse(buttonlist=[1,3], timeout=5000)
@@ -123,6 +124,7 @@ class Mouse(Backend):
     button2, time2 = my_mouse.get_click()
     ~~~
     """
+
     def __init__(self, experiment, **resp_args):
         """Constructor to create a new `Mouse` object. You do not generally
         call this constructor directly, but use the `Mouse()` function,
@@ -144,11 +146,14 @@ class Mouse(Backend):
         """
         self.experiment = experiment
         self._cursor_shown = False
-        Backend.__init__(self, configurables={
-            'timeout': self.assert_numeric_or_None,
-            'buttonlist': self.assert_list_or_None,
-            'visible': self.assert_bool,
-        }, **resp_args
+        Backend.__init__(
+            self,
+            configurables={
+                'timeout': self.assert_numeric_or_None,
+                'buttonlist': self.assert_list_or_None,
+                'visible': self.assert_bool,
+            },
+            **resp_args,
         )
 
     def set_config(self, **cfg):
@@ -156,20 +161,17 @@ class Mouse(Backend):
         # Add synonyms to buttonlist
         if 'buttonlist' in cfg and isinstance(cfg['buttonlist'], list):
             try:
-                cfg['buttonlist'] = \
-                    [int(button) for button in cfg['buttonlist']]
+                cfg['buttonlist'] = [int(button) for button in cfg['buttonlist']]
             except:
-                raise InvalidValue(f'buttonlist must be a list of numbers or '
-                                   f'None, not {cfg["buttonlist"]}')
+                raise InvalidValue(
+                    f'buttonlist must be a list of numbers or '
+                    f'None, not {cfg["buttonlist"]}'
+                )
         Backend.set_config(self, **cfg)
 
     def default_config(self):
 
-        return {
-            'timeout': None,
-            'buttonlist': None,
-            'visible': False
-        }
+        return {'timeout': None, 'buttonlist': None, 'visible': False}
 
     def show_cursor(self, show=True):
         """Immediately changes the visibility of the mouse cursor.
@@ -179,9 +181,9 @@ class Mouse(Backend):
         keyword, which
         changes the visibility during response collection,
         that is, while
-        `mouse.get_click()` is called. Calling 
+        `mouse.get_click()` is called. Calling
         `show_cursor()` will not
-        implicitly change the value of `visible`, 
+        implicitly change the value of `visible`,
         which can lead to the
         somewhat unintuitive behavior that the cursor
         is hidden as soon as
@@ -341,11 +343,11 @@ class Mouse(Backend):
             A list of synonyms.
         """
         button_map = [
-            (1, "left_button"),
-            (2, "middle_button"),
-            (3, "right_button"),
-            (4, "scroll_up"),
-            (5, "scroll_down")
+            (1, 'left_button'),
+            (2, 'middle_button'),
+            (3, 'right_button'),
+            (4, 'scroll_up'),
+            (5, 'scroll_down'),
         ]
         for bm in button_map:
             if button in bm:

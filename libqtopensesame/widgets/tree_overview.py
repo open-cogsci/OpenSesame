@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtGui, QtCore, QtWidgets
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.misc import drag_and_drop
@@ -29,11 +30,11 @@ from libopensesame.oslogging import oslogger
 from libopensesame.sequence import Sequence
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.widgets.tree_item_item import TreeItemItem
+
 _ = translation_context('tree_overview', category='core')
 
 
 class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
-
     """The tree widget that is used for the overview area.
 
     The overview area shows the full structure of the experiment. A subclass,
@@ -48,6 +49,7 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
       to it with the keyboard, or dropping an item onto it) opens the item's
       tab. In a sequence tree, it does not, because the tab is already open.
     """
+
     structure_change = QtCore.Signal()
     text_change = QtCore.Signal()
 
@@ -58,7 +60,7 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         QtCore.Qt.Key_PageDown,
         QtCore.Qt.Key_Home,
         QtCore.Qt.Key_End,
-        QtCore.Qt.Key_Return
+        QtCore.Qt.Key_Return,
     ]
 
     def __init__(self, parent):
@@ -86,19 +88,16 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             self.append_button = TreeAppendButton(self)
         Shortcut(self, cfg.shortcut_context_menu, self.show_context_menu)
         Shortcut(self, cfg.shortcut_rename, self.start_rename)
-        Shortcut(self, cfg.shortcut_copy_clipboard_unlinked,
-                 self.copy_item_unlinked)
-        Shortcut(self, cfg.shortcut_copy_clipboard_linked,
-                 self.copy_item_linked)
+        Shortcut(self, cfg.shortcut_copy_clipboard_unlinked, self.copy_item_unlinked)
+        Shortcut(self, cfg.shortcut_copy_clipboard_linked, self.copy_item_linked)
         Shortcut(self, cfg.shortcut_paste_clipboard, self.paste_item)
         Shortcut(self, cfg.shortcut_delete, self.delete_item)
-        Shortcut(self, cfg.shortcut_permanently_delete,
-                 self.permanently_delete_item)
+        Shortcut(self, cfg.shortcut_permanently_delete, self.permanently_delete_item)
         self.drop_indicator = None
-        self.drop_indicator_pen = QtGui.QPen(QtGui.QBrush(
-            QtGui.QColor('#73d216')), 2, QtCore.Qt.SolidLine)
-        self.set_supported_drop_types(['item-snippet', 'item-existing',
-                                       'url-local'])
+        self.drop_indicator_pen = QtGui.QPen(
+            QtGui.QBrush(QtGui.QColor('#73d216')), 2, QtCore.Qt.SolidLine
+        )
+        self.set_supported_drop_types(['item-snippet', 'item-existing', 'url-local'])
 
     # --- Hooks that distinguish the overview area from a sequence tree ---
 
@@ -141,6 +140,7 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         TreeBaseItem
             Every item in the tree, including nested children.
         """
+
         def _walk(item):
             yield item
             for i in range(item.childCount()):
@@ -257,11 +257,11 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         target_treeitem = self.currentItem()
         if target_treeitem is not None:
             target_treeitem.copy_linked()
-            
+
     def copy_item_shallow(self):
         """Copies the currently selected treeitem to the clipboard (if
         supported by the treeitem) as a shallow copy.
-        """        
+        """
         target_treeitem = self.currentItem()
         if target_treeitem is not None:
             target_treeitem.copy_shallow()
@@ -299,8 +299,9 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             The name to select.
         """
         self.clearSelection()
-        l = self.findItems(name,
-                           QtCore.Qt.MatchFixedString | QtCore.Qt.MatchRecursive, 0)
+        l = self.findItems(
+            name, QtCore.Qt.MatchFixedString | QtCore.Qt.MatchRecursive, 0
+        )
         if len(l) == 0:
             return
         for _l in l:
@@ -322,8 +323,7 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             if hasattr(treeitem, 'name'):
                 from_name = treeitem.name
                 with self.experiment.suppress_rebuild():
-                    to_name = self.experiment.items.rename(
-                        from_name, treeitem.text(0))
+                    to_name = self.experiment.items.rename(from_name, treeitem.text(0))
                 if to_name is None:
                     self.itemChanged.disconnect()
                     treeitem.setText(0, from_name)
@@ -442,10 +442,10 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             A mouse event.
         """
         if (
-                e.buttons() & QtCore.Qt.LeftButton and
-                getattr(self, '_pending_drag_data', None) is not None and
-                (e.pos() - self._press_pos).manhattanLength() >=
-                QtWidgets.QApplication.startDragDistance()
+            e.buttons() & QtCore.Qt.LeftButton
+            and getattr(self, '_pending_drag_data', None) is not None
+            and (e.pos() - self._press_pos).manhattanLength()
+            >= QtWidgets.QApplication.startDragDistance()
         ):
             data, self._pending_drag_data = self._pending_drag_data, None
             drag_and_drop.send(self, data)
@@ -543,7 +543,8 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             A list of TreeBaseItem objects.
         """
         return [
-            item for item in self._iter_all_items()
+            item
+            for item in self._iter_all_items()
             if getattr(item, 'name', None) == name
         ]
 
@@ -603,31 +604,45 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             return 'target not droppable'
         # Only accept existing-item drops (moves and linked copies) from this
         # application
-        if data['type'] == 'item-existing' and \
-                data['application-id'] != self.main_window._id():
+        if (
+            data['type'] == 'item-existing'
+            and data['application-id'] != self.main_window._id()
+        ):
             self.notify(
-                _('Cannot copy linked copies between windows. '
-                  'Use unlinked copy instead.'))
+                _(
+                    'Cannot copy linked copies between windows. '
+                    'Use unlinked copy instead.'
+                )
+            )
             return 'from different instance'
         # A linked copy of a non-existent item cannot be made. This can occur
         # if the user copies an item, permanently deletes it, and then pastes
         # the linked copy.
-        if data['type'] == 'item-existing' and \
-                data['item-name'] not in self.experiment.items:
+        if (
+            data['type'] == 'item-existing'
+            and data['item-name'] not in self.experiment.items
+        ):
             self.notify(
-                _('Cannot create linked copy of "%s". Has '
-                  'the item been permanently deleted?') % data['item-name'])
+                _(
+                    'Cannot create linked copy of "%s". Has '
+                    'the item been permanently deleted?'
+                )
+                % data['item-name']
+            )
             return 'item does not exist'
         # Don't drop on the same position that the dragged item was dragged
         # from. The position is identified by its ancestry, which is unique
         # for each position in the tree, also for linked copies.
-        if data.get('ancestry') is not None and \
-                data['ancestry'] == target_treeitem.ancestry()[1]:
+        if (
+            data.get('ancestry') is not None
+            and data['ancestry'] == target_treeitem.ancestry()[1]
+        ):
             return 'dropping on self'
         # Check for recursion when dropping structure items (sequences and
         # loops) into or after another item.
-        if data.get('structure-item', False) and \
-                self._drop_creates_recursion(data, target_treeitem):
+        if data.get('structure-item', False) and self._drop_creates_recursion(
+            data, target_treeitem
+        ):
             return 'recursion prevented'
         return None
 
@@ -653,13 +668,17 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         item_name = data['item-name']
         for linked_target_treeitem in self._find_treeitem(target_treeitem.name):
             _name, target_ancestry = linked_target_treeitem.ancestry()
-            if target_ancestry.startswith('%s:' % item_name) or \
-                    '.%s:' % item_name in target_ancestry:
+            if (
+                target_ancestry.startswith('%s:' % item_name)
+                or '.%s:' % item_name in target_ancestry
+            ):
                 return True
         # If the dropped item is in the unused items bin, then the target may
         # not be one of its children.
-        return item_name in self.unused_items() and \
-            target_treeitem.name in self.experiment.items[item_name].children()
+        return (
+            item_name in self.unused_items()
+            and target_treeitem.name in self.experiment.items[item_name].children()
+        )
 
     def _drop_is_unused_bin(self, target_treeitem):
         """Determines whether the target is the unused-items bin or an item in
@@ -702,8 +721,7 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             return False
         parent_item_name, index = self.parent_from_ancestry(data['ancestry'])
         if parent_item_name not in self.experiment.items:
-            oslogger.debug(
-                'Don\'t know how to remove item from %s' % parent_item_name)
+            oslogger.debug("Don't know how to remove item from %s" % parent_item_name)
             return False
         parent_item = self.experiment.items[parent_item_name]
         self._drop_remove(data)
@@ -750,16 +768,21 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         # The experiment starting point and top-level items are always
         # inserted into directly; a choice is only offered for structure items
         # that are not the starting point.
-        if target_treeitem.parent() is None or \
-                target_item.name == self.experiment.var.start:
+        if (
+            target_treeitem.parent() is None
+            or target_item.name == self.experiment.var.start
+        ):
             return 'into'
         if not isinstance(target_item, QtStructureItem):
             return 'after'
         self.main_window.set_busy(False)
-        resp = PopupMenu(self, [
-            (0, _('Insert into %s') % target_item.name, 'go-next'),
-            (1, _('Insert after %s') % target_item.name, 'go-down')
-        ]).show()
+        resp = PopupMenu(
+            self,
+            [
+                (0, _('Insert into %s') % target_item.name, 'go-next'),
+                (1, _('Insert after %s') % target_item.name, 'go-down'),
+            ],
+        ).show()
         return {0: 'into', 1: 'after'}.get(resp)
 
     def _drop_parent(self, target_item, target_treeitem):
@@ -861,8 +884,7 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         """
         self.main_window.set_busy(True)
         try:
-            target_treeitem = self._drop_target_treeitem(
-                data, e, target_treeitem)
+            target_treeitem = self._drop_target_treeitem(data, e, target_treeitem)
             reason = self._drop_rejection(data, target_treeitem)
             if reason is not None:
                 oslogger.debug('Drop ignored: %s' % reason)
@@ -874,15 +896,17 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             # are therefore rejected, so that the drop is not silently
             # ignored.
             if self._drop_is_unused_bin(target_treeitem):
-                deleted = data['type'] == 'item-existing' and data['move'] \
+                deleted = (
+                    data['type'] == 'item-existing'
+                    and data['move']
                     and self._drop_delete(data)
+                )
                 self._set_drop_event(e, deleted)
                 self.structure_change.emit()
                 return deleted
             target_item_name = str(target_treeitem.text(0))
             if target_item_name not in self.experiment.items:
-                oslogger.debug(
-                    'Drop ignored: unknown target %s' % target_item_name)
+                oslogger.debug('Drop ignored: unknown target %s' % target_item_name)
                 self._set_drop_event(e, False)
                 self.structure_change.emit()
                 return False
@@ -896,8 +920,9 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             # Get the item to be inserted. For unlinked copies, this creates
             # new items, which are removed again if the drop fails.
             item, new_item_names = self._drop_item(data)
-            self._drop_insert(data, mode, item, target_item, target_treeitem,
-                              new_item_names)
+            self._drop_insert(
+                data, mode, item, target_item, target_treeitem, new_item_names
+            )
             self._set_drop_event(e, True)
             self.structure_change.emit()
             if self.opens_tabs_on_interaction:
@@ -907,8 +932,9 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
             self.main_window.set_busy(False)
             self.end_drag()
 
-    def _drop_insert(self, data, mode, item, target_item, target_treeitem,
-                     new_item_names):
+    def _drop_insert(
+        self, data, mode, item, target_item, target_treeitem, new_item_names
+    ):
         """Inserts an item into the experiment at the position indicated by
         the drop mode. A moved item is first detached from its current parent;
         if the insertion then fails, it is put back and any newly created
@@ -939,12 +965,13 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
                 target_item.insert_child_item(item.name)
             else:
                 parent_item, target_name = self._drop_parent(
-                    target_item, target_treeitem)
+                    target_item, target_treeitem
+                )
                 if parent_item is None:
                     raise ValueError('no parent sequence for target')
                 parent_item.insert_child_item(
-                    item.name,
-                    index=self._drop_index(parent_item, target_name))
+                    item.name, index=self._drop_index(parent_item, target_name)
+                )
         except Exception:
             if is_move:
                 self._drop_restore(data)
@@ -964,12 +991,12 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         """
         parent_item_name, index = self.parent_from_ancestry(data['ancestry'])
         if parent_item_name not in self.experiment.items:
-            oslogger.debug(
-                'Don\'t know how to remove item from %s' % parent_item_name)
+            oslogger.debug("Don't know how to remove item from %s" % parent_item_name)
             return
         with self.experiment.suppress_rebuild():
             self.experiment.items[parent_item_name].remove_child_item(
-                data['item-name'], index)
+                data['item-name'], index
+            )
 
     def _drop_restore(self, data):
         """Puts an item back into its original position, after a failed move.
@@ -982,7 +1009,8 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         parent_item_name, index = self.parent_from_ancestry(data['ancestry'])
         if parent_item_name in self.experiment.items:
             self.experiment.items[parent_item_name].insert_child_item(
-                data['item-name'], index)
+                data['item-name'], index
+            )
             self.experiment.build_item_tree()
 
     # --- Backwards-compatible wrappers ---------------------------------------
@@ -1056,8 +1084,7 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         """
         for item_dict in data['items']:
             if not self.experiment.items.valid_type(item_dict['item-type']):
-                raise TypeError(
-                    _('Unknown item type: %s') % item_dict['item-type'])
+                raise TypeError(_('Unknown item type: %s') % item_dict['item-type'])
         rename = []
         new_items = []
         main_item = None
@@ -1068,17 +1095,18 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         # taken. In that case, we remember all the renamings and inform all
         # newly created items of this at the very end.
         for item_dict in data['items']:
-            item = self.experiment.items.new(item_dict['item-type'],
-                                             item_dict['item-name'],
-                                             item_dict['script'])
+            item = self.experiment.items.new(
+                item_dict['item-type'], item_dict['item-name'], item_dict['script']
+            )
             if item_dict['item-name'] == data['main-item-name']:
                 main_item = item
             # If the item didn't get the suggested name
             if item.name != item_dict['item-name']:
                 rename.append((item_dict['item-name'], item.name))
             new_items.append(item)
-            self.extension_manager.fire('new_item', name=item.name,
-                                        _type=item.item_type)
+            self.extension_manager.fire(
+                'new_item', name=item.name, _type=item.item_type
+            )
         # Inform all newly created items of any renames that occurred
         for old_name, new_name in rename:
             for item in new_items:
@@ -1174,14 +1202,16 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         index = self.indexFromItem(target)
         rect = self.visualRect(index)
         if target.name == '__unused__' or (
-                target.item.name in self.experiment.items.used() and
-                isinstance(target.item, QtStructureItem) and
-                target.item.name != self.experiment.var.start and
-                target.parent() is not None):
+            target.item.name in self.experiment.items.used()
+            and isinstance(target.item, QtStructureItem)
+            and target.item.name != self.experiment.var.start
+            and target.parent() is not None
+        ):
             self.drop_indicator = rect
         else:
-            self.drop_indicator = QtCore.QRect(rect.left(), rect.bottom(),
-                                               rect.width(), 0)
+            self.drop_indicator = QtCore.QRect(
+                rect.left(), rect.bottom(), rect.width(), 0
+            )
         self.viewport().update()
 
     def paintEvent(self, e):
@@ -1196,8 +1226,9 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         if self.drop_indicator is not None:
             painter.setPen(self.drop_indicator_pen)
             if self.drop_indicator.height() == 0:
-                painter.drawLine(self.drop_indicator.topLeft(),
-                                 self.drop_indicator.topRight())
+                painter.drawLine(
+                    self.drop_indicator.topLeft(), self.drop_indicator.topRight()
+                )
             else:
                 painter.drawRect(self.drop_indicator)
 
@@ -1269,7 +1300,9 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
         """
         return self.main_window.ui.itemtree.recursive_children(
             self.main_window.ui.itemtree.topLevelItem(
-                self.main_window.ui.itemtree.topLevelItemCount()-1))
+                self.main_window.ui.itemtree.topLevelItemCount() - 1
+            )
+        )
 
     def rename(self, from_name, to_name):
         """Renames an item.
@@ -1317,8 +1350,10 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
     def start_rename(self):
         """Edits the item name."""
         target_treeitem = self.currentItem()
-        if target_treeitem is not None \
-                and target_treeitem.flags() & QtCore.Qt.ItemIsEditable:
+        if (
+            target_treeitem is not None
+            and target_treeitem.flags() & QtCore.Qt.ItemIsEditable
+        ):
             self.editItem(target_treeitem, 0)
 
     def setup(self, main_window):
@@ -1346,7 +1381,6 @@ class TreeOverview(BaseSubcomponent, BaseDraggable, QtWidgets.QTreeWidget):
 
 
 class SequenceTree(TreeOverview):
-
     """The tree widget that is shown inside the tab of a sequence item. Shows
     run-if statements in a second column, which can be edited, and has a
     button for appending items."""

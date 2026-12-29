@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import pygame
 from openexp._canvas import canvas
 from openexp._canvas._gabor.gabor import Gabor
@@ -22,7 +23,6 @@ from expyriment.stimuli._visual import Visual
 
 
 class Xpyriment(XpyrimentElement, Gabor):
-
     def prepare(self):
 
         im = canvas._gabor(
@@ -34,7 +34,7 @@ class Xpyriment(XpyrimentElement, Gabor):
             self.phase,
             self.col1,
             self.col2,
-            self.bgmode
+            self.bgmode,
         )
         surface = pygame.image.fromstring(im.tobytes(), im.size, 'RGB')
         self._stim = Visual(position=self.to_xy(self.x, self.y))

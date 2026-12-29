@@ -14,12 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Image(BaseElement):
-
     """An image element for the sketchpad."""
+
     def __init__(self, sketchpad, string):
         """Constructor.
 
@@ -47,24 +48,28 @@ class Image(BaseElement):
             _file = self.pool[properties['file']]
         except:
             _file = ''
-        return self.canvas.image(_file,
-                                 center=properties['center'] == 1,
-                                 x=properties['x'],
-                                 y=properties['y'],
-                                 scale=properties['scale'],
-                                 rotation=properties['rotation']
-                                 )
+        return self.canvas.image(
+            _file,
+            center=properties['center'] == 1,
+            x=properties['x'],
+            y=properties['y'],
+            scale=properties['scale'],
+            rotation=properties['rotation'],
+        )
 
     def to_string(self):
         """See base_element."""
         # For backwards compatibility we don't include the rotation keyword if
         # it is left on 0 (i.e. no rotation). This is necessary for sketchpads
         # to be parse-able in 3.1.X.
-        return self.syntax.create_cmd('draw', [self._type],
+        return self.syntax.create_cmd(
+            'draw',
+            [self._type],
             {
-                var: val for var, val in self.properties.items()
+                var: val
+                for var, val in self.properties.items()
                 if var not in ('name', 'rotation') or val
-            }
+            },
         )
 
 

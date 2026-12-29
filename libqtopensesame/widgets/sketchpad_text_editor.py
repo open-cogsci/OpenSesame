@@ -14,8 +14,10 @@ General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('sketchpad', category='item')
 
 # The opacity of the editor background (0-255). The background is translucent,
@@ -32,7 +34,6 @@ PAD = 2
 
 
 class SketchpadTextEditor(QtWidgets.QTextEdit):
-
     """An in-place editor for textline elements.
 
     The editor is a QTextEdit that is shown as a child of the graphics-view
@@ -160,8 +161,11 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             size = props.get('font_size')
             if isinstance(size, int) and size > 0:
                 font.setPixelSize(max(1, int(round(size * self._zoom()))))
-            weight = QtGui.QFont.Bold if props.get('font_bold') in (
-                'yes', True) else QtGui.QFont.Normal
+            weight = (
+                QtGui.QFont.Bold
+                if props.get('font_bold') in ('yes', True)
+                else QtGui.QFont.Normal
+            )
             font.setWeight(weight)
             font.setItalic(props.get('font_italic') in ('yes', True))
         except Exception:
@@ -200,10 +204,22 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
             'background-color: rgba(%d, %d, %d, %d);'
             'selection-color: rgba(%d, %d, %d, 255);'
             'selection-background-color: rgba(%d, %d, %d, %d);}'
-            % (color.red(), color.green(), color.blue(),
-               bg.red(), bg.green(), bg.blue(), BACKGROUND_ALPHA,
-               color.red(), color.green(), color.blue(),
-               color.red(), color.green(), color.blue(), HIGHLIGHT_ALPHA)
+            % (
+                color.red(),
+                color.green(),
+                color.blue(),
+                bg.red(),
+                bg.green(),
+                bg.blue(),
+                BACKGROUND_ALPHA,
+                color.red(),
+                color.green(),
+                color.blue(),
+                color.red(),
+                color.green(),
+                color.blue(),
+                HIGHLIGHT_ALPHA,
+            )
         )
 
     @staticmethod
@@ -222,10 +238,14 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         """
         # Perceived brightness (luma). Dark text gets a white background,
         # light text a black one.
-        luma = 0.299 * text_color.red() + 0.587 * text_color.green() + \
-            0.114 * text_color.blue()
-        return QtGui.QColor(255, 255, 255) if luma < DARK_LUMA \
-            else QtGui.QColor(0, 0, 0)
+        luma = (
+            0.299 * text_color.red()
+            + 0.587 * text_color.green()
+            + 0.114 * text_color.blue()
+        )
+        return (
+            QtGui.QColor(255, 255, 255) if luma < DARK_LUMA else QtGui.QColor(0, 0, 0)
+        )
 
     def _text_color(self):
         """Returns the text color of the element.
@@ -279,7 +299,7 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         """Returns the zoom factor of the view."""
         transform = self.editor._view.transform()
         zoom = transform.m11()
-        return zoom if zoom > 0 else 1.
+        return zoom if zoom > 0 else 1.0
 
     def _anchor(self):
         """Returns the anchor position of the editor in scene coordinates, and
@@ -343,15 +363,18 @@ class SketchpadTextEditor(QtWidgets.QTextEdit):
         else:
             left = anchor.x() - PAD
             top = anchor.y() - PAD
-        self.setGeometry(QtCore.QRect(
-            int(round(left)), int(round(top)),
-            int(round(width)), int(round(height))
-        ))
+        self.setGeometry(
+            QtCore.QRect(
+                int(round(left)), int(round(top)), int(round(width)), int(round(height))
+            )
+        )
 
     def keyPressEvent(self, event):
         """Enter commits, Shift+Enter inserts a newline, Escape cancels."""
-        if event.key() in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter) and \
-                not event.modifiers() & QtCore.Qt.ShiftModifier:
+        if (
+            event.key() in (QtCore.Qt.Key_Return, QtCore.Qt.Key_Enter)
+            and not event.modifiers() & QtCore.Qt.ShiftModifier
+        ):
             self.stop(commit=True)
             event.accept()
             return

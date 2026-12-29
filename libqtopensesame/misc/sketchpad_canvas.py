@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 from openexp._color.color import Color
 from openexp._canvas._richtext.richtext import RichText
@@ -23,12 +24,13 @@ from libqtopensesame.widgets.sketchpad_editor import SketchpadEditor
 from libqtopensesame.misc.config import cfg
 from qtpy import QtWidgets, QtGui, QtCore
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('sketchpad', category='item')
 
 
 class QtCanvas(Canvas, Coordinates):
-
     """A dummy Canvas that can be passed to the RichText element."""
+
     def __init__(self, experiment):
 
         Canvas.__init__(self, experiment)
@@ -36,10 +38,10 @@ class QtCanvas(Canvas, Coordinates):
 
 
 class QtRichText(RichText):
-
     """Disables the pyqt initialization in the RichText element, because it
     is not necessary in the context of the GUI.
     """
+
     def _init_pyqt(self, exp):
 
         pass
@@ -50,7 +52,6 @@ class QtRichText(RichText):
 
 
 class SketchpadCanvas(QtWidgets.QGraphicsScene):
-
     """A partial implementation of a canvas, so that sketchpad elements can
     draw to the canvas just as in runtime.
 
@@ -59,6 +60,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
     canvas itself only draws the background and grid, and implements the
     canvas API that the elements use to draw themselves.
     """
+
     def __init__(self, sketchpad):
         """constructor.
 
@@ -172,8 +174,11 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """
         if not os.path.exists(fname):
             self.notify(
-                _('Image name "%s" is unknown or variably defined, using fallback image')
-                % fname)
+                _(
+                    'Image name "%s" is unknown or variably defined, using fallback image'
+                )
+                % fname
+            )
             return self.sketchpad.theme.qpixmap('dialog-question')
         return QtGui.QPixmap(fname)
 
@@ -203,7 +208,8 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """
         if type(penwidth) not in (int, float):
             self.notify(
-                _('Penwidth "%s" is unknown or variably defined, using 1') % penwidth)
+                _('Penwidth "%s" is unknown or variably defined, using 1') % penwidth
+            )
             return 1
         return penwidth
 
@@ -215,10 +221,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         An float scale.
         """
         if not isinstance(scale, (int, float)):
-            self.notify(
-                _('Scale "%s" is unknown or variably defined, using 1')
-                % scale
-            )
+            self.notify(_('Scale "%s" is unknown or variably defined, using 1') % scale)
             return 1
         return scale
 
@@ -233,8 +236,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
             return 0
         if not isinstance(rotation, (int, float)):
             self.notify(
-                _('Rotation "%s" is unknown or variably defined, using 0')
-                % rotation
+                _('Rotation "%s" is unknown or variably defined, using 0') % rotation
             )
             return 0
         return rotation
@@ -265,8 +267,8 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         scale = self._scale(scale)
         if center:
             r = i.boundingRect()
-            x -= r.width() * scale/2
-            y -= r.height() * scale/2
+            x -= r.width() * scale / 2
+            y -= r.height() * scale / 2
         return QtCore.QPoint(x, y)
 
     def _color(self, _color):
@@ -283,7 +285,8 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         except:
             self.notify(
                 _('Color "%s" is unknown or variably defined, using placeholder color')
-                % _color)
+                % _color
+            )
             return QtGui.QColor(self.placeholder_color)
         return QtGui.QColor(hexcolor)
 
@@ -296,8 +299,8 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """
         if isinstance(fill, str):
             self.notify(
-                _('Fill "%s" is unknown or variably defined, assuming filled')
-                % fill)
+                _('Fill "%s" is unknown or variably defined, assuming filled') % fill
+            )
             return True
         return bool(fill)
 
@@ -310,8 +313,11 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """
         if type(x) not in (int, float):
             self.notify(
-                _('X coordinate "%s" is unknown or variably defined, using display center')
-                % x)
+                _(
+                    'X coordinate "%s" is unknown or variably defined, using display center'
+                )
+                % x
+            )
             return 0
         return x
 
@@ -324,8 +330,11 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """
         if type(y) not in (int, float):
             self.notify(
-                _('Y coordinate "%s" is unknown or variably defined, using display center')
-                % y)
+                _(
+                    'Y coordinate "%s" is unknown or variably defined, using display center'
+                )
+                % y
+            )
             return 0
         return y
 
@@ -337,8 +346,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         A radius.
         """
         if type(r) not in (int, float):
-            self.notify(
-                _('Radius "%s" is unknown or variably defined, using 50') % r)
+            self.notify(_('Radius "%s" is unknown or variably defined, using 50') % r)
             return 50
         return r
 
@@ -351,9 +359,9 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """
         if type(r) not in (int, float):
             self.notify(
-                _('Proportion "%s" is unknown or variably defined, using .5')
-                % r)
-            return .5
+                _('Proportion "%s" is unknown or variably defined, using .5') % r
+            )
+            return 0.5
         return r
 
     def _w(self, x):
@@ -364,8 +372,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         A width.
         """
         if type(x) not in (int, float):
-            self.notify(
-                _('Width "%s" is unknown or variably defined, using 100') % x)
+            self.notify(_('Width "%s" is unknown or variably defined, using 100') % x)
             return 100
         return x
 
@@ -377,8 +384,7 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         A height.
         """
         if type(y) not in (int, float):
-            self.notify(
-                _('Height "%s" is unknown or variably defined, using 100') % y)
+            self.notify(_('Height "%s" is unknown or variably defined, using 100') % y)
             return 100
         return y
 
@@ -390,8 +396,9 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         A font size.
         """
         if not isinstance(font_size, int) or font_size < 0:
-            self.notify(_('Font size "%s" is invalid or variably defined, using 18')
-                        % font_size)
+            self.notify(
+                _('Font size "%s" is invalid or variably defined, using 18') % font_size
+            )
             return 18
         return font_size
 
@@ -399,29 +406,38 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """Draws the background and the grid."""
         xc = int(self.xcenter())
         yc = int(self.ycenter())
-        w = 2*xc
-        h = 2*yc
-        painter.fillRect(QtCore.QRect(-xc, -yc, w, h), self._color(
-            self.background_color))
-        painter.setPen(self._pen(cfg.sketchpad_grid_color,
-                                 cfg.sketchpad_grid_thickness_thin,
-                                 cfg.sketchpad_grid_opacity))
+        w = 2 * xc
+        h = 2 * yc
+        painter.fillRect(
+            QtCore.QRect(-xc, -yc, w, h), self._color(self.background_color)
+        )
+        painter.setPen(
+            self._pen(
+                cfg.sketchpad_grid_color,
+                cfg.sketchpad_grid_thickness_thin,
+                cfg.sketchpad_grid_opacity,
+            )
+        )
         painter.drawRect(QtCore.QRect(-xc, -yc, w, h))
         # Draw all lines except for the center ones, because they should be
         # thicker
         if self.grid > 1:
-            for x in range(0, xc+1, self.grid):
+            for x in range(0, xc + 1, self.grid):
                 painter.drawLine(x, -yc, x, yc)
-            for x in range(-self.grid, -xc-1, -self.grid):
+            for x in range(-self.grid, -xc - 1, -self.grid):
                 painter.drawLine(x, -yc, x, yc)
-            for y in range(0, yc+1, self.grid):
+            for y in range(0, yc + 1, self.grid):
                 painter.drawLine(-xc, y, xc, y)
-            for y in range(-self.grid, -yc-1, -self.grid):
+            for y in range(-self.grid, -yc - 1, -self.grid):
                 painter.drawLine(-xc, y, xc, y)
         # Draw thicker central lines
-        painter.setPen(self._pen(cfg.sketchpad_grid_color,
-                                 cfg.sketchpad_grid_thickness_thick,
-                                 cfg.sketchpad_grid_opacity))
+        painter.setPen(
+            self._pen(
+                cfg.sketchpad_grid_color,
+                cfg.sketchpad_grid_thickness_thick,
+                cfg.sketchpad_grid_opacity,
+            )
+        )
         painter.drawLine(-xc, 0, xc, 0)
         painter.drawLine(0, -yc, 0, yc)
 
@@ -433,14 +449,12 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         return self.sketchpad.var.get('height') // 2
 
-    def text(self, text, center=True, x=None, y=None, max_width=None,
-             **properties):
+    def text(self, text, center=True, x=None, y=None, max_width=None, **properties):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         if 'color' in properties:
             properties['color'] = self._color(properties['color']).name()
         if 'font_size' in properties:
-            properties['font_size'] = self._font_size(
-                properties['font_size'])
+            properties['font_size'] = self._font_size(properties['font_size'])
         x = self._x(x)
         y = self._x(y)
         # We set the color backend to a dummy value. This avoids PyGame from
@@ -456,8 +470,11 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         t = QtRichText(
             QtCanvas(self.sketchpad.experiment),
             text,
-            x=x, y=y, center=center, max_width=max_width,
-            **properties
+            x=x,
+            y=y,
+            center=center,
+            max_width=max_width,
+            **properties,
         )
         # Restore the color backend so that we don't change the experiment
         if color_backend is None:
@@ -467,8 +484,9 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         im = t._to_pil()
         qim = QtGui.QImage(
             im.tobytes('raw', 'BGRA'),
-            im.size[0], im.size[1],
-            QtGui.QImage.Format_ARGB32
+            im.size[0],
+            im.size[1],
+            QtGui.QImage.Format_ARGB32,
         )
         pixmap = QtGui.QPixmap.fromImage(qim)
         i = self.addPixmap(pixmap)
@@ -483,22 +501,40 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
 
     def line(self, sx, sy, ex, ey, color=None, penwidth=None, add=True):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
-        i = QtWidgets.QGraphicsLineItem(self._x(sx), self._y(sy), self._x(ex),
-                                        self._y(ey))
+        i = QtWidgets.QGraphicsLineItem(
+            self._x(sx), self._y(sy), self._x(ex), self._y(ey)
+        )
         i.setPen(self._pen(color, penwidth))
         if add:
             self.addItem(i)
         return i
 
-    def arrow(self, sx, sy, ex, ey, body_length=0.8, body_width=.5,
-              head_width=30, color=None, fill=False, penwidth=None, add=True):
+    def arrow(
+        self,
+        sx,
+        sy,
+        ex,
+        ey,
+        body_length=0.8,
+        body_width=0.5,
+        head_width=30,
+        color=None,
+        fill=False,
+        penwidth=None,
+        add=True,
+    ):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         from openexp._canvas._arrow.arrow import Arrow
 
-        shape = Arrow._shape(self._x(sx), self._y(sy), self._x(ex),
-                             self._y(ey), body_length=self._p(body_length),
-                             body_width=self._p(body_width),
-                             head_width=self._w(head_width))
+        shape = Arrow._shape(
+            self._x(sx),
+            self._y(sy),
+            self._x(ex),
+            self._y(ey),
+            body_length=self._p(body_length),
+            body_width=self._p(body_width),
+            head_width=self._w(head_width),
+        )
         color = self._color(color)
         if fill:
             pen = self._pen(color, 1)
@@ -525,12 +561,12 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         else:
             pen = self._pen(color, penwidth)
             brush = QtGui.QBrush()
-        i = self.addRect(self._x(x), self._y(y), self._w(w), self._h(h),
-                         pen=pen, brush=brush)
+        i = self.addRect(
+            self._x(x), self._y(y), self._w(w), self._h(h), pen=pen, brush=brush
+        )
         return i
 
-    def ellipse(self, x, y, w, h, fill=False, color=None, penwidth=None,
-                add=True):
+    def ellipse(self, x, y, w, h, fill=False, color=None, penwidth=None, add=True):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         color = self._color(color)
         if fill:
@@ -539,8 +575,9 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         else:
             pen = self._pen(color, penwidth)
             brush = QtGui.QBrush()
-        i = QtWidgets.QGraphicsEllipseItem(self._x(x), self._y(y), self._w(w),
-                                           self._h(h))
+        i = QtWidgets.QGraphicsEllipseItem(
+            self._x(x), self._y(y), self._w(w), self._h(h)
+        )
         i.setPen(pen)
         i.setBrush(brush)
         if add:
@@ -552,12 +589,10 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         r = self._r(r)
         x = self._x(x) - r
         y = self._y(y) - r
-        i = self.ellipse(x, y, 2*r, 2*r, fill=fill, color=color,
-                         penwidth=penwidth)
+        i = self.ellipse(x, y, 2 * r, 2 * r, fill=fill, color=color, penwidth=penwidth)
         return i
 
-    def image(self, image, center=True, x=None, y=None, scale=None,
-              rotation=None):
+    def image(self, image, center=True, x=None, y=None, scale=None, rotation=None):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         if not isinstance(image, QtGui.QPixmap):
             image = self._pixmap(image)
@@ -567,8 +602,8 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
         y = self._x(y)
         r = self._rotation(rotation)
         c = i.boundingRect().center()
-        dx = c.x()*s
-        dy = c.y()*s
+        dx = c.x() * s
+        dy = c.y() * s
         i.setTransform(
             QtGui.QTransform()
             .translate(dx, dy)
@@ -585,22 +620,30 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
     def gabor(self, x, y, *arglist, **kwdict):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         from openexp.canvas import gabor_file
+
         try:
             image = gabor_file(*arglist, **kwdict)
         except:
             self.notify(
-                _('Some properties of a Gabor patch are unknown or variably defined, using fallback image'))
+                _(
+                    'Some properties of a Gabor patch are unknown or variably defined, using fallback image'
+                )
+            )
             image = self.sketchpad.theme.qpixmap('dialog-question')
         return self.image(image, x=x, y=y, scale=1)
 
     def noise_patch(self, x, y, *arglist, **kwdict):
         """Mimics canvas api. See openexp._canvas._canvas.canvas."""
         from openexp.canvas import noise_file
+
         try:
             image = noise_file(*arglist, **kwdict)
         except:
             self.notify(
-                _('Some properties of a noise patch are unknown or variably defined, using fallback image'))
+                _(
+                    'Some properties of a noise patch are unknown or variably defined, using fallback image'
+                )
+            )
             image = self.sketchpad.theme.qpixmap('dialog-question')
         return self.image(image, x=x, y=y, scale=1)
 
@@ -624,30 +667,39 @@ class SketchpadCanvas(QtWidgets.QGraphicsScene):
             known = False
             s = 8
         if 'open' in style:
-            i = self.ellipse(x-s, y-s, 2*s, 2*s, fill=True, color=color,
-                             add=False)
+            i = self.ellipse(
+                x - s, y - s, 2 * s, 2 * s, fill=True, color=color, add=False
+            )
             group.addToGroup(i)
-            i = self.ellipse(x-h, y-h, 2*h, 2*h, fill=True,
-                             color=self.background_color, add=False)
+            i = self.ellipse(
+                x - h,
+                y - h,
+                2 * h,
+                2 * h,
+                fill=True,
+                color=self.background_color,
+                add=False,
+            )
             group.addToGroup(i)
         elif 'filled' in style:
-            i = self.ellipse(x-s, y-s, 2*s, 2*s, fill=True, color=color,
-                             add=True)
+            i = self.ellipse(
+                x - s, y - s, 2 * s, 2 * s, fill=True, color=color, add=True
+            )
             group.addToGroup(i)
         elif 'cross' in style:
-            i = self.line(x, y-s, x, y+s, color=color, add=False, penwidth=1)
+            i = self.line(x, y - s, x, y + s, color=color, add=False, penwidth=1)
             group.addToGroup(i)
-            i = self.line(x-s, y, x+s, y, color=color, add=False, penwidth=1)
+            i = self.line(x - s, y, x + s, y, color=color, add=False, penwidth=1)
             group.addToGroup(i)
         else:
-            i = self.ellipse(x-s, y-s, 2*s, 2*s, fill=True, color=color,
-                             add=True)
+            i = self.ellipse(
+                x - s, y - s, 2 * s, 2 * s, fill=True, color=color, add=True
+            )
             group.addToGroup(i)
             known = False
         self.addItem(group)
         if not known:
-            self.notify(_('Fixdot style "%s" is unknown or variably defined')
-                        % style)
+            self.notify(_('Fixdot style "%s" is unknown or variably defined') % style)
         return group
 
 

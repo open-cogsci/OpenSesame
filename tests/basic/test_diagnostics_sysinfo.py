@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import platform
 import unittest
@@ -25,7 +26,6 @@ from libopensesame.diagnostics import sysinfo
 
 
 class CheckSysinfo(unittest.TestCase):
-
     """
     desc:
         Checks that system information is collected without Qt and without
@@ -36,8 +36,7 @@ class CheckSysinfo(unittest.TestCase):
         """The home directory is replaced by ~ everywhere in the string."""
         home = os.path.expanduser('~')
         self.assertEqual(sysinfo.anonymize(home + '/git/x.py'), '~/git/x.py')
-        self.assertEqual(sysinfo.anonymize(f'see {home} and {home}'),
-                         'see ~ and ~')
+        self.assertEqual(sysinfo.anonymize(f'see {home} and {home}'), 'see ~ and ~')
         self.assertEqual(sysinfo.anonymize('/usr/share/x'), '/usr/share/x')
         self.assertEqual(sysinfo.anonymize(''), '')
 
@@ -63,31 +62,38 @@ class CheckSysinfo(unittest.TestCase):
         }
         with patch.dict(os.environ, env, clear=True):
             reported = sysinfo.environment()
-            self.assertEqual(reported, {
-                'SDL_VIDEODRIVER': 'dummy',
-                'SDL_AUDIODRIVER': 'dummy',
-                'XDG_SESSION_TYPE': 'wayland',
-            })
+            self.assertEqual(
+                reported,
+                {
+                    'SDL_VIDEODRIVER': 'dummy',
+                    'SDL_AUDIODRIVER': 'dummy',
+                    'XDG_SESSION_TYPE': 'wayland',
+                },
+            )
             self.assertEqual(sysinfo.session_type(), 'wayland')
-        for forbidden in ('HOME', 'USER', 'HOSTNAME', 'PATH', 'LOGNAME',
-                          'USERNAME'):
+        for forbidden in ('HOME', 'USER', 'HOSTNAME', 'PATH', 'LOGNAME', 'USERNAME'):
             self.assertNotIn(forbidden, sysinfo.ENV_ALLOWLIST)
 
     def test_collect(self):
         """collect() returns a JSON-able dict with the expected keys, and no
         user or host name anywhere in it."""
         info = sysinfo.collect()
-        for key in ('opensesame_version', 'opensesame_codename',
-                    'python_version', 'os', 'architecture', 'packages',
-                    'environment'):
+        for key in (
+            'opensesame_version',
+            'opensesame_codename',
+            'python_version',
+            'os',
+            'architecture',
+            'packages',
+            'environment',
+        ):
             self.assertIn(key, info)
         self.assertEqual(info['opensesame_version'], metadata.__version__)
         self.assertEqual(info['python_version'], platform.python_version())
         self.assertEqual(info['architecture'], platform.machine())
         # Not installed packages are reported as such, not as None
         for name, version in info['packages'].items():
-            self.assertTrue(version is None or isinstance(version, str),
-                            msg=name)
+            self.assertTrue(version is None or isinstance(version, str), msg=name)
         # Nothing private leaks
         text = str(info)
         home = os.path.expanduser('~')
@@ -98,6 +104,7 @@ class CheckSysinfo(unittest.TestCase):
                 self.assertNotIn(os.environ[var], text)
         # And it is JSON-serializable
         import json
+
         json.dumps(info)
 
 

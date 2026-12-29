@@ -14,8 +14,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import InvalidValue, MissingDependency
 from openexp.sampler import Sampler
+
 try:
     import numpy as np
     from scipy import signal
@@ -24,8 +26,9 @@ except ImportError:
     signal = None
 
 
-def Synth(experiment, osc="sine", freq=440, length=100, attack=0, decay=5,
-          **playback_args):
+def Synth(
+    experiment, osc='sine', freq=440, length=100, attack=0, decay=5, **playback_args
+):
     """A factory that synthesizes a sound and returns it as a `Sampler
     object`. For a full description of keywords, see
     `python_workspace_api.Synth`.
@@ -44,16 +47,17 @@ def Synth(experiment, osc="sine", freq=440, length=100, attack=0, decay=5,
         A Sampler object.
     """
     if np is None:
-        raise MissingDependency(
-            'The synth is not available, because numpy is missing.')
+        raise MissingDependency('The synth is not available, because numpy is missing.')
     if attack < 0 or attack > length:
         raise InvalidValue(
-            'Attack must be a numeric value between 0 and the sound length')
+            'Attack must be a numeric value between 0 and the sound length'
+        )
     if decay < 0 or decay > length:
         raise InvalidValue(
-            'Decay must be a numeric value between 0 and the sound length')
+            'Decay must be a numeric value between 0 and the sound length'
+        )
     # We need to multiply the rate by two to get a stereo signal
-    rate = 2*experiment.var.get('sound_freq', 48000)
+    rate = 2 * experiment.var.get('sound_freq', 48000)
     signal = osc_gen(osc, key_to_freq(freq), length, rate)
     _envelope = envelope(length, attack, decay, rate)
     sound = to_int_16(signal * _envelope)
@@ -83,41 +87,38 @@ def key_to_freq(key):
     if type(key) in [int, float]:
         return key
     if not isinstance(key, str) or len(key) < 2:
-        raise InvalidValue(
-            f"{key} is not a valid note, expecting something like 'A1'")
+        raise InvalidValue(f"{key} is not a valid note, expecting something like 'A1'")
     n = key[:-1].lower()
     try:
         o = int(key[-1])
     except:
-        raise InvalidValue(
-            f"{key} is not a valid note, expecting something like 'A1'")
-    if n == "a":
+        raise InvalidValue(f"{key} is not a valid note, expecting something like 'A1'")
+    if n == 'a':
         f = 440.0
-    elif n == "a#" or n == "bb":
+    elif n == 'a#' or n == 'bb':
         f = 466.16
-    elif n == "b":
+    elif n == 'b':
         f = 493.92
-    elif n == "c":
+    elif n == 'c':
         f = 523.28
-    elif n == "c#" or n == "db":
+    elif n == 'c#' or n == 'db':
         f = 554.40
-    elif n == "d":
+    elif n == 'd':
         f = 587.36
-    elif n == "d#" or n == "eb":
+    elif n == 'd#' or n == 'eb':
         f = 622.25
-    elif n == "e":
+    elif n == 'e':
         f = 659.48
-    elif n == "f":
+    elif n == 'f':
         f = 698.48
-    elif n == "f#" or n == "gb":
+    elif n == 'f#' or n == 'gb':
         f = 740.00
-    elif n == "g":
+    elif n == 'g':
         f = 784.00
-    elif n == "ab" or n == "g#":
+    elif n == 'ab' or n == 'g#':
         f = 830.64
     else:
-        raise InvalidValue(
-            f"{key} is not a valid note, expecting something like 'A1'")
+        raise InvalidValue(f"{key} is not a valid note, expecting something like 'A1'")
     if o < 1:
         o = 0.5 ** (abs(o) + 1)
         freq = f * o
@@ -128,8 +129,8 @@ def key_to_freq(key):
 
 def osc_gen(_type, freq, length, rate):
 
-    length *= .001
-    t = np.linspace(0, length, int(length*rate))
+    length *= 0.001
+    t = np.linspace(0, length, int(length * rate))
     if _type == 'square':
         return signal.square(2 * np.pi * freq * t)
     if _type == 'saw':
@@ -143,15 +144,15 @@ def osc_gen(_type, freq, length, rate):
 
 def envelope(length, attack, decay, rate):
     """An envelope generator that determines the volume profile of the sound."""
-    length *= .001
-    attack *= .001
-    decay *= .001
-    e = np.ones(int(length*rate))
+    length *= 0.001
+    attack *= 0.001
+    decay *= 0.001
+    e = np.ones(int(length * rate))
     if attack > 0:
-        attack = int(attack*rate)
+        attack = int(attack * rate)
         e[:attack] *= np.linspace(0, 1, attack)
     if decay > 0:
-        decay = int(decay*rate)
+        decay = int(decay * rate)
         e[-decay:] *= np.linspace(1, 0, decay)
     return e
 

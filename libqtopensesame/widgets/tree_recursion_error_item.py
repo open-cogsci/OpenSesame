@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.widgets.tree_base_item import TreeBaseItem
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tree_recursion_error_item', category='core')
 
 
 class TreeRecursionErrorItem(TreeBaseItem):
-
     """A placeholder item that is shown when there is a recursion in the
     experiment that prevents the item tree from being built.
     """
+
     def __init__(self, main_window):
         """Constructor.
 

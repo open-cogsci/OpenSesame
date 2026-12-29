@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import OSException
 from libopensesame.base_response_item import BaseResponseItem
 from libopensesame.sampler import Sampler
@@ -22,7 +23,7 @@ from openexp.synth import Synth as OpenExpSynth
 
 class Synth(Sampler):
     """An item for synthesized-sound playback."""
-    
+
     description = 'A basic sound synthesizer'
     # Set explicitly: Synth inherits from Sampler, whose diagnostics set a
     # 'sample' variable that Synth does not have. The default length (100 ms)
@@ -43,11 +44,14 @@ class Synth(Sampler):
     def prepare(self):
         BaseResponseItem.prepare(self)
         try:
-            self.sampler = OpenExpSynth(self.experiment, osc=self.var.osc,
-                                        freq=self.var.freq,
-                                        length=self.var.length,
-                                        attack=self.var.attack,
-                                        decay=self.var.decay)
+            self.sampler = OpenExpSynth(
+                self.experiment,
+                osc=self.var.osc,
+                freq=self.var.freq,
+                length=self.var.length,
+                attack=self.var.attack,
+                decay=self.var.decay,
+            )
         except OSException as e:
             raise
         except Exception as e:

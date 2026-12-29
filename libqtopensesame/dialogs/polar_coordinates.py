@@ -14,14 +14,15 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets
 from libopensesame.python_workspace_api import xy_from_polar
 from libqtopensesame.dialogs.base_dialog import BaseDialog
 
 
 class PolarCoordinates(BaseDialog):
-
     """A dialog for determining cartesian coordinates from polar coordinates."""
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -36,10 +37,9 @@ class PolarCoordinates(BaseDialog):
     def xy(self):
 
         return xy_from_polar(
-            pole=(self.ui.spinbox_pole_x.value(),
-                  self.ui.spinbox_pole_y.value()),
+            pole=(self.ui.spinbox_pole_x.value(), self.ui.spinbox_pole_y.value()),
             rho=self.ui.spinbox_rho.value(),
-            phi=self.ui.spinbox_phi.value()
+            phi=self.ui.spinbox_phi.value(),
         )
 
     def update(self):

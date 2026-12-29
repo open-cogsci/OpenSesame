@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode, safe_read
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.config import cfg
@@ -22,11 +23,11 @@ import sys
 import os
 import traceback
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('bug_report', category='extension')
 
 
 class BugReport(BaseExtension):
-
     def event_startup(self):
         sys.excepthook = self.captured_err
 
@@ -51,43 +52,46 @@ class BugReport(BaseExtension):
         self.main_window.tabwidget.close_current()
         from urllib.request import urlopen
         from urllib.parse import urlencode
+
         if self.traceback is None:
             return
-        q = urlencode({
-            'traceback': safe_decode(self.traceback, errors='ignore'),
-            'version': safe_decode(metadata.__version__, errors='ignore'),
-            'python_version': safe_decode(metadata.python_version,
-                                       errors='ignore'),
-            'platform': safe_decode(metadata.platform, errors='ignore'),
-        })
+        q = urlencode(
+            {
+                'traceback': safe_decode(self.traceback, errors='ignore'),
+                'version': safe_decode(metadata.__version__, errors='ignore'),
+                'python_version': safe_decode(metadata.python_version, errors='ignore'),
+                'platform': safe_decode(metadata.platform, errors='ignore'),
+            }
+        )
         url = cfg.bug_report_url + '?' + q
         try:
             fd = urlopen(url)
             resp = safe_decode(fd.read(), errors='ignore')
             fd.close()
         except:
-            self.tabwidget.open_markdown(self.ext_resource('failure.md'),
-                                         title=_('Bug report not sent'))
+            self.tabwidget.open_markdown(
+                self.ext_resource('failure.md'), title=_('Bug report not sent')
+            )
             return
         if resp == 'OK':
-            self.tabwidget.open_markdown(self.ext_resource('success.md'),
-                                         title=_('Bug report sent'))
+            self.tabwidget.open_markdown(
+                self.ext_resource('success.md'), title=_('Bug report sent')
+            )
         else:
-            self.tabwidget.open_markdown(self.ext_resource('failure.md'),
-                                         title=_('Bug report not sent'))
+            self.tabwidget.open_markdown(
+                self.ext_resource('failure.md'), title=_('Bug report not sent')
+            )
 
     def captured_err(self, exception_type, value, tb):
         """Shows a report tab when an error message has been captured."""
         error_list = traceback.format_exception(exception_type, value, tb)
-        self.traceback = "".join([safe_decode(tb_line)
-                                  for tb_line in error_list])
+        self.traceback = ''.join([safe_decode(tb_line) for tb_line in error_list])
         self.traceback_md = '~~~ .traceback\n%s\n~~~\n' % self.traceback
         md = safe_read(self.ext_resource('report.md')) % {
             # 'traceback' : self.indent(self.stderr.buffer),
             'traceback': self.traceback_md,
             'version': metadata.__version__,
-            'python_version': safe_decode(metadata.python_version,
-                                        errors='ignore'),
+            'python_version': safe_decode(metadata.python_version, errors='ignore'),
             'platform': metadata.platform,
         }
         self.tabwidget.open_markdown(md, title=_('Oops ...'))

@@ -14,21 +14,25 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.validators._base_validator import BaseValidator
 
 
 class DurationValidator(BaseValidator):
-
     """A validator for durations."""
+
     def __init__(self, main_window, default='keypress'):
 
         super().__init__(main_window, default=default)
 
     def is_valid(self, val):
 
-        if val in ['keypress', 'mouseclick', 'sound'] \
-                or self.experiment.syntax.contains_variables(val):
+        if val in [
+            'keypress',
+            'mouseclick',
+            'sound',
+        ] or self.experiment.syntax.contains_variables(val):
             return True
         try:
             int(val)

@@ -14,10 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy.QtWidgets import QTabBar, QMenu, QAction
 from qtpy.QtCore import Qt
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tab_bar', category='core')
 
 
@@ -25,6 +27,7 @@ class TabBar(BaseSubcomponent, QTabBar):
     """A tab-bar for the overview area, implementing a right-click context
     menu, and a close-on-middle-click.
     """
+
     def __init__(self, tab_widget):
 
         QTabBar.__init__(self, tab_widget)
@@ -49,7 +52,5 @@ class TabBar(BaseSubcomponent, QTabBar):
         menu.addAction(self.main_window.ui.action_close_other_tabs)
         if 'tab_to_dockwidget' in self.extension_manager:
             menu.addSeparator()
-            menu.addAction(
-                self.extension_manager['tab_to_dockwidget'].action
-            )
+            menu.addAction(self.extension_manager['tab_to_dockwidget'].action)
         menu.exec_(self.mapToGlobal(pos))

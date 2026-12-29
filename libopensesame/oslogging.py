@@ -14,19 +14,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import sys
 import logging
 import logging.handlers
 
 
-MAXBYTES = 10 * 1024 ** 2
+MAXBYTES = 10 * 1024**2
 BACKUPCOUNT = 1
 
 
 class OSLogger:
-
     """Implements application logging through the Python logging module."""
+
     def start(self, name='default'):
         """When the module is imported, an uninitialized singleton instance of
         OSLogger is created. OSLogger.start() is then called to Initialize the
@@ -64,17 +65,11 @@ class OSLogger:
         """
         if path is None:
             from libopensesame import misc
-            path = os.path.join(
-                misc.home_folder(),
-                '.opensesame',
-                'debug.log'
-            )
+
+            path = os.path.join(misc.home_folder(), '.opensesame', 'debug.log')
         self.info('debug info in %s' % path)
         h = logging.handlers.RotatingFileHandler(
-            path,
-            maxBytes=MAXBYTES,
-            backupCount=BACKUPCOUNT,
-            encoding='utf-8'
+            path, maxBytes=MAXBYTES, backupCount=BACKUPCOUNT, encoding='utf-8'
         )
         h.setLevel(level)
         h.setFormatter(self._formatter)

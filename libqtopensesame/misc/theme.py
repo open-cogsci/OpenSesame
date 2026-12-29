@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode, safe_open
 import os.path
 import sys
@@ -26,11 +27,12 @@ from qtpy import QtGui, QtWidgets, QtCore
 
 available_themes = ['default']
 
+
 # Fontawesome 4 (with the fa. prefix) has been removed in recent updates of
 # qtawesome. This is used by various packages, so here we monkeypatch the icon()
 # function so that it at least doesn't crash, and falls back to a circle icon.
 def fix_qta_icon(fnc):
-    
+
     def inner(qta_name, *args, **kwargs):
         try:
             return fnc(qta_name, *args, **kwargs)
@@ -41,15 +43,16 @@ def fix_qta_icon(fnc):
                 return inner(qta_name, *args, **kwargs)
             oslogger.error(f'{qta_name} is not defined')
             return fnc('fa6.circle', *args, **kwargs)
-        
+
     return inner
+
 
 qta.icon = fix_qta_icon(qta.icon)
 
 
 class Theme:
-
     """Handles the GUI theme"""
+
     default_icon_size = 32
 
     def __init__(self, main_window, theme=None):
@@ -72,20 +75,20 @@ class Theme:
         # if not, we fall back to the default theme, which is assumed to always
         # exist.
         if self.theme_folder is None or not os.path.exists(
-                os.path.join(self.theme_folder, '__theme__.py')
+            os.path.join(self.theme_folder, '__theme__.py')
         ):
             oslogger.warning(
                 "theme '%s' does not exist, using 'default'" % theme,
             )
-            self.theme = "default"
-            self._icon_theme_path = self.theme_folder = \
-                resources[f'theme/{self.theme}']
-        self.theme_info = os.path.join(self.theme_folder, "__theme__.py")
+            self.theme = 'default'
+            self._icon_theme_path = self.theme_folder = resources[f'theme/{self.theme}']
+        self.theme_info = os.path.join(self.theme_folder, '__theme__.py')
         if os.path.exists(self.theme_info):
             # Load the theme module from file
             spec = importlib.util.spec_from_file_location(
                 self.theme,
-                safe_decode(self.theme_info, enc=sys.getfilesystemencoding()))
+                safe_decode(self.theme_info, enc=sys.getfilesystemencoding()),
+            )
             info = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(info)
             with safe_open(os.path.join(self.theme_folder, info.qss)) as fd:
@@ -94,11 +97,11 @@ class Theme:
             self._icon_theme = info.icon_theme
             if hasattr(info, 'qdatamatrix'):
                 from qdatamatrix import _qcell
+
                 for key, color in info.qdatamatrix.items():
                     setattr(_qcell, key, color)
             if hasattr(info, 'icon_theme_path'):
-                self._icon_theme_path = \
-                    resources[f'theme/{info.icon_theme_path}']
+                self._icon_theme_path = resources[f'theme/{info.icon_theme_path}']
         self.load_icon_map()
         self.apply_theme(self.main_window)
 
@@ -115,7 +118,7 @@ class Theme:
         """
         if hasattr(widget, 'setStyleSheet'):
             widget.setStyleSheet(self._qss)
-        if hasattr(widget, "ui"):
+        if hasattr(widget, 'ui'):
             self.load_icons(widget.ui)
 
     def qfileicon(self, path):
@@ -142,10 +145,7 @@ class Theme:
             fallback = 'text-x-generic'
         else:
             fallback = category + '-x-generic'
-        return QtGui.QIcon.fromTheme(
-            filetype,
-            QtGui.QIcon.fromTheme(fallback)
-        )
+        return QtGui.QIcon.fromTheme(filetype, QtGui.QIcon.fromTheme(fallback))
 
     def qicon(self, icon):
         """
@@ -174,20 +174,15 @@ class Theme:
                 size = 16
             qicon.addFile(icon, size=QtCore.QSize(size, size))
             return qicon
-        if (
-                hasattr(self, 'experiment') and
-                (
-                    '%s_large.png' % icon in self.experiment.resources or
-                    '%s.png' in self.experiment.resources
-                )
+        if hasattr(self, 'experiment') and (
+            '%s_large.png' % icon in self.experiment.resources
+            or '%s.png' in self.experiment.resources
         ):
             qicon = QtGui.QIcon()
             if '%s_large.png' % icon in self.experiment.resources:
-                qicon.addFile(resources[f'{icon}_large.png'],
-                              size=QtCore.QSize(32, 32))
+                qicon.addFile(resources[f'{icon}_large.png'], size=QtCore.QSize(32, 32))
             if '%s.png' % icon in self.experiment.resources:
-                qicon.addFile(resources[f'{icon}.png'],
-                              size=QtCore.QSize(16, 16))
+                qicon.addFile(resources[f'{icon}.png'], size=QtCore.QSize(16, 16))
             return qicon
         if icon in self.icon_map:
             name = self.icon_map[icon][0]
@@ -195,9 +190,7 @@ class Theme:
             name = icon
         icon = QtGui.QIcon.fromTheme(name, self.fallback_icon)
         if icon.name() != name:
-            oslogger.debug(
-                'missing icon {}, using {}'.format(name, icon.name())
-            )
+            oslogger.debug('missing icon {}, using {}'.format(name, icon.name()))
         return icon
 
     def qpixmap(self, icon, size=None):
@@ -249,16 +242,14 @@ class Theme:
     def load_icon_map(self):
         """Load the icon map"""
         self.original_theme = QtGui.QIcon.themeName()
-        if os.path.exists(
-                os.path.join(self._icon_theme_path, self._icon_theme)
-        ):
-            oslogger.debug("using custom icon theme")
+        if os.path.exists(os.path.join(self._icon_theme_path, self._icon_theme)):
+            oslogger.debug('using custom icon theme')
             QtGui.QIcon.setThemeSearchPaths(
                 QtGui.QIcon.themeSearchPaths() + [self._icon_theme_path]
             )
             QtGui.QIcon.setThemeName(self._icon_theme)
         else:
-            oslogger.warning("using default icon theme, icons may be missing")
+            oslogger.warning('using default icon theme, icons may be missing')
         self.icon_map = {}
         path = os.path.join(self.theme_folder, self._icon_map)
         with safe_open(path) as fd:
@@ -275,7 +266,7 @@ class Theme:
                 if alias in self.icon_map:
                     oslogger.debug(
                         "alias '%s' already in icon map, overwriting" % alias,
-                        reason="warning"
+                        reason='warning',
                     )
                 self.icon_map[alias] = name, size
 
@@ -301,7 +292,7 @@ class Theme:
                     value.setText('')
                 except Exception as e:
                     oslogger.warning(f'failed to load qtawesome icon: {e}')
-                    
+
             elif key in self.icon_map:
                 if hasattr(value, 'setIcon'):
                     value.setIcon(self.qicon(key))

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from threading import Thread
 import time
 from libopensesame.oslogging import oslogger
@@ -24,7 +25,6 @@ HEARTBEAT_INTERVAL = 1
 
 
 class Heartbeat(Thread):
-
     """A thread that copies the experiment workspace into the IPython user
     namespace and publishes a preview table of it on the kernel's iopub
     channel, at a fixed interval, while the experiment runs. This is what
@@ -38,6 +38,7 @@ class Heartbeat(Thread):
     - libopensesame.experiment.Experiment.sync_workspace
     - libopensesame.experiment.Experiment.publish_workspace
     """
+
     def __init__(self, exp, interval=HEARTBEAT_INTERVAL, daemon=True):
         """Constructor.
 

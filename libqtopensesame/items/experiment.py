@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import contextlib
 from libopensesame.experiment import Experiment as ExperimentRuntime
 from libopensesame.base_python_workspace import BasePythonWorkspace
@@ -22,14 +23,22 @@ from libqtopensesame.misc.qtplugin_manager import QtPluginManager
 from libqtopensesame.misc.qtitem_store import QtItemStore
 from libqtopensesame.misc.qtsyntax import QtSyntax
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('experiment', category='item')
 
 
 class Experiment(ExperimentRuntime):
-
     """Contains various GUI controls for the experiment"""
-    def __init__(self, main_window, name='experiment', string=None,
-                 pool_folder=None, experiment_path=None, resources={}):
+
+    def __init__(
+        self,
+        main_window,
+        name='experiment',
+        string=None,
+        pool_folder=None,
+        experiment_path=None,
+        resources={},
+    ):
         """Constructor. The experiment is created automatically be OpenSesame
         and you will generally not need to create it yourself.
 
@@ -56,17 +65,29 @@ class Experiment(ExperimentRuntime):
         self.ui = self.main_window.ui
         self.unused_items = []
         self.core_items = [
-            "loop", "sequence", "sketchpad", "feedback", "sampler",
-            "synth", "keyboard_response", "mouse_response", "logger",
-            "inline_script"
+            'loop',
+            'sequence',
+            'sketchpad',
+            'feedback',
+            'sampler',
+            'synth',
+            'keyboard_response',
+            'mouse_response',
+            'logger',
+            'inline_script',
         ]
         self.items = QtItemStore(self)
         self._syntax = QtSyntax(self)
         self._plugin_manager = QtPluginManager(opensesame_plugins)
-        super().__init__(name, string, pool_folder,
-                         experiment_path=experiment_path, resources=resources,
-                         fullscreen=None,
-                         workspace=BasePythonWorkspace(self))
+        super().__init__(
+            name,
+            string,
+            pool_folder,
+            experiment_path=experiment_path,
+            resources=resources,
+            fullscreen=None,
+            workspace=BasePythonWorkspace(self),
+        )
 
     @property
     def overview_area(self):
@@ -88,7 +109,7 @@ class Experiment(ExperimentRuntime):
         'libqtopensesame.items'
         """
         return 'libqtopensesame.items'
-        
+
     def item_prefix(self):
         """
         A prefix for the plug-in classes, so that [prefix][plugin] class is used
@@ -96,8 +117,7 @@ class Experiment(ExperimentRuntime):
         """
         return 'qt'
 
-    def build_item_tree(self, toplevel=None, items=[], max_depth=-1,
-                        select=None):
+    def build_item_tree(self, toplevel=None, items=[], max_depth=-1, select=None):
         """Builds the overview area for the full experiment.
 
         Parameters
@@ -113,9 +133,11 @@ class Experiment(ExperimentRuntime):
         """
         if self.overview_area.locked:
             return
-        from libqtopensesame.widgets.tree_unused_items_item import \
-            tree_unused_items_item
+        from libqtopensesame.widgets.tree_unused_items_item import (
+            tree_unused_items_item,
+        )
         from libqtopensesame.widgets.tree_general_item import tree_general_item
+
         self.treeitem_general = tree_general_item(self)
         self.treeitem_unused = tree_unused_items_item(self.main_window)
         fold_state = self.overview_area.get_fold_state()
@@ -147,7 +169,7 @@ class Experiment(ExperimentRuntime):
     def rename(self, from_name, to_name):
         """
         Renames an item.
-    
+
         Parameters
         ----------
         from_name : str
@@ -190,8 +212,7 @@ class Experiment(ExperimentRuntime):
             The index of the item in the parent sequence, if
         """
         if self.var.start == item_name:
-            self.notify(
-                'You cannot delete the entry point of the experiment!')
+            self.notify('You cannot delete the entry point of the experiment!')
             return
         for item in self.items:
             self.items[item].delete(item_name, item_parent, index)

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import re
 import sys
@@ -23,6 +24,7 @@ from libqtopensesame.misc.config import cfg
 from libopensesame.oslogging import oslogger
 from libopensesame.encoding import safe_decode
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('experiment_settings', category='core')
 
 
@@ -31,8 +33,7 @@ class ExperimentSettingsDialog(QtWidgets.QDialog):
     fullscreen).
     """
 
-    def __init__(self, parent, default_subject_nr, default_logfile,
-                 default_fullscreen):
+    def __init__(self, parent, default_subject_nr, default_logfile, default_fullscreen):
         super().__init__(parent)
         self.setWindowTitle(_('Experiment Settings'))
         # Hide window decoration
@@ -98,8 +99,7 @@ class ExperimentSettingsDialog(QtWidgets.QDialog):
     def _on_subject_changed(self, value):
         """Update the logfile name when subject number changes."""
         logfile = os.path.join(
-            self._logfile_dir,
-            f'subject-{value}{self._logfile_extension}'
+            self._logfile_dir, f'subject-{value}{self._logfile_extension}'
         )
         self.logfile_edit.setText(logfile)
 
@@ -108,21 +108,24 @@ class ExperimentSettingsDialog(QtWidgets.QDialog):
         file_filter = f'Log files (*{self._logfile_extension});;All files (*.*)'
         logfile, __ = QtWidgets.QFileDialog.getSaveFileName(
             self,
-            _("Choose location for logfile"),
+            _('Choose location for logfile'),
             self.logfile_edit.text(),
-            filter=file_filter
+            filter=file_filter,
         )
         if logfile:
             self.logfile_edit.setText(logfile)
             self._logfile_dir = os.path.dirname(logfile)
-            self._logfile_extension = os.path.splitext(logfile)[1] \
-                or self._logfile_extension
+            self._logfile_extension = (
+                os.path.splitext(logfile)[1] or self._logfile_extension
+            )
 
     def get_values(self):
         """Return the values from the dialog."""
-        return {'subject_nr': self.subject_spinbox.value(),
-                'logfile': self.logfile_edit.text(),
-                'fullscreen': self.fullscreen_checkbox.isChecked()}
+        return {
+            'subject_nr': self.subject_spinbox.value(),
+            'logfile': self.logfile_edit.text(),
+            'fullscreen': self.fullscreen_checkbox.isChecked(),
+        }
 
 
 # The extensions that a logfile may have
@@ -179,15 +182,12 @@ def quick_settings():
         # Fall back to temp directory
         oslogger.warning(f'Failed to open {logfile}')
         logfile = os.path.join(
-            safe_decode(tempfile.gettempdir(),
-                        enc=sys.getfilesystemencoding()),
-            safe_decode(tempfile.gettempprefix(),
-                        enc=sys.getfilesystemencoding()) + 'quickrun.csv'
+            safe_decode(tempfile.gettempdir(), enc=sys.getfilesystemencoding()),
+            safe_decode(tempfile.gettempprefix(), enc=sys.getfilesystemencoding())
+            + 'quickrun.csv',
         )
         oslogger.warning(f'Using temporary file {logfile}')
-    return {'subject_nr': subject_nr,
-            'logfile': logfile,
-            'fullscreen': False}
+    return {'subject_nr': subject_nr, 'logfile': logfile, 'fullscreen': False}
 
 
 def get_experiment_settings(main_window, quick=False):
@@ -211,16 +211,15 @@ def get_experiment_settings(main_window, quick=False):
 
     # Normal mode - show dialog with intelligent defaults
     default_subject_nr = next_subject_number()
-    default_logfile = os.path.normpath(os.path.join(
-        cfg.default_logfile_folder,
-        f'subject-{default_subject_nr}.csv'
-    ))
+    default_logfile = os.path.normpath(
+        os.path.join(cfg.default_logfile_folder, f'subject-{default_subject_nr}.csv')
+    )
 
     dialog = ExperimentSettingsDialog(
         main_window.ui.centralwidget,
         default_subject_nr,
         default_logfile,
-        cfg.run_fullscreen
+        cfg.run_fullscreen,
     )
 
     if dialog.exec_() != QtWidgets.QDialog.Accepted:
@@ -243,8 +242,11 @@ def get_experiment_settings(main_window, quick=False):
         os.remove(logfile)
     except Exception:
         main_window.notify(
-            _("The logfile '%s' is not writable. Please choose "
-              "another location for the logfile.") % logfile
+            _(
+                "The logfile '%s' is not writable. Please choose "
+                'another location for the logfile.'
+            )
+            % logfile
         )
         return None
 

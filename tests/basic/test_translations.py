@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import re
 import unittest
@@ -25,7 +26,6 @@ PUNCTUATION_CHECK = ['nl', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'tr']
 
 
 class check_translations(unittest.TestCase):
-
     def check_punctuation(self, path):
 
         for locale in PUNCTUATION_CHECK:
@@ -35,14 +35,16 @@ class check_translations(unittest.TestCase):
 
     def extractWildcards(self, s):
 
-        return re.findall('(?<!%)%(\(\w+\)){0,1}([dfs]){1}', s)
+        return re.findall(r'(?<!%)%(\(\w+\)){0,1}([dfs]){1}', s)
 
-    def validateTranslation(self, original, translation, punctuation=True,
-                            whitespace=True):
+    def validateTranslation(
+        self, original, translation, punctuation=True, whitespace=True
+    ):
 
         print('"%s" -> "%s"' % (safe_decode(original), safe_decode(translation)))
         self.assertEqual(
-            self.extractWildcards(original), self.extractWildcards(translation))
+            self.extractWildcards(original), self.extractWildcards(translation)
+        )
         if whitespace:
             self.assertEqual(original[-1] == ' ', translation[-1] == ' ')
             self.assertEqual(original[-1] == '\n', translation[-1] == '\n')
@@ -75,18 +77,23 @@ class check_translations(unittest.TestCase):
                 localepath = os.path.join(localedirname, locale, basename)
                 if not os.path.exists(localepath):
                     continue
-                print('-> '+localepath)
+                print('-> ' + localepath)
                 with open(path) as fd:
                     original = safe_decode(fd.read())
                 with open(localepath) as fd:
                     translation = safe_decode(fd.read())
-                self.validateTranslation(original, translation,
-                    self.check_punctuation(localepath), whitespace=False)
+                self.validateTranslation(
+                    original,
+                    translation,
+                    self.check_punctuation(localepath),
+                    whitespace=False,
+                )
 
     def checkXML(self, path):
 
         print(path)
         import xml.etree.ElementTree as ET
+
         tree = ET.parse(path)
         root = tree.getroot()
         for context in root:
@@ -100,8 +107,9 @@ class check_translations(unittest.TestCase):
                 translation = _translation.text
                 if translation is None:
                     continue
-                self.validateTranslation(original, translation,
-                    self.check_punctuation(path))
+                self.validateTranslation(
+                    original, translation, self.check_punctuation(path)
+                )
 
     def checkTs(self, dirname):
 

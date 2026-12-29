@@ -17,10 +17,10 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class QtStructureItem:
-
     """A base class for items that control the structure of the experiment,
     i.e. those that require rebuilding of the item tree when they are changed.
     """
+
     def __init__(self):
         """Constructor."""
         self._children = None
@@ -46,6 +46,7 @@ class QtStructureItem:
         """A decorator for functions that change the structure of the
         experiment, and thus need a clearing of the children cache.
         """
+
         def inner(self, *args, **kwargs):
 
             children_before = self.direct_children()
@@ -62,6 +63,7 @@ class QtStructureItem:
         """A decorator for the children function, which is cached to speed up
         performance.
         """
+
         def inner(self, *args, **kwargs):
 
             if self._children is not None:

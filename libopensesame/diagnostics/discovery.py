@@ -265,9 +265,9 @@ def variables_for(value) -> dict:
     return {}
 
 
-def discover_items(experiment, item_types: list[str] | None = None,
-                   include_excluded: bool = False) -> tuple[list[ItemSpec],
-                                                           list[dict]]:
+def discover_items(
+    experiment, item_types: list[str] | None = None, include_excluded: bool = False
+) -> tuple[list[ItemSpec], list[dict]]:
     """Finds the item types that opt in to the diagnostics.
 
     Every candidate is instantiated once on the throw-away `experiment`,
@@ -304,34 +304,41 @@ def discover_items(experiment, item_types: list[str] | None = None,
         if not include_excluded and item_type in EXCLUDED_ITEMS:
             continue
         try:
-            item = experiment.items.new(item_type, name=f'discover_{item_type}',
-                                        allow_rename=False)
+            item = experiment.items.new(
+                item_type, name=f'discover_{item_type}', allow_rename=False
+            )
         except ModuleNotFoundError as exc:
             dependency = missing_dependency(exc)
-            problems.append({
-                'item_type': item_type,
-                'type': 'missing_dependency' if dependency else 'exception',
-                'missing_dependency': dependency,
-                'message': str(exc),
-            })
+            problems.append(
+                {
+                    'item_type': item_type,
+                    'type': 'missing_dependency' if dependency else 'exception',
+                    'missing_dependency': dependency,
+                    'message': str(exc),
+                }
+            )
             continue
         except Exception as exc:  # noqa: BLE001  (reported, not raised)
-            problems.append({
-                'item_type': item_type,
-                'type': 'exception',
-                'missing_dependency': None,
-                'message': f'{type(exc).__name__}: {exc}',
-            })
+            problems.append(
+                {
+                    'item_type': item_type,
+                    'type': 'exception',
+                    'missing_dependency': None,
+                    'message': f'{type(exc).__name__}: {exc}',
+                }
+            )
             continue
         try:
             value = read_auto_diagnostics(item)
             if is_included(value):
-                specs.append(ItemSpec(
-                    item_type=item_type,
-                    variables=variables_for(value),
-                    note=getattr(type(item), 'auto_diagnostics_note', None),
-                    inherited=is_inherited(item),
-                ))
+                specs.append(
+                    ItemSpec(
+                        item_type=item_type,
+                        variables=variables_for(value),
+                        note=getattr(type(item), 'auto_diagnostics_note', None),
+                        inherited=is_inherited(item),
+                    )
+                )
         finally:
             del experiment.items[f'discover_{item_type}']
     return specs, problems
@@ -365,8 +372,12 @@ def discover(item_types: list[str] | None = None) -> dict:
         'opensesame_version': metadata.__version__,
         'backends': backend_names(),
         'items': [
-            {'item_type': s.item_type, 'variables': s.variables, 'note': s.note,
-             'inherited': s.inherited}
+            {
+                'item_type': s.item_type,
+                'variables': s.variables,
+                'note': s.note,
+                'inherited': s.inherited,
+            }
             for s in specs
         ],
         'problems': problems,

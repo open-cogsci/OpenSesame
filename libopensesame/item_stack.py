@@ -18,7 +18,7 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 
 class ItemStack:
     """Keeps track of which item is currently active."""
-    
+
     def __init__(self):
         self.clear()
 
@@ -49,7 +49,7 @@ class ItemStack:
     def __str__(self):
 
         return '.'.join(['%s[%s]' % i for i in self._stack])
-        
+
     def __getitem__(self, key):
         return self._stack[key]
 

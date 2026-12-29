@@ -14,12 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets
 from qtpy.QtGui import QColor, QBrush
 from libqtopensesame.widgets.tree_base_item import TreeBaseItem
 from libqtopensesame.items.qtstructure_item import QtStructureItem
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tree_item_item', category='core')
 
 
@@ -34,12 +36,15 @@ class TreeItemItem(TreeBaseItem):
         Extra info that is shown in the second column. Not shown in
         overview mode.
     """
+
     def __init__(self, item, extra_info=None):
         super().__init__()
         self.setup(item.main_window)
         self.item = item
-        tooltip = _("Type: %s\nDescription: %s") % (item.item_type,
-                                                     item.var.description)
+        tooltip = _('Type: %s\nDescription: %s') % (
+            item.item_type,
+            item.var.description,
+        )
         self.setText(0, item.name)
         self.set_extra_info(extra_info)
         self.setFlags(QtCore.Qt.ItemIsEditable | self.flags())
@@ -71,7 +76,7 @@ class TreeItemItem(TreeBaseItem):
         For example:
 
             fixdot:2.trial_sequence:0.block_loop:0.experiment:0
-            
+
         Returns
         -------
         tuple
@@ -86,7 +91,7 @@ class TreeItemItem(TreeBaseItem):
                 index = treeitem.parent().indexOfChild(treeitem)
             else:
                 index = 0
-            l.append(str(treeitem.text(0))+':'+str(index))
+            l.append(str(treeitem.text(0)) + ':' + str(index))
             treeitem = treeitem.parent()
             if treeitem is None or not treeitem.droppable:
                 break
@@ -101,6 +106,7 @@ class TreeItemItem(TreeBaseItem):
             The cursor position.
         """
         from libqtopensesame.widgets.item_context_menu import item_context_menu
+
         menu = item_context_menu(self.main_window, self)
         menu.popup(pos)
 
@@ -175,13 +181,13 @@ class TreeItemItem(TreeBaseItem):
         if not getattr(self.parent(), 'item').item_type == 'sequence':
             return False
         return True
-    
+
     def disable(self):
         self._set_enabled(False)
 
     def enable(self):
         self._set_enabled(True)
-        
+
     def _set_enabled(self, enabled):
         index = self.parent().indexOfChild(self)
         parent_item = self.parent().item
@@ -203,14 +209,19 @@ class TreeItemItem(TreeBaseItem):
         """Permanently deletes the item, if possible."""
         if not self.is_deletable() and not self.is_unused():
             return
-        if QtWidgets.QMessageBox.question(
-                self.treeWidget(), 
-                _('Permanently delete item'), 
-                _('Are you sure you want to permanently delete <b>%s</b>? All linked copies of <b>%s</b> will be deleted. You will not be able to undo this.')
-                  % (self.name, self.name),
-                buttons=(QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No), 
-                defaultButton=QtWidgets.QMessageBox.No
-            ) != QtWidgets.QMessageBox.Yes:
+        if (
+            QtWidgets.QMessageBox.question(
+                self.treeWidget(),
+                _('Permanently delete item'),
+                _(
+                    'Are you sure you want to permanently delete <b>%s</b>? All linked copies of <b>%s</b> will be deleted. You will not be able to undo this.'
+                )
+                % (self.name, self.name),
+                buttons=(QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No),
+                defaultButton=QtWidgets.QMessageBox.No,
+            )
+            != QtWidgets.QMessageBox.Yes
+        ):
             return
         del self.item_store[self.name]
         self.close_tab()
@@ -224,13 +235,10 @@ class TreeItemItem(TreeBaseItem):
             pass
 
     def copy_unlinked(self, include_children=True):
-        """Copies a snippet of the current item plus children to the clipboard.
-        """
+        """Copies a snippet of the current item plus children to the clipboard."""
         import json
 
-        data = {'type': 'item-snippet',
-                'main-item-name': self.item.name,
-                'items': []}
+        data = {'type': 'item-snippet', 'main-item-name': self.item.name, 'items': []}
         item_names = [self.item.name]
         if include_children:
             item_names += self.experiment.items[self.item.name].children()
@@ -240,15 +248,16 @@ class TreeItemItem(TreeBaseItem):
             # from being copied as a sequence with two disconnected items. In
             # general, the user will want to preserve linked copies at this
             # level.
-            if any(item_name == item_dict['item-name']
-                   for item_dict in data['items']):
+            if any(item_name == item_dict['item-name'] for item_dict in data['items']):
                 continue
             item = self.experiment.items[item_name]
-            data['items'].append({
-                'item-name': item_name,
-                'item-type': item.item_type,
-                'script': item.to_string()
-            })
+            data['items'].append(
+                {
+                    'item-name': item_name,
+                    'item-type': item.item_type,
+                    'script': item.to_string(),
+                }
+            )
         text = safe_decode(json.dumps(data))
         QtWidgets.QApplication.clipboard().setText(text)
 
@@ -267,7 +276,7 @@ class TreeItemItem(TreeBaseItem):
         }
         text = safe_decode(json.dumps(data))
         QtWidgets.QApplication.clipboard().setText(text)
-        
+
     def copy_shallow(self):
         """Copies a snippet of the current item to the clipboard. Children
         remain linked.
@@ -280,8 +289,7 @@ class TreeItemItem(TreeBaseItem):
         if data is None:
             return
         if data['type'] == 'item-existing':
-            self.treeWidget().drop_event_item_existing(data,
-                                                       target_treeitem=self)
+            self.treeWidget().drop_event_item_existing(data, target_treeitem=self)
         else:
             self.treeWidget().drop_event_item_new(data, target_treeitem=self)
 
@@ -304,7 +312,7 @@ class TreeItemItem(TreeBaseItem):
         if drag_and_drop.matches(data, ['item-snippet', 'item-existing']):
             return data
         return None
-    
+
     def set_extra_info(self, extra_info=None):
         if extra_info is None:
             self.setText(1, '')

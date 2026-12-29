@@ -14,14 +14,15 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._coordinates.coordinates import Coordinates
 
 
 class Legacy(Coordinates):
-
     """For function specifications and docstrings, see
     `openexp._coordinates.coordinates`.
     """
+
     def to_xy(self, x, y=None):
 
         if isinstance(x, tuple):

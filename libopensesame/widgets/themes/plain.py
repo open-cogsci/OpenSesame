@@ -14,12 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp import resources
 from openexp.canvas_elements import Rect
 
 
 class Plain:
-
     def __init__(self, form):
 
         self.form = form
@@ -27,9 +27,13 @@ class Plain:
             return
         from openexp.sampler import Sampler
         import os
-        self.click_sound = Sampler(self.form.experiment,
-                                   resources['widgets/interaction.ogg'],
-                                   duration=0, volume=.5)
+
+        self.click_sound = Sampler(
+            self.form.experiment,
+            resources['widgets/interaction.ogg'],
+            duration=0,
+            volume=0.5,
+        )
 
     @property
     def canvas(self):

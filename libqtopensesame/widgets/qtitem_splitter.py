@@ -14,16 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 
 
 class QtItemSplitter(BaseSubcomponent, QtWidgets.QSplitter):
-
     """Implements a splitter for the edit and script view in an item tab. This
     custom is mostly necessary, because the default QSplitter.sizeHint() is too
     large.
     """
+
     def __init__(self, item):
         """Constructor."""
         super().__init__(QtCore.Qt.Vertical, item.main_window)

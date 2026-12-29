@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from pygame.locals import *
 from openexp._mouse.mouse import Mouse
 from openexp._coordinates.legacy import Legacy as LegacyCoordinates
@@ -23,15 +24,15 @@ import pygame
 
 
 class Legacy(Mouse, LegacyCoordinates):
-
     """This is a mouse backend built on top of PyGame. For function
     specifications and docstrings, see `openexp._mouse.mouse`.
     """
+
     settings = {
-        "enable_escape": {
-            "name": "Enable escape",
-            "description": "Abort the experiment when the upper left and right corners are clicked",
-            "default": "no",
+        'enable_escape': {
+            'name': 'Enable escape',
+            'description': 'Abort the experiment when the upper left and right corners are clicked',
+            'default': 'no',
         }
     }
 
@@ -63,11 +64,9 @@ class Legacy(Mouse, LegacyCoordinates):
 
         buttonlist = self.buttonlist
         timeout = self.timeout
-        enable_escape = self.experiment.var.get(
-            'enable_escape',
-            'no',
-            ['yes', 'no']
-        ) == 'yes'
+        enable_escape = (
+            self.experiment.var.get('enable_escape', 'no', ['yes', 'no']) == 'yes'
+        )
         pygame.mouse.set_visible(self.visible)
         start_time = pygame.time.get_ticks()
         time = start_time
@@ -84,24 +83,22 @@ class Legacy(Mouse, LegacyCoordinates):
                     # Check escape sequence. If the top-left and top-right
                     # corner are clicked successively within 2000ms, the
                     # experiment is aborted
-                    if (
-                            enable_escape and event.pos[0] < 64
-                            and event.pos[1] < 64
-                    ):
+                    if enable_escape and event.pos[0] < 64 and event.pos[1] < 64:
                         _time = pygame.time.get_ticks()
                         while pygame.time.get_ticks() - _time < 2000:
                             for event in pygame.event.get():
                                 if event.type == event_type:
                                     if (
-                                            event.pos[0] > self.experiment.var.width-64
-                                            and event.pos[1] < 64
+                                        event.pos[0] > self.experiment.var.width - 64
+                                        and event.pos[1] < 64
                                     ):
                                         raise UserAborted(
-                                            "The escape sequence was clicked/ tapped")
+                                            'The escape sequence was clicked/ tapped'
+                                        )
                     if buttonlist is None or event.button in buttonlist:
                         pygame.mouse.set_visible(self._cursor_shown)
                         return event.button, self.from_xy(event.pos), time
-            if timeout is not None and time-start_time >= timeout:
+            if timeout is not None and time - start_time >= timeout:
                 break
         pygame.mouse.set_visible(self._cursor_shown)
         return None, None, time

@@ -13,23 +13,26 @@ if TRANSLATIONS.exists():
 else:
     translation_dict = {}
 messages = []
-for message in root.iter("message"):
-    source_text = message.find("source").text
+for message in root.iter('message'):
+    source_text = message.find('source').text
     print(f'\n"{source_text}"')
     if translation_dict.get(source_text, None) is not None:
         print('* already translated')
         continue
-    if source_text in translation_dict and \
-            translation_dict[source_text] is None and not args.redo_invalid:
+    if (
+        source_text in translation_dict
+        and translation_dict[source_text] is None
+        and not args.redo_invalid
+    ):
         print('* translation already failed')
         continue
     messages = messages[-HISTORY_LENGTH:]
-    messages.append({"role": "user", "content": source_text})
+    messages.append({'role': 'user', 'content': source_text})
     response = openai.ChatCompletion.create(
-      model=MODEL,
-      messages=[{"role": "system", "content": TS_SYSTEM}] + messages)
+        model=MODEL, messages=[{'role': 'system', 'content': TS_SYSTEM}] + messages
+    )
     reply = response['choices'][0]['message']['content']
-    messages.append({"role": "assistant", "content": reply})
+    messages.append({'role': 'assistant', 'content': reply})
     translations = [l for l in reply.splitlines() if l]
     if len(translations) != len(LOCALES):
         print(f'* invalid response: {reply}')
@@ -43,5 +46,4 @@ for message in root.iter("message"):
                 translation = translation + ' '
             print(f'- {lang[0]}: "{translation}"')
             translation_dict[source_text][lang[1]] = translation
-    TRANSLATIONS.write_text(json.dumps(translation_dict, ensure_ascii=False,
-                                       indent=2))
+    TRANSLATIONS.write_text(json.dumps(translation_dict, ensure_ascii=False, indent=2))

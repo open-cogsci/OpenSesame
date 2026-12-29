@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.widgets._label import Label
 
 
 class Button(Label):
-
     """The `Button` widget is a clickable text string, by default surrounded
     by
     a button-like frame.
@@ -42,6 +42,7 @@ class Button(Label):
 
     [TOC]
     """
+
     def __init__(self, form, text='button', frame=True, center=True, var=None):
         """Constructor to create a new `Button` object. You do not generally
         call this constructor directly, but use the `Button()` factory

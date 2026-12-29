@@ -14,25 +14,25 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from openexp import backend
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('backend_settings', category='core')
 
 
 class BackendSettings(BaseWidget):
-
     def __init__(self, main_window):
 
         super().__init__(main_window, ui='widgets.backend_settings')
         self.tab_name = '__backend_settings__'
         for backend_type in backend._backend_types:
             try:
-                _backend = backend.get_backend_class(self.experiment,
-                                                     backend_type)
+                _backend = backend.get_backend_class(self.experiment, backend_type)
             except:
                 _backend = None
             layout = getattr(self.ui, 'layout_%s' % backend_type)
@@ -43,19 +43,17 @@ class BackendSettings(BaseWidget):
                 layout.removeItem(w)
                 w.widget().hide()
             if _backend is None:
-                label.setText(_("Failed to load backend"))
-            elif not hasattr(_backend, "settings") or _backend.settings == \
-                    None:
-                label.setText(_("No settings for %s") % _backend.__name__)
+                label.setText(_('Failed to load backend'))
+            elif not hasattr(_backend, 'settings') or _backend.settings == None:
+                label.setText(_('No settings for %s') % _backend.__name__)
             else:
-                label.setText(_("Settings for %s:") % _backend.__name__)
-                layout.addWidget(settings_widget(self.main_window,
-                                                 _backend.settings))
+                label.setText(_('Settings for %s:') % _backend.__name__)
+                layout.addWidget(settings_widget(self.main_window, _backend.settings))
 
 
 class SettingsEdit(QtWidgets.QLineEdit, BaseSubcomponent):
-
     """An edit widget for a single variable"""
+
     def __init__(self, main_window, var, val):
         """
         Constructor
@@ -76,13 +74,12 @@ class SettingsEdit(QtWidgets.QLineEdit, BaseSubcomponent):
 
     def apply_setting(self):
         """Apply changes"""
-        self.experiment.var.set(
-            self.var, self.experiment.syntax.sanitize(self.text()))
+        self.experiment.var.set(self.var, self.experiment.syntax.sanitize(self.text()))
 
 
 class SettingsWidget(BaseWidget):
-
     """A widget containing a number of settings"""
+
     def __init__(self, main_window, settings):
         """
         Constructor
@@ -97,17 +94,15 @@ class SettingsWidget(BaseWidget):
         super().__init__(main_window)
         self.settings = settings
         self.layout = QtWidgets.QFormLayout(self)
-        self.layout.setFieldGrowthPolicy(
-            QtWidgets.QFormLayout.FieldsStayAtSizeHint)
+        self.layout.setFieldGrowthPolicy(QtWidgets.QFormLayout.FieldsStayAtSizeHint)
         self.setLayout(self.layout)
         for var, desc in settings.items():
             if var in self.experiment.var:
                 val = self.experiment.var.get(var)
             else:
-                val = desc["default"]
+                val = desc['default']
             label = QtWidgets.QLabel()
-            label.setText(
-                "%(name)s<br /><small><i>%(description)s</i></small>" % desc)
+            label.setText('%(name)s<br /><small><i>%(description)s</i></small>' % desc)
             label.setTextFormat(QtCore.Qt.RichText)
             edit = settings_edit(self.main_window, var, val)
             self.layout.addRow(label, edit)

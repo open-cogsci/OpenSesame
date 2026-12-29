@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 from openexp import resources
 from libopensesame.widgets.themes.gray import Gray
@@ -21,14 +22,11 @@ from libopensesame.widgets.themes.plain import Plain
 
 
 class GrayLarge(Gray):
-
     def __init__(self, form):
 
         Plain.__init__(self, form)
-        self.box_checked_image = \
-            resources['widgets/gray/box-checked-large.png']
-        self.box_unchecked_image = \
-            resources['widgets/gray/box-unchecked-large.png']
+        self.box_checked_image = resources['widgets/gray/box-checked-large.png']
+        self.box_unchecked_image = resources['widgets/gray/box-unchecked-large.png']
 
     def box_size(self):
 

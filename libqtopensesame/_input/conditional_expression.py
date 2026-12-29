@@ -14,11 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy.QtWidgets import QLineEdit
 from qtpy.QtGui import QColor, QBrush, QPainter, QPen, QFont
 from qtpy.QtCore import Qt
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('conditional_expression', category='core')
 
 
@@ -26,7 +28,7 @@ class ConditionalExpression(QLineEdit, BaseSubcomponent):
     """A line-edit widget for conditional expressions. Automatically rewrites
     False and True expressions to be more readable, and adds a color hit.
     """
-    
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setup(parent)
@@ -38,17 +40,16 @@ class ConditionalExpression(QLineEdit, BaseSubcomponent):
         self._width = None
         self._flags = Qt.AlignLeft | Qt.AlignVCenter
         self._annotations = {'True': 'Always', 'False': 'Never'}
-        
+
     @property
     def verb(self):
         return self._verb
-    
+
     @verb.setter
     def verb(self, value):
         self._verb = value
-        self._annotations = {'True': f'Always {value}',
-                             'False': f'Never {value}'}
-    
+        self._annotations = {'True': f'Always {value}', 'False': f'Never {value}'}
+
     def _set_conditional_expression(self, cond):
         self.textChanged.disconnect(self._set_conditional_expression)
         fixed_cond = self.experiment.syntax.fix_conditional_expression(cond)

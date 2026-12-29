@@ -14,12 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._arrow.arrow import Arrow
 from openexp._canvas._polygon.legacy import Legacy as LegacyPolygon
 
 
 class Legacy(LegacyPolygon, Arrow):
-
     def copy(self, canvas):
 
         vertices = self._properties['vertices']
@@ -39,6 +39,6 @@ class Legacy(LegacyPolygon, Arrow):
             self.ey,
             self.body_length,
             self.body_width,
-            self.head_width
+            self.head_width,
         )
         Arrow._on_attribute_change(self, **kwargs)

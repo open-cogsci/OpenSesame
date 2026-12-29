@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import unittest
 from libopensesame.experiment import experiment
@@ -22,39 +23,36 @@ from config.utils import DATA_PATH
 
 
 class check_readandwrite(unittest.TestCase):
-    
     """
     desc:
         Checks whether experiment files can written and read properly in all
         supported formats.
     """
-    
+
     def path(self, basename):
-        
         """
         returns:
             The path to the basename file in the data subfolder.
         """
-        
+
         return os.path.join(DATA_PATH, basename)
-    
+
     def checkRead(self, path, fmt, pool=[]):
-        
         """
         desc:
             Checks whether a single experiment can be read, written, and then
             read again.
-            
+
         arguments:
             path:	The path to the experiment file, or script of the experiment
                     file.
             fmt:	The expected format of the experiment file when re-opening
                     it.
-        
+
         keywords:
             pool:	A list of filenames that should be in the file pool.
         """
-        
+
         e = experiment(string=path)
         self.assertEqual(e.var.title, 'New experiment')
         for basename in pool:
@@ -62,20 +60,18 @@ class check_readandwrite(unittest.TestCase):
         osexpwriter(e, 'tmp.osexp')
         r = osexpreader(e, 'tmp.osexp')
         self.assertEqual(r.format, fmt)
-    
+
     def runTest(self):
-        
         """
         desc:
             Runs the full test.
         """
-        
-        self.checkRead(self.path('targzfile.osexp'), fmt='targz',
-            pool=['tést.txt'])
+
+        self.checkRead(self.path('targzfile.osexp'), fmt='targz', pool=['tést.txt'])
         self.checkRead(self.path('scriptfile.osexp'), fmt='scriptfile')
         with open(self.path('scriptfile.osexp')) as fd:
             self.checkRead(fd.read(), fmt='scriptfile')
 
-    
+
 if __name__ == '__main__':
     unittest.main()

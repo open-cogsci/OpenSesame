@@ -14,17 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('confirmation', category='core')
 
 
 class Confirmation(QtWidgets.QMessageBox, BaseSubcomponent):
-
     """A simple yes/ no/ cancel confirmation dialog."""
-    def __init__(self, main_window, msg, title=None, allow_cancel=False,
-                 default='no'):
+
+    def __init__(self, main_window, msg, title=None, allow_cancel=False, default='no'):
         """Constructor.
 
         Parameters

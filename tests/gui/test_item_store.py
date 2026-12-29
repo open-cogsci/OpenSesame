@@ -15,6 +15,7 @@ General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import unittest
 
 
@@ -32,7 +33,8 @@ class check_item_store(unittest.TestCase):
         """items.new() should create the item and flag the experiment as
         unsaved."""
         item = self.win.experiment.items.new(
-            _type='inline_script', name='store_test_item')
+            _type='inline_script', name='store_test_item'
+        )
         self.assertIn('store_test_item', self.win.experiment.items)
         self.assertEqual(item.item_type, 'inline_script')
         self.assertTrue(self.win.unsaved_changes)
@@ -44,7 +46,8 @@ class check_item_store(unittest.TestCase):
         """items.new() should fall back to a missing_item placeholder when
         the plugin cannot be loaded."""
         item = self.win.experiment.items.new(
-            _type='definitely_not_a_plugin', name='store_missing_item')
+            _type='definitely_not_a_plugin', name='store_missing_item'
+        )
         self.assertIn('store_missing_item', self.win.experiment.items)
         self.assertEqual(item.item_type, 'missing_item')
         del self.win.experiment.items['store_missing_item']
@@ -59,11 +62,13 @@ class check_item_store(unittest.TestCase):
         self.assertNotIn('welcome', self.win.experiment.items)
         # The overview tree should have been updated as well.
         from qtpy import QtCore
-        self.assertTrue(self.win.ui.itemtree.findItems(
-            'welcome_renamed',
-            QtCore.Qt.MatchFixedString | QtCore.Qt.MatchRecursive))
-        result = self.win.experiment.items.rename(
-            'welcome_renamed', 'welcome')
+
+        self.assertTrue(
+            self.win.ui.itemtree.findItems(
+                'welcome_renamed', QtCore.Qt.MatchFixedString | QtCore.Qt.MatchRecursive
+            )
+        )
+        result = self.win.experiment.items.rename('welcome_renamed', 'welcome')
         self.assertEqual(result, 'welcome')
         self.assertIn('welcome', self.win.experiment.items)
 
@@ -71,10 +76,8 @@ class check_item_store(unittest.TestCase):
         """items.rename() should refuse to rename a nonexistent item or an
         item to its current name, and should auto-generate a unique name
         when the requested name is empty or already taken."""
-        self.assertIsNone(
-            self.win.experiment.items.rename('no_such_item', 'whatever'))
-        self.assertIsNone(
-            self.win.experiment.items.rename('welcome', 'welcome'))
+        self.assertIsNone(self.win.experiment.items.rename('no_such_item', 'whatever'))
+        self.assertIsNone(self.win.experiment.items.rename('welcome', 'welcome'))
         for to_name in ('', 'experiment'):
             result = self.win.experiment.items.rename('welcome', to_name)
             self.assertIsNotNone(result)
@@ -88,15 +91,15 @@ class check_item_store(unittest.TestCase):
         from libqtopensesame.misc.config import cfg
 
         items = self.win.experiment.items
-        with mock.patch.object(items, 'is_supported',
-                               side_effect=lambda item_type: item_type != 'loop'):
+        with mock.patch.object(
+            items, 'is_supported', side_effect=lambda item_type: item_type != 'loop'
+        ):
             available = items.available_item_types()
         self.assertNotIn('loop', available)
         self.assertIn('sequence', available)
         self.assertEqual(len(available), len(set(available)))
-        core = [item for item in self.win.experiment.core_items
-                if item in available]
-        self.assertEqual(available[:len(core)], core)
+        core = [item for item in self.win.experiment.core_items if item in available]
+        self.assertEqual(available[: len(core)], core)
 
         key = 'plugin_enabled_notepad'
         cfg.register(key, True)
@@ -117,13 +120,31 @@ class check_item_store(unittest.TestCase):
         names_before = set(items)
         unsaved_before = self.win.unsaved_changes
         item_types = (
-            'sequence', 'loop', 'sketchpad', 'feedback', 'keyboard_response',
-            'mouse_response', 'sampler', 'synth', 'logger', 'inline_script',
-            'advanced_delay', 'coroutines', 'form_base', 'form_consent',
-            'form_multiple_choice', 'form_text_display', 'form_text_input',
-            'joystick', 'notepad', 'quest_staircase_init',
-            'quest_staircase_next', 'repeat_cycle', 'reset_feedback', 'srbox',
-            'touch_response'
+            'sequence',
+            'loop',
+            'sketchpad',
+            'feedback',
+            'keyboard_response',
+            'mouse_response',
+            'sampler',
+            'synth',
+            'logger',
+            'inline_script',
+            'advanced_delay',
+            'coroutines',
+            'form_base',
+            'form_consent',
+            'form_multiple_choice',
+            'form_text_display',
+            'form_text_input',
+            'joystick',
+            'notepad',
+            'quest_staircase_init',
+            'quest_staircase_next',
+            'repeat_cycle',
+            'reset_feedback',
+            'srbox',
+            'touch_response',
         )
         for item_type in item_types:
             with self.subTest(item_type=item_type):
@@ -137,13 +158,15 @@ class check_item_store(unittest.TestCase):
                     self.assertFalse(doc.startswith('define '))
                     item_class = items.item_class(item_type)
                     item = item_class.__new__(item_class)
-                    Item.__init__(item, f'reference_doc_{item_type}',
-                                  self.win.experiment, doc)
+                    Item.__init__(
+                        item, f'reference_doc_{item_type}', self.win.experiment, doc
+                    )
         self.assertEqual(names_before, set(items))
         self.assertEqual(unsaved_before, self.win.unsaved_changes)
         self.assertIsNone(QtItem.reference_doc)
-        self.assertNotEqual(items.reference_doc('coroutines'),
-                            items.reference_doc('sequence'))
+        self.assertNotEqual(
+            items.reference_doc('coroutines'), items.reference_doc('sequence')
+        )
         with self.assertRaises(ItemTypeDoesNotExist):
             items.reference_doc('definitely_not_a_plugin')
 
@@ -151,15 +174,24 @@ class check_item_store(unittest.TestCase):
         """Every built-in plugin and bundled extension has a reference."""
         items = self.win.experiment.items
         first_party = {
-            'advanced_delay', 'coroutines', 'form_base', 'form_consent',
-            'form_multiple_choice', 'form_text_display', 'form_text_input',
-            'joystick', 'notepad', 'quest_staircase_init',
-            'quest_staircase_next', 'repeat_cycle', 'reset_feedback', 'srbox',
-            'touch_response'
+            'advanced_delay',
+            'coroutines',
+            'form_base',
+            'form_consent',
+            'form_multiple_choice',
+            'form_text_display',
+            'form_text_input',
+            'joystick',
+            'notepad',
+            'quest_staircase_init',
+            'quest_staircase_next',
+            'repeat_cycle',
+            'reset_feedback',
+            'srbox',
+            'touch_response',
         }
         discovered = {plugin.name for plugin in items.plugin_manager}
-        self.assertTrue(first_party <= discovered,
-                        first_party - discovered)
+        self.assertTrue(first_party <= discovered, first_party - discovered)
         for item_type in sorted(first_party):
             with self.subTest(plugin=item_type):
                 doc = items.reference_doc(item_type)
@@ -179,7 +211,8 @@ class check_item_store(unittest.TestCase):
         doc = self.win.experiment.items.reference_doc('inline_script')
         for phase in ('PREPARE', 'RUN'):
             script = doc.split(f'# START_{phase}_PHASE\n', 1)[1].split(
-                f'# END_{phase}_PHASE', 1)[0]
+                f'# END_{phase}_PHASE', 1
+            )[0]
             ast.parse(script)
 
     def test_toolbar_uses_shared_availability(self):
@@ -188,13 +221,16 @@ class check_item_store(unittest.TestCase):
 
         items = self.win.experiment.items
         toolbar = self.win.ui.toolbar_items
-        with mock.patch.object(items, 'available_item_types',
-                               return_value=['sketchpad', 'notepad']) as available:
+        with mock.patch.object(
+            items, 'available_item_types', return_value=['sketchpad', 'notepad']
+        ) as available:
             toolbar.build()
-            self.assertEqual([item.item for item in toolbar._items],
-                             ['sketchpad', 'notepad'])
+            self.assertEqual(
+                [item.item for item in toolbar._items], ['sketchpad', 'notepad']
+            )
             available.assert_called_once_with(
-                check_supported=hasattr(self.win, 'extension_manager'))
+                check_supported=hasattr(self.win, 'extension_manager')
+            )
 
 
 class check_markdown_parser(unittest.TestCase):
@@ -221,8 +257,7 @@ class check_markdown_parser(unittest.TestCase):
 
     def test_highlight_python(self):
         """~~~python blocks should be syntax-highlighted to HTML."""
-        html = self._parser().to_html(
-            '~~~ python\nvar.x = 1\n~~~')
+        html = self._parser().to_html('~~~ python\nvar.x = 1\n~~~')
         self.assertIn('var.x', html)
         self.assertNotIn('~~~', html)
 

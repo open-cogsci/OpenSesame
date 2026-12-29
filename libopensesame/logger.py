@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.item import Item
 import fnmatch
@@ -23,7 +24,7 @@ from libopensesame.exceptions import InvalidOpenSesameScript
 
 class Logger(Item):
     """The logger item logs experimental data (i.e. variables)."""
-    
+
     description = 'Logs experimental data'
     is_oneshot_coroutine = True
     # Included in the system diagnostics with the default variables; the log
@@ -37,7 +38,7 @@ class Logger(Item):
         self.var.auto_log = 'yes'
         self.exclude_patterns = []
         self._exclude_vars = []
-        
+
     def _is_excluded(self, var):
         if var in self._logvars:
             return False
@@ -68,7 +69,8 @@ class Logger(Item):
                 if var not in self._logvars and not self._is_excluded(var):
                     oslogger.warning(
                         f'the variable {var} was created after the first '
-                        f'logger call and will therefore not be logged.')
+                        f'logger call and will therefore not be logged.'
+                    )
         self.experiment.log.write_vars(self._logvars)
 
     def coroutine(self, coroutines):
@@ -87,10 +89,8 @@ class Logger(Item):
             if cmd in ('log', 'exclude') and len(arglist) > 0:
                 if cmd == 'log':
                     for var in arglist:
-                        if not self.experiment.syntax.valid_var_name(
-                                safe_decode(var)):
-                            oslogger.error(
-                                f'{var} is not a valid variable name')
+                        if not self.experiment.syntax.valid_var_name(safe_decode(var)):
+                            oslogger.error(f'{var} is not a valid variable name')
                     self.logvars += arglist
                 else:
                     self.exclude_patterns += arglist
@@ -98,11 +98,9 @@ class Logger(Item):
     def to_string(self):
         s = super().to_string('logger')
         for var in self.logvars:
-            s += '\t' + self.experiment.syntax.create_cmd(
-                'log', [var]) + '\n'
+            s += '\t' + self.experiment.syntax.create_cmd('log', [var]) + '\n'
         for var in self.exclude_patterns:
-            s += '\t' + self.experiment.syntax.create_cmd(
-                'exclude', [var]) + '\n'
+            s += '\t' + self.experiment.syntax.create_cmd('exclude', [var]) + '\n'
         return s
 
 

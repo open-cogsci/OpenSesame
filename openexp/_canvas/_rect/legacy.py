@@ -14,15 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._rect.rect import Rect
 from openexp._canvas._element.legacy import LegacyElement
 import pygame
 
 
 class Legacy(LegacyElement, Rect):
-
     def prepare(self):
 
         x, y = self.to_xy(self.x, self.y)
-        pygame.draw.rect(self.surface, self.color.backend_color,
-                         (x, y, self.w, self.h), 0 if self.fill else self.penwidth)
+        pygame.draw.rect(
+            self.surface,
+            self.color.backend_color,
+            (x, y, self.w, self.h),
+            0 if self.fill else self.penwidth,
+        )

@@ -13,6 +13,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy.QtWidgets import QStyledItemDelegate, QLineEdit
 from qtpy.QtGui import QFocusEvent
 from qtpy.QtCore import Qt, QRect
@@ -29,6 +30,7 @@ class ItemNameEditor(QLineEdit):
     the text. This encourages users to leave this suffix untouched, thus
     resulting in more meaningful item names.
     """
+
     def focusInEvent(self, event):
         super().focusInEvent(event)
         item_name = self.text()
@@ -45,10 +47,11 @@ class ItemNameEditor(QLineEdit):
 
 class ItemNameDelegate(QStyledItemDelegate):
     """A delegate that makes uses the custom ItemNameEditor for editing item
-    names. The geometry update is required to make sure that the custom 
+    names. The geometry update is required to make sure that the custom
     editor appears at the correct location, taking into account both the header
     (if present) and the icon.
     """
+
     def createEditor(self, parent, option, index):
         editor = ItemNameEditor(self.parent())
         text = index.data()

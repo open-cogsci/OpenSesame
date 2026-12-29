@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from ..form_base.form_base import FormBase
 
 default_script = """
@@ -29,7 +30,7 @@ widget 1 2 1 1 button text={ok_text}
 
 
 class FormTextDisplay(FormBase):
-    reference_doc = '''# Reference for the body of a form_text_display item (without `define`).
+    reference_doc = """# Reference for the body of a form_text_display item (without `define`).
 set description "A simple text display form"
 set timeout infinite
 # Relative column and row sizes.
@@ -45,7 +46,7 @@ __end__
 widget 0 0 3 1 label text="{form_title}"
 widget 0 1 3 1 label center=no text="{form_text}"
 widget 1 2 1 1 button text="{ok_text}"
-'''
+"""
 
     initial_view = 'controls'
     # Included in the system diagnostics; the timeout avoids waiting for the

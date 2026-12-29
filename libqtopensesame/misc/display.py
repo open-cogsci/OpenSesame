@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore
 
 # The DPI of the browser appears to be hard-set to 96, so we need adjust the
@@ -21,6 +22,6 @@ from qtpy import QtCore
 STANDARD_DPI = 96
 try:
     system_dpi = QtCore.QCoreApplication.instance().desktop().screen().logicalDpiX()
-    display_scaling = 1. * system_dpi / STANDARD_DPI
+    display_scaling = 1.0 * system_dpi / STANDARD_DPI
 except Exception:
     display_scaling = 1

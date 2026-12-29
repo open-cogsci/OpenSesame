@@ -14,10 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_open, safe_yaml_load
 from openexp import resources
 from functools import partial
 import inspect
+
 try:
     from yamldoc._functiondoc import FunctionDoc
     from yamldoc import inherit as docinherit
@@ -26,8 +28,7 @@ except:
     docinherit = type
 
 _backend_info = None
-_backend_types = ['canvas', 'keyboard', 'mouse', 'sampler', 'color',
-                  'clock', 'log']
+_backend_types = ['canvas', 'keyboard', 'mouse', 'sampler', 'color', 'clock', 'log']
 
 
 def backend_info():
@@ -142,6 +143,7 @@ def configurable(fnc):
     -------
     A decorated configurable function.
     """
+
     def inner(self, *arglist, **kwdict):
 
         cfg = {}
@@ -156,6 +158,7 @@ def configurable(fnc):
         if len(cfg) > 0:
             self.set_config(**old_cfg)
         return retval
+
     # We need to copy the docstring and argument specification, otherwise using
     # this decorator will break the documentation functions.
     inner.__doc__ = fnc.__doc__
@@ -196,8 +199,8 @@ def docstring(key):
 
 
 class Backend:
-
     """A base backend that provides the configurable framework."""
+
     docinherit = type
 
     def __init__(self, configurables={}, **cfg):
@@ -216,10 +219,8 @@ class Backend:
             if hasattr(backend, key):
                 continue
             fnc = property(
-                partial(getter, key),
-                partial(setter, key),
-                deller,
-                docstring(key))
+                partial(getter, key), partial(setter, key), deller, docstring(key)
+            )
             setattr(self.__class__, key, fnc)
         self.__cfg__ = {}
         _cfg = self.default_config().copy()
@@ -237,9 +238,8 @@ class Backend:
         val
             The value of the configurable.
         """
-        if not val is None and not isinstance(val, list):
-            raise TypeError(
-                '%s should be a list or None, not %s' % (key, val))
+        if val is not None and not isinstance(val, list):
+            raise TypeError('%s should be a list or None, not %s' % (key, val))
 
     @classmethod
     def assert_bool(cls, key, val):
@@ -253,8 +253,7 @@ class Backend:
             The value of the configurable.
         """
         if not isinstance(val, bool) and not isinstance(val, int):
-            raise TypeError(
-                '%s should be True or False, not %s' % (key, val))
+            raise TypeError('%s should be True or False, not %s' % (key, val))
 
     @classmethod
     def assert_numeric_or_None(cls, key, val):
@@ -267,11 +266,10 @@ class Backend:
         val
             The value of the configurable.
         """
-        if not val is None and not isinstance(val, int) and \
-                not isinstance(val, float):
+        if val is not None and not isinstance(val, int) and not isinstance(val, float):
             raise TypeError(
-                '%s should be numeric (float or int) or None, not %s'
-                % (key, val))
+                '%s should be numeric (float or int) or None, not %s' % (key, val)
+            )
 
     @classmethod
     def assert_numeric(cls, key, val):
@@ -285,8 +283,7 @@ class Backend:
             The value of the configurable.
         """
         if not isinstance(val, int) and not isinstance(val, float):
-            raise TypeError(
-                '%s should be numeric (float or int), not %s' % (key, val))
+            raise TypeError('%s should be numeric (float or int), not %s' % (key, val))
 
     @classmethod
     def assert_string(cls, key, val):
@@ -300,8 +297,7 @@ class Backend:
             The value of the configurable.
         """
         if not isinstance(val, str):
-            raise TypeError(
-                '%s should be string (str or unicode), not %s' % (key, val))
+            raise TypeError('%s should be string (str or unicode), not %s' % (key, val))
 
     def get_config(self):
         """{nodoc}

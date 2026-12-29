@@ -14,11 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.item_name_delegate import ItemNameEditor
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('header_widget', category='core')
 
 
@@ -27,21 +29,23 @@ MAX_NAME_LENGTH = 30
 
 class HeaderWidget(BaseWidget):
     """Editable labels for an item's name and description.
-    
+
     Parameters
     ----------
     item
         QtItem
     """
+
     def __init__(self, item):
         super().__init__(item.main_window)
         self.setCursor(QtCore.Qt.IBeamCursor)
-        self.setToolTip(_("Click to edit"))
+        self.setToolTip(_('Click to edit'))
         self.item = item
         self.label_name = QtWidgets.QLabel()
         self.label_name.setObjectName('item_name')
-        self.label_name.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
-                                      QtWidgets.QSizePolicy.Fixed)
+        self.label_name.setSizePolicy(
+            QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed
+        )
         self.label_type = QtWidgets.QLabel()
         self.label_type.setObjectName('item_type')
         self.edit_name = ItemNameEditor()
@@ -69,8 +73,7 @@ class HeaderWidget(BaseWidget):
         vbox.addWidget(self.label_desc)
         vbox.addWidget(self.edit_desc)
         self.refresh()
-        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding,
-                           QtWidgets.QSizePolicy.Fixed)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
         self.setLayout(vbox)
 
     def refresh(self):
@@ -87,11 +90,13 @@ class HeaderWidget(BaseWidget):
         label_type: str or None, optional
         """
         self.label_name.setText(
-            name if len(name) < MAX_NAME_LENGTH
-            else name[:MAX_NAME_LENGTH - 1] + '…')
+            name if len(name) < MAX_NAME_LENGTH else name[: MAX_NAME_LENGTH - 1] + '…'
+        )
         self.label_type.setText(
-            ' — ' + label_type if label_type is not None
-            else ' — ' + self.item.item_type.replace("_", " "))
+            ' — ' + label_type
+            if label_type is not None
+            else ' — ' + self.item.item_type.replace('_', ' ')
+        )
         self.edit_name.setText(name)
 
     def set_desc(self, desc):

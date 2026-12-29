@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.misc import yes_no_to_bool
 from qtpy import QtCore, QtWidgets
 from libopensesame.feedback import Feedback
@@ -22,6 +23,7 @@ from libqtopensesame.widgets.font_widget import FontWidget
 from libqtopensesame._input.conditional_expression import ConditionalExpression
 from libqtopensesame.validators import CondValidator
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('sketchpad', category='item')
 
 
@@ -52,8 +54,18 @@ class Property:
         A tooltip text.
     """
 
-    def __init__(self, name, label, _type=str, widget=None, options=None,
-                 min=None, max=None, suffix=None, tooltip=None):
+    def __init__(
+        self,
+        name,
+        label,
+        _type=str,
+        widget=None,
+        options=None,
+        min=None,
+        max=None,
+        suffix=None,
+        tooltip=None,
+    ):
         self.name = name
         self.label = label
         self._type = _type
@@ -100,8 +112,7 @@ BG_OPTIONS = [
 # The properties that every element has, in the order in which they appear in
 # the inspector.
 NAME_PROPERTY = Property('name', _('Name'), str)
-SHOW_IF_PROPERTY = Property('show_if', _('Show if'), str,
-                            widget='condition')
+SHOW_IF_PROPERTY = Property('show_if', _('Show if'), str, widget='condition')
 
 
 def schema_for(element_or_class):
@@ -121,8 +132,11 @@ def schema_for(element_or_class):
     list
         A list of Property objects.
     """
-    cls = element_or_class if isinstance(element_or_class, type) \
+    cls = (
+        element_or_class
+        if isinstance(element_or_class, type)
         else type(element_or_class)
+    )
     schema = getattr(cls, 'EDITABLE_PROPERTIES', None)
     if schema:
         return list(schema)
@@ -144,6 +158,7 @@ def fallback_schema(cls):
     list
         A list of Property objects.
     """
+
     def requires(name):
         fnc = getattr(cls, 'requires_%s' % name, None)
         return fnc is not None and fnc()
@@ -155,20 +170,15 @@ def fallback_schema(cls):
             Property('y', _('Y'), int, suffix=' px'),
         ]
         if requires('color'):
-            schema.append(
-                Property('color', _('Color'), str, widget='color'))
+            schema.append(Property('color', _('Color'), str, widget='color'))
         if requires('penwidth'):
-            schema.append(
-                Property('penwidth', _('Penwidth'), int, min=1,
-                         suffix=' px'))
+            schema.append(Property('penwidth', _('Penwidth'), int, min=1, suffix=' px'))
         if requires('fill'):
             schema.append(Property('fill', _('Fill'), bool))
     if requires('scale'):
-        schema.append(
-            Property('scale', _('Scale'), float, min=.01, suffix=' x'))
+        schema.append(Property('scale', _('Scale'), float, min=0.01, suffix=' x'))
     if requires('rotation'):
-        schema.append(Property('rotation', _('Rotation'), int,
-                               suffix='°'))
+        schema.append(Property('rotation', _('Rotation'), int, suffix='°'))
     if requires('text'):
         schema.append(Property('text', _('Text'), str, widget='text'))
     return schema
@@ -207,12 +217,25 @@ def tool_schema(element_class):
 # from the sketchpad when a new element is drawn. These are shown as the
 # defaults of a drawing tool; all other properties only apply to elements
 # that already exist.
-_TOOL_DEFAULT_NAMES = frozenset([
-    'color', 'penwidth', 'fill', 'show_if', 'center', 'scale',
-    'rotation', 'arrow_head_width', 'arrow_body_width',
-    'arrow_body_length', 'font_family', 'font_size', 'font_bold',
-    'font_italic', 'html',
-])
+_TOOL_DEFAULT_NAMES = frozenset(
+    [
+        'color',
+        'penwidth',
+        'fill',
+        'show_if',
+        'center',
+        'scale',
+        'rotation',
+        'arrow_head_width',
+        'arrow_body_width',
+        'arrow_body_length',
+        'font_family',
+        'font_size',
+        'font_bold',
+        'font_italic',
+        'html',
+    ]
+)
 
 
 def _is_tool_default(name):
@@ -272,8 +295,7 @@ class SketchpadInspector(QtWidgets.QWidget):
         # The height is set explicitly as well, by fit_to_content(), because
         # the inspector should not fill the full height of the sketchpad, but
         # only the height that its content needs.
-        self.setSizePolicy(QtWidgets.QSizePolicy.Fixed,
-                           QtWidgets.QSizePolicy.Fixed)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
 
     def attach(self, sketchpad_widget):
         """Attaches the inspector to a sketchpad widget. This is called by
@@ -324,8 +346,7 @@ class SketchpadInspector(QtWidgets.QWidget):
         # layout and stays there.
         self._body_layout.addStretch(1)
         self._placeholder = QtWidgets.QLabel(_('No element selected'))
-        self._placeholder.setAlignment(QtCore.Qt.AlignHCenter |
-                                       QtCore.Qt.AlignTop)
+        self._placeholder.setAlignment(QtCore.Qt.AlignHCenter | QtCore.Qt.AlignTop)
         self._body_layout.addWidget(self._placeholder)
         self._placeholder.hide()
         self._built = True
@@ -380,8 +401,8 @@ class SketchpadInspector(QtWidgets.QWidget):
         properties = [Property('duration', _('Duration'), str)]
         if isinstance(self.sketchpad, Feedback):
             properties.append(
-                Property('reset_variables', _('Reset feedback variables'),
-                         bool))
+                Property('reset_variables', _('Reset feedback variables'), bool)
+            )
         self._add_rows(properties, None)
 
     def fit_to_content(self):
@@ -402,7 +423,7 @@ class SketchpadInspector(QtWidgets.QWidget):
         size = self._content_size()
         # The scroll area has a minimum width of its own and does not fit in
         # a narrower inspector, so that minimum is the lower bound. The margin
-        # is added to avoid scrollbars when the content is just a bit wider 
+        # is added to avoid scrollbars when the content is just a bit wider
         # than the calculation.
         width = max(size.width(), self._scroll_area.minimumWidth()) + 60
         height = max(size.height(), self.minimumHeight()) + 60
@@ -541,9 +562,12 @@ class SketchpadInspector(QtWidgets.QWidget):
             # properties (for example [width]) next to the disabled field.
             badge = QtWidgets.QLabel()
             badge.setObjectName('inspector-variable')
-            badge.setToolTip(_(
-                'This value is defined by a variable and cannot be edited '
-                'here. To change it, edit the script of the element.'))
+            badge.setToolTip(
+                _(
+                    'This value is defined by a variable and cannot be edited '
+                    'here. To change it, edit the script of the element.'
+                )
+            )
             badge.hide()
             field._variable_badge = badge
             # The value is set only after the badge exists, because setting a
@@ -581,8 +605,7 @@ class SketchpadInspector(QtWidgets.QWidget):
             field.currentIndexChanged.connect(self._apply_choice)
         elif kind == 'color':
             field = ColorEdit(self.main_window)
-            field.initialize(
-                experiment=self.sketchpad.experiment, parent=self)
+            field.initialize(experiment=self.sketchpad.experiment, parent=self)
             # ColorEdit only emits textEdited/ textChanged from apply(), which
             # is triggered by the color dialog and when the line edit is
             # finished (enter, focus out). Programmatic setText() does not
@@ -615,14 +638,12 @@ class SketchpadInspector(QtWidgets.QWidget):
             button.setFixedWidth(32)
             layout.addWidget(edit)
             layout.addWidget(button)
-            button.clicked.connect(
-                lambda checked=False, e=edit: self._pick_file(e))
+            button.clicked.connect(lambda checked=False, e=edit: self._pick_file(e))
             field.edit = edit
         elif kind == 'condition':
             field = ConditionalExpression(self.main_window)
             field.verb = 'show'
-            field.setValidator(CondValidator(self.main_window,
-                                             default='always'))
+            field.setValidator(CondValidator(self.main_window, default='always'))
             field.editingFinished.connect(self._apply_condition)
         elif kind == 'int':
             field = QtWidgets.QSpinBox()
@@ -630,15 +651,18 @@ class SketchpadInspector(QtWidgets.QWidget):
             # values, because coordinates are relative to the display center.
             field.setRange(
                 int(prop.min) if prop.min is not None else -999999,
-                int(prop.max) if prop.max is not None else 999999)
+                int(prop.max) if prop.max is not None else 999999,
+            )
             if prop.suffix:
                 field.setSuffix(prop.suffix)
             field.valueChanged.connect(self._apply_int)
         elif kind == 'float':
             field = QtWidgets.QDoubleSpinBox()
             field.setDecimals(2)
-            field.setRange(prop.min if prop.min is not None else -999999.,
-                           prop.max if prop.max is not None else 999999.)
+            field.setRange(
+                prop.min if prop.min is not None else -999999.0,
+                prop.max if prop.max is not None else 999999.0,
+            )
             if prop.suffix:
                 field.setSuffix(prop.suffix)
             field.valueChanged.connect(self._apply_float)
@@ -696,6 +720,7 @@ class SketchpadInspector(QtWidgets.QWidget):
         element : sketchpad element or None
             The element whose font is shown, or None for the tool defaults.
         """
+
         def get(name, fallback):
             if element is not None:
                 return element.properties.get(name, fallback)
@@ -708,12 +733,13 @@ class SketchpadInspector(QtWidgets.QWidget):
             family=str(get('font_family', 'mono')),
             size=size,
             italic=yes_no_to_bool(get('font_italic', 'no')),
-            bold=yes_no_to_bool(get('font_bold', 'no')))
+            bold=yes_no_to_bool(get('font_bold', 'no')),
+        )
         # A variable-defined value cannot be represented by the widget; the
         # raw values are shown as a tooltip instead.
         variable = [
-            name for name in ('font_family', 'font_size', 'font_bold',
-                              'font_italic')
+            name
+            for name in ('font_family', 'font_size', 'font_bold', 'font_italic')
             if element is not None and not _is_plain(element.properties.get(name))
         ]
         if variable:
@@ -752,7 +778,7 @@ class SketchpadInspector(QtWidgets.QWidget):
                     field.setEnabled(True)
                     _clear_variable(field)
                 else:
-                    field.setValue(0.)
+                    field.setValue(0.0)
                     field.setEnabled(False)
                     _mark_variable(field, value)
             elif isinstance(field, QtWidgets.QComboBox):
@@ -778,8 +804,7 @@ class SketchpadInspector(QtWidgets.QWidget):
                 # size, bold, italic), which are set together through
                 # set_font() by the font_family field (see refresh()).
                 pass
-            elif hasattr(field, 'edit') and isinstance(field.edit,
-                                                        QtWidgets.QLineEdit):
+            elif hasattr(field, 'edit') and isinstance(field.edit, QtWidgets.QLineEdit):
                 field.edit.setText('' if value is None else str(value))
             elif isinstance(field, QtWidgets.QLineEdit):
                 if value is not None:
@@ -795,7 +820,7 @@ class SketchpadInspector(QtWidgets.QWidget):
         if self._updating:
             return
         self.property_changed.emit(name, value)
-        
+
     def _apply_choice(self, index):
         name = self._name_of(self.sender())
         if name:
@@ -851,7 +876,7 @@ class SketchpadInspector(QtWidgets.QWidget):
             'font_family': str(family),
             'font_size': int(size) if size >= 0 else None,
             'font_bold': bold,
-            'font_italic': italic
+            'font_italic': italic,
         }
         # Only the keywords that actually changed are applied. The widget
         # always reports all four, but an unchanged value must not be
@@ -865,8 +890,7 @@ class SketchpadInspector(QtWidgets.QWidget):
                 continue
             if elements and name in elements[0].properties:
                 current = elements[0].properties[name]
-                if not _is_plain(current) or \
-                        _same_value(current, value):
+                if not _is_plain(current) or _same_value(current, value):
                     # Variable-defined, or unchanged
                     del changes[name]
         for name, value in changes.items():
@@ -880,8 +904,7 @@ class SketchpadInspector(QtWidgets.QWidget):
     def _name_of(self, widget):
         """Returns the property name that a widget edits."""
         for name, field in self._fields.items():
-            if field is widget or \
-                    (hasattr(field, 'edit') and field.edit is widget):
+            if field is widget or (hasattr(field, 'edit') and field.edit is widget):
                 return name
         return None
 
@@ -890,7 +913,8 @@ class SketchpadInspector(QtWidgets.QWidget):
         from libqtopensesame.widgets import pool_widget
 
         _file = pool_widget.select_from_pool(
-            self.main_window, parent=self.sketchpad_widget)
+            self.main_window, parent=self.sketchpad_widget
+        )
         if not _file:
             return
         edit.setText(_file)
@@ -959,8 +983,11 @@ def _same_value(old, new):
     numbers may be stored as strings."""
     # Both values may be a bool or a yes/ no string ('no' is a trueish
     # string, so truthiness alone is not enough)
-    if isinstance(old, (bool, str)) and str(old).lower() in ('yes', 'no', 'true', 'false') \
-            or isinstance(new, bool):
+    if (
+        isinstance(old, (bool, str))
+        and str(old).lower() in ('yes', 'no', 'true', 'false')
+        or isinstance(new, bool)
+    ):
         return _is_truthy(old) == _is_truthy(new)
     if _is_numeric(old) or _is_numeric(new):
         try:

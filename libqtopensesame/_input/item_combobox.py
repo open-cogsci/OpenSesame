@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from qtpy import QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('item_combobox', category='core')
 
 
 class ItemComboBox(QtWidgets.QComboBox, BaseSubcomponent):
-
     """A combobox to select existing items."""
+
     def __init__(self, parent=None, filter_fnc=None):
 
         QtWidgets.QComboBox.__init__(self, parent)
@@ -84,8 +86,9 @@ class ItemComboBox(QtWidgets.QComboBox, BaseSubcomponent):
         self.setItemIcon(0, self.theme.qicon('go-down'))
         for i, item_name in enumerate(self.items):
             self.addItem(item_name)
-            self.setItemIcon(i+1,
-                             self.theme.qicon(self.item_store[item_name].item_icon()))
+            self.setItemIcon(
+                i + 1, self.theme.qicon(self.item_store[item_name].item_icon())
+            )
         self.select(prev_selected)
 
 

@@ -14,15 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tree_base_item', category='core')
 
 
 class TreeBaseItem(BaseSubcomponent, QtWidgets.QTreeWidgetItem):
-
     """A base class that corresponds to any widget in the overview area."""
+
     def start_edit(self, col):
 
         self.treeWidget().editItem(self, col)
@@ -64,9 +66,9 @@ class TreeBaseItem(BaseSubcomponent, QtWidgets.QTreeWidgetItem):
     def copy_unlinked(self):
 
         pass
-    
+
     def copy_shallow(self):
-        
+
         pass
 
     def delete(self):

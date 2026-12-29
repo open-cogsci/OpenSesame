@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.exceptions import InvalidValue
 from openexp.sampler import Sampler as OpenExpSampler
@@ -24,8 +25,8 @@ from libopensesame.mouse_response import MouseResponseMixin
 
 
 class Sampler(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
-
     """An item for sound-file playback."""
+
     description = 'Plays a sound file in .wav or .ogg format'
     is_oneshot_coroutine = True
     # Included in the system diagnostics. The harness puts a short sound file
@@ -66,7 +67,7 @@ class Sampler(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
         """See item."""
         super().prepare()
         if safe_decode(self.var.sample).strip() == '':
-            raise InvalidValue(f'No sample has been specified')
+            raise InvalidValue('No sample has been specified')
         sample = self.experiment.pool[self.var.sample]
         self.sampler = OpenExpSampler(self.experiment, sample)
         pan = self.var.pan
@@ -96,8 +97,10 @@ class Sampler(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
 
     def var_info(self):
         """See item."""
-        if self.var.get('duration', _eval=False, default='') in \
-                ['keypress', 'mouseclick']:
+        if self.var.get('duration', _eval=False, default='') in [
+            'keypress',
+            'mouseclick',
+        ]:
             return super().var_info()
         return Item.var_info(self)
 

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import OSException, ItemDoesNotExist, InvalidValue
 from libopensesame.base_response_item import BaseResponseItem
 from openexp._canvas.canvas import Canvas
@@ -21,10 +22,10 @@ from openexp.mouse import Mouse
 
 
 class MouseResponseMixin:
-
     """A mixin class that should be inherited along with base_response_item by
     all classes that want to collect mouse responses.
     """
+
     _resp_codes = {
         'none': None,
         'timeout': None,
@@ -35,7 +36,7 @@ class MouseResponseMixin:
         'middle': 2,
         'right': 3,
         'scroll_up': 4,
-        'scroll_down': 5
+        'scroll_down': 5,
     }
 
     def button_code(self, response):
@@ -54,9 +55,7 @@ class MouseResponseMixin:
         else:
             buttonlist = [self.button_code(r) for r in self._allowed_responses]
         self._mouse = Mouse(
-            self.experiment,
-            timeout=self._timeout,
-            buttonlist=buttonlist
+            self.experiment, timeout=self._timeout, buttonlist=buttonlist
         )
         if self.var.get('event_type', default='mouseclick') == 'mouseclick':
             return self._mouse.get_click
@@ -64,7 +63,8 @@ class MouseResponseMixin:
             return self._mouse.get_click_release
         raise InvalidValue(
             f'event_type should be "mouseclick" or "mouserelease", not '
-            f'{self.var.event_type}')
+            f'{self.var.event_type}'
+        )
 
     def process_response(self, response_args):
         """See base_response_item."""
@@ -78,22 +78,20 @@ class MouseResponseMixin:
             if self.var.linked_sketchpad not in self.experiment.items:
                 raise ItemDoesNotExist(self.var.linked_sketchpad)
             item = self.experiment.items[self.var.linked_sketchpad]
-            if not hasattr(item, 'canvas') or \
-                    not isinstance(item.canvas, Canvas):
+            if not hasattr(item, 'canvas') or not isinstance(item.canvas, Canvas):
                 raise OSException(
                     f'Linked sketchpad does not have a canvas: '
-                    f'{self.var.linked_sketchpad}')
-            self.experiment.var.cursor_roi = ';'.join(
-                item.canvas.elements_at(*pos)
-            )
+                    f'{self.var.linked_sketchpad}'
+                )
+            self.experiment.var.cursor_roi = ';'.join(item.canvas.elements_at(*pos))
         else:
             self.experiment.var.cursor_roi = 'undefined'
         BaseResponseItem.process_response(self, (response, t1))
 
 
 class MouseResponse(MouseResponseMixin, BaseResponseItem):
-
     """An item for collecting mouse responses."""
+
     description = 'Collects mouse responses'
     process_feedback = True
     # Included in the system diagnostics; a timeout avoids blocking on a
@@ -161,7 +159,7 @@ class MouseResponse(MouseResponseMixin, BaseResponseItem):
         return super().var_info() + [
             ('cursor_x', '[Depends on response]'),
             ('cursor_y', '[Depends on response]'),
-            ('cursor_roi', '[Depends on response]')
+            ('cursor_roi', '[Depends on response]'),
         ]
 
 

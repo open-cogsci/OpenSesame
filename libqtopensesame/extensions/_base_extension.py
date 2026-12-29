@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import os
 import functools
@@ -28,8 +29,8 @@ from libqtopensesame.misc.translate import translation_context
 
 
 class BaseExtension(BaseSubcomponent):
-
     """A base class for GUI extensions."""
+
     extension_filter = None
     preferences_ui = None
 
@@ -50,15 +51,14 @@ class BaseExtension(BaseSubcomponent):
             # Use a special fire() function that keeps track of durations
             self._event_durations = {}
             self.fire = self._fire_and_time
-        self._ = translation_context(snake_case(self.name()),
-                                     category='extension')
+        self._ = translation_context(snake_case(self.name()), category='extension')
         self.setup(main_window)
         if self.name() in self.unloaded_extension_manager:
-            self._unloaded_extension = \
-                self.unloaded_extension_manager[self.name()]
+            self._unloaded_extension = self.unloaded_extension_manager[self.name()]
         else:
-            self._unloaded_extension = \
-                self.unloaded_extension_manager[snake_case(self.name())]
+            self._unloaded_extension = self.unloaded_extension_manager[
+                snake_case(self.name())
+            ]
         self.register_ui_files()
         self.register_config()
         # Store of aliases so that we can still call the extension by its old
@@ -78,6 +78,7 @@ class BaseExtension(BaseSubcomponent):
         else:
             if main_window.translators:
                 from qtpy.QtCore import QCoreApplication
+
                 oslogger.info('installing translator {}'.format(qm_path))
                 self._translator = main_window.translators.pop()
                 self._translator.load(qm_path)
@@ -91,11 +92,15 @@ class BaseExtension(BaseSubcomponent):
         """A decorator to execute events in a separate thread, optionally
         after a delay.
         """
+
         def inner(fnc):
             def innermost(self, *args, **kwargs):
-                QtCore.QTimer.singleShot(wait,
-                    functools.partial(fnc, self, *args, **kwargs))
+                QtCore.QTimer.singleShot(
+                    wait, functools.partial(fnc, self, *args, **kwargs)
+                )
+
             return innermost
+
         return inner
 
     @property
@@ -117,18 +122,20 @@ class BaseExtension(BaseSubcomponent):
     @property
     def set_busy(self):
         return self.main_window.set_busy
-    
+
     @property
     def extension_attribute(self):
         return self._unloaded_extension.attribute
-    
+
     @property
     def extension_folder(self):
         return self._unloaded_extension.folder
-    
+
     def folder(self):
-        oslogger.warning('BaseExtension.folder() is deprecated, use '
-                         'BaseExtension.extension_folder instead')
+        oslogger.warning(
+            'BaseExtension.folder() is deprecated, use '
+            'BaseExtension.extension_folder instead'
+        )
         return self._unloaded_extension.folder
 
     def label(self):
@@ -244,10 +251,12 @@ class BaseExtension(BaseSubcomponent):
         menu_pos = self.extension_attribute('menu', None)
         if menu_pos is None:
             return None
-        return (menu_pos.get('submenu', None),
-                menu_pos.get('index', -1),
-                menu_pos.get('separator_before', False),
-                menu_pos.get('separator_after', False))
+        return (
+            menu_pos.get('submenu', None),
+            menu_pos.get('index', -1),
+            menu_pos.get('separator_before', False),
+            menu_pos.get('separator_after', False),
+        )
 
     def toolbar_pos(self):
         """Describes the position of the extension in the toolbar. Normally,
@@ -263,9 +272,11 @@ class BaseExtension(BaseSubcomponent):
         toolbar_pos = self.extension_attribute('toolbar', None)
         if toolbar_pos is None:
             return None
-        return (toolbar_pos.get('index', -1),
-                toolbar_pos.get('separator_before', False),
-                toolbar_pos.get('separator_after', False))
+        return (
+            toolbar_pos.get('index', -1),
+            toolbar_pos.get('separator_before', False),
+            toolbar_pos.get('separator_after', False),
+        )
 
     def activate(self):
         """Is called when the extension is activated through a keyboard
@@ -282,13 +293,12 @@ class BaseExtension(BaseSubcomponent):
             self.notify(
                 f'Extension {self.name()} misbehaved on activate '
                 f'(see debug window for stack trace)',
-                category='warning')
+                category='warning',
+            )
             traceback.print_exc()
-            oslogger.error(
-                f'Extension {self.name()} misbehaved on activate: {e}')
+            oslogger.error(f'Extension {self.name()} misbehaved on activate: {e}')
 
-    def add_action(self, widget, action, index, separator_before,
-                   separator_after):
+    def add_action(self, widget, action, index, separator_before, separator_after):
         """Adds an action to a widget that supports actions (i.e. a QMenu or a
         QToolBar).
 
@@ -305,8 +315,11 @@ class BaseExtension(BaseSubcomponent):
         separator_action
             Indicates whether a separator should be added before the action.
         """
-        if index >= len(widget.actions()) or index < -len(widget.actions()) \
-                or index == -1:
+        if (
+            index >= len(widget.actions())
+            or index < -len(widget.actions())
+            or index == -1
+        ):
             before = None
             widget.addAction(action)
         else:
@@ -358,14 +371,15 @@ class BaseExtension(BaseSubcomponent):
                 name = self.name()
                 resources[f'extensions.{name}.{basename}'] = resource_path
                 if not name.islower():
-                    resources[f'extensions.{snake_case(name)}.{basename}'] = \
+                    resources[f'extensions.{snake_case(name)}.{basename}'] = (
                         resource_path
+                    )
 
-    def qaction(self, icon, label, target, checkable=False, tooltip=None,
-                shortcut=None):
+    def qaction(
+        self, icon, label, target, checkable=False, tooltip=None, shortcut=None
+    ):
         """Creates a QAction for an extension."""
-        action = QtWidgets.QAction(
-            self.theme.qicon(icon), label, self.main_window)
+        action = QtWidgets.QAction(self.theme.qicon(icon), label, self.main_window)
         action.triggered.connect(target)
         action.setCheckable(checkable)
         if tooltip is not None:
@@ -383,21 +397,27 @@ class BaseExtension(BaseSubcomponent):
         if label is None and shortcut is None:
             self.action = None
             return
-        self.action = self.qaction(self.icon(), label,
-                                   self._activate, checkable=self.checkable(),
-                                   tooltip=self.tooltip(), shortcut=shortcut)
+        self.action = self.qaction(
+            self.icon(),
+            label,
+            self._activate,
+            checkable=self.checkable(),
+            tooltip=self.tooltip(),
+            shortcut=shortcut,
+        )
         # Insert the action into the menu
         if self.menu_pos() is not None:
-            submenu_text, index, separator_before, separator_after = \
-                self.menu_pos()
+            submenu_text, index, separator_before, separator_after = self.menu_pos()
             submenu = self.get_submenu(submenu_text)
-            self.add_action(submenu, self.action, index, separator_before,
-                            separator_after)
+            self.add_action(
+                submenu, self.action, index, separator_before, separator_after
+            )
         # Insert the action into the toolbar
         if self.toolbar_pos() is not None:
             index, separator_before, separator_after = self.toolbar_pos()
-            self.add_action(self.toolbar, self.action, index,
-                            separator_before, separator_after)
+            self.add_action(
+                self.toolbar, self.action, index, separator_before, separator_after
+            )
 
     def register_config(self):
         """Registers the extension settings in the config object."""
@@ -415,8 +435,9 @@ class BaseExtension(BaseSubcomponent):
             A ui file.
         """
         from libqtopensesame.widgets.base_preferences_widget import (
-            BasePreferencesWidget
+            BasePreferencesWidget,
         )
+
         return BasePreferencesWidget(self.main_window, ui)
 
     def settings_widget(self):
@@ -435,8 +456,7 @@ class BaseExtension(BaseSubcomponent):
         if settings is None:
             return
         group = QtWidgets.QGroupBox(
-            self._('Extension: %s') % self.name(),
-            self.main_window
+            self._('Extension: %s') % self.name(), self.main_window
         )
         group.__advanced__ = True
         layout = QtWidgets.QFormLayout(group)
@@ -478,7 +498,7 @@ class BaseExtension(BaseSubcomponent):
         """Applies the settings widget. This function is called automatically
         when a default settings widget is created by [settings_widget].
         """
-        
+
         for setting, default in self.extension_attribute('settings', {}).items():
             control = self.settings_controls[setting]
             if isinstance(default, bool):
@@ -490,7 +510,7 @@ class BaseExtension(BaseSubcomponent):
 
     def ext_resource(self, resource):
         """Finds an extension resource, i.e. a file in the extension folder,
-        and returns the full path to the resource. An FileNotFoundError is 
+        and returns the full path to the resource. An FileNotFoundError is
         raised if the resource does not exist.
 
         Parameters
@@ -503,8 +523,7 @@ class BaseExtension(BaseSubcomponent):
         unicode
             The full path to the resource.
         """
-        path = os.path.join(self.extension_folder, 'locale', self.locale,
-                            resource)
+        path = os.path.join(self.extension_folder, 'locale', self.locale, resource)
         if os.path.exists(path):
             return path
         path = os.path.join(self.extension_folder, resource)

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.sketchpad_canvas import SketchpadCanvas
 from libqtopensesame.widgets.sketchpad_widget import SketchpadWidget
 from libqtopensesame.items.qtitem import QtItem
@@ -21,8 +22,8 @@ from libqtopensesame import sketchpad_elements
 
 
 class Feedpad:
-
     """Controls for the sketchpad item."""
+
     help_url = 'manual/stimuli/visual'
     lazy_init = True
 
@@ -167,7 +168,7 @@ class Feedpad:
             dx, dy = element.get_pos()
             dx -= mx
             dy -= my
-            element.set_pos(x+dx, y+dy)
+            element.set_pos(x + dx, y + dy)
 
     def min_z_index(self):
         """Gets the z-index of the top item (i.e. in front of all other
@@ -178,11 +179,13 @@ class Feedpad:
         int
             A z-index.
         """
-        return min([
-            element.z_index
-            for element in self.elements
-            if isinstance(element.z_index, (int, float))
-        ])
+        return min(
+            [
+                element.z_index
+                for element in self.elements
+                if isinstance(element.z_index, (int, float))
+            ]
+        )
 
     def max_z_index(self):
         """Gets the z-index of the bottom item (i.e. below all other items).
@@ -192,11 +195,13 @@ class Feedpad:
         int
             A z-index.
         """
-        return max([
-            element.z_index
-            for element in self.elements
-            if isinstance(element.z_index, (int, float))
-        ])
+        return max(
+            [
+                element.z_index
+                for element in self.elements
+                if isinstance(element.z_index, (int, float))
+            ]
+        )
 
     @property
     def current_color(self):

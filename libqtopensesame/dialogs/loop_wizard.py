@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.oslogging import oslogger
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.dialogs.base_dialog import BaseDialog
@@ -24,8 +25,8 @@ from qtpy import QtWidgets
 
 
 class LoopWizard(BaseDialog):
-
     """The loop-wizard dialog"""
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -37,7 +38,7 @@ class LoopWizard(BaseDialog):
         super().__init__(main_window, ui='dialogs.loop_wizard_dialog')
         try:
             self._dm = pickle.loads(cfg.loop_wizard)
-            assert(isinstance(self._dm, DataMatrix))
+            assert isinstance(self._dm, DataMatrix)
         except Exception as e:
             oslogger.warning(f'failed to restore loop table: {e}')
             self._dm = DataMatrix(length=0)

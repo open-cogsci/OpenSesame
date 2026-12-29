@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import time
 import os
 import json
@@ -22,11 +23,11 @@ from libopensesame.exceptions import UserAborted
 from libqtopensesame.extensions import BaseExtension
 from libopensesame import misc
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('after_experiment', category='extension')
 
 
 class AfterExperiment(BaseExtension):
-
     def event_end_experiment(self, ret_val):
         """Handles the end of an experiment.
 
@@ -45,15 +46,15 @@ class AfterExperiment(BaseExtension):
         """Returns the path to the logfile of the last run, or None if this
         could not be determined.
         """
-        return self.extension_manager.provide('jupyter_workspace_variable',
-                                              name='logfile')
+        return self.extension_manager.provide(
+            'jupyter_workspace_variable', name='logfile'
+        )
 
     @property
     def _extra_data_files(self):
         """Returns list of extra data files, such as eye-tracking data."""
         data_files = self.extension_manager.provide(
-            'jupyter_workspace_variable',
-            name='data_files'
+            'jupyter_workspace_variable', name='data_files'
         )
         if not data_files:
             return
@@ -69,8 +70,7 @@ class AfterExperiment(BaseExtension):
         """Copies the logfile to the file pool."""
         if self._logfile is None:
             return
-        self.main_window.ui.pool_widget.add([self._logfile],
-                                            rename=True)
+        self.main_window.ui.pool_widget.add([self._logfile], rename=True)
 
     def event_after_experiment_open_logfile_folder(self):
         """Opens the logfile folder."""
@@ -91,16 +91,14 @@ class AfterExperiment(BaseExtension):
             logfile = 'Unknown logfile'
         md = safe_read(self.ext_resource('finished.md')) % {
             'time': time.ctime(),
-            'logfile': logfile
+            'logfile': logfile,
         }
         if self._extra_data_files:
-            md += '\n' \
-                + _('The following extra data files where created:') + '\n\n'
+            md += '\n' + _('The following extra data files where created:') + '\n\n'
             for data_file in self._extra_data_files:
                 md += '- `' + data_file + '`\n'
             md += '\n'
-        self.tabwidget.open_markdown(
-            md, 'os-finished-success', _('Finished'))
+        self.tabwidget.open_markdown(md, 'os-finished-success', _('Finished'))
 
     def handle_exception(self, e):
         """Shows a summary when the experiment was aborted.
@@ -111,8 +109,6 @@ class AfterExperiment(BaseExtension):
             The Exception that caused the experiment to stop.
         """
         if isinstance(e, UserAborted):
-            self.extension_manager.fire('notify', message=str(e),
-                                        always_show=True)
+            self.extension_manager.fire('notify', message=str(e), always_show=True)
             return
-        self.tabwidget.open_markdown(e.markdown(), 'os-finished-error',
-                                     e.title())
+        self.tabwidget.open_markdown(e.markdown(), 'os-finished-error', e.title())

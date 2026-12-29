@@ -172,8 +172,10 @@ def _init_runtime(exp, backend: str) -> list[str]:
     try:
         exp.init_sound()
     except Exception as e:  # noqa: BLE001  (reported as a note)
-        notes.append(f'Sound could not be initialized ({type(e).__name__}: '
-                     f'{e}); sampler and synth will likely fail.')
+        notes.append(
+            f'Sound could not be initialized ({type(e).__name__}: '
+            f'{e}); sampler and synth will likely fail.'
+        )
     exp.init_log()
     exp.python_workspace.init_globals()
     exp.reset_feedback()
@@ -198,9 +200,14 @@ def _patch_pause(exp) -> None:
     exp.pause = pause
 
 
-def _run_item(exp, spec: discovery.ItemSpec, backend: str,
-              results_path: str, sequence_name: str = 'diagnostics_sequence',
-              item_name: str = 'diagnostics_item') -> Result:
+def _run_item(
+    exp,
+    spec: discovery.ItemSpec,
+    backend: str,
+    results_path: str,
+    sequence_name: str = 'diagnostics_sequence',
+    item_name: str = 'diagnostics_item',
+) -> Result:
     """Runs one item, wrapped in a sequence, and returns its result.
 
     Parameters
@@ -224,18 +231,15 @@ def _run_item(exp, spec: discovery.ItemSpec, backend: str,
     """
     from libopensesame.item_stack import item_stack_singleton
 
-    _emit_event(results_path, event='item_start', backend=backend,
-                item=spec.item_type)
+    _emit_event(results_path, event='item_start', backend=backend, item=spec.item_type)
     t0 = time.perf_counter()
     status, message, tb, exc, warns = Status.PASSED, '', None, None, []
     try:
         with WarningCollector() as collector:
-            item = exp.items.new(spec.item_type, name=item_name,
-                                 allow_rename=False)
+            item = exp.items.new(spec.item_type, name=item_name, allow_rename=False)
             for key, value in spec.variables.items():
                 item.var.set(key, value)
-            sequence = exp.items.new('sequence', name=sequence_name,
-                                     allow_rename=False)
+            sequence = exp.items.new('sequence', name=sequence_name, allow_rename=False)
             sequence.items = [(item_name, 'True', True)]
             exp.items.execute(sequence_name)
         warns = collector.messages
@@ -260,16 +264,26 @@ def _run_item(exp, spec: discovery.ItemSpec, backend: str,
                 pass
         faulthandler.cancel_dump_traceback_later()
     return Result.item_result(
-        spec.item_type, status, backend,
-        message=message, traceback=tb, exception=exc,
-        duration_s=time.perf_counter() - t0, warnings=warns,
+        spec.item_type,
+        status,
+        backend,
+        message=message,
+        traceback=tb,
+        exception=exc,
+        duration_s=time.perf_counter() - t0,
+        warnings=warns,
         note=spec.note,
     )
 
 
-def run(backend: str, results_path: str, workdir: str,
-        item_types: list[str] | None = None, fullscreen: bool = False,
-        item_timeout: float = 20.0) -> int:
+def run(
+    backend: str,
+    results_path: str,
+    workdir: str,
+    item_types: list[str] | None = None,
+    fullscreen: bool = False,
+    item_timeout: float = 20.0,
+) -> int:
     """Runs every opted-in item on `backend`.
 
     Parameters
@@ -324,36 +338,68 @@ def run(backend: str, results_path: str, workdir: str,
             # backend in the final report.
             for problem in problems:
                 if problem['type'] == 'missing_dependency':
-                    _emit(results_path, Result.item_result(
-                        problem['item_type'], Status.SKIPPED, backend,
-                        message='missing dependency: '
-                                f"{problem['missing_dependency']}",
-                        details={'discovery': True}))
+                    _emit(
+                        results_path,
+                        Result.item_result(
+                            problem['item_type'],
+                            Status.SKIPPED,
+                            backend,
+                            message='missing dependency: '
+                            f'{problem["missing_dependency"]}',
+                            details={'discovery': True},
+                        ),
+                    )
                 else:
-                    _emit(results_path, Result.item_result(
-                        problem['item_type'], Status.EXCEPTION, backend,
-                        message=problem['message'],
-                        details={'discovery': True}))
+                    _emit(
+                        results_path,
+                        Result.item_result(
+                            problem['item_type'],
+                            Status.EXCEPTION,
+                            backend,
+                            message=problem['message'],
+                            details={'discovery': True},
+                        ),
+                    )
             # The full, ordered list goes out before anything is
             # initialized, so that the orchestrator knows what still has to
             # run even if this process dies during initialization.
-            _emit_event(results_path, event='plan', backend=backend,
-                        items=[spec.item_type for spec in specs])
+            _emit_event(
+                results_path,
+                event='plan',
+                backend=backend,
+                items=[spec.item_type for spec in specs],
+            )
             exp.pool.add(sample_path, SAMPLE_NAME)
             _patch_pause(exp)
             notes = _init_runtime(exp, backend)
         except Exception as e:  # noqa: BLE001  (reported as UNAVAILABLE)
-            _emit(results_path, Result.backend_result(
-                backend, Status.UNAVAILABLE,
-                message=f'{type(e).__name__}: {e}',
-                traceback=traceback.format_exc(),
-                duration_s=time.perf_counter() - t0))
+            _emit(
+                results_path,
+                Result.backend_result(
+                    backend,
+                    Status.UNAVAILABLE,
+                    message=f'{type(e).__name__}: {e}',
+                    traceback=traceback.format_exc(),
+                    duration_s=time.perf_counter() - t0,
+                ),
+            )
             return 1
-        _emit(results_path, Result.backend_result(
-            backend, Status.PASSED, message='initialized',
-            duration_s=time.perf_counter() - t0, warnings=notes))
-        _emit_event(results_path, event='backend_ready', backend=backend,
-                    duration_s=time.perf_counter() - t0)
+        _emit(
+            results_path,
+            Result.backend_result(
+                backend,
+                Status.PASSED,
+                message='initialized',
+                duration_s=time.perf_counter() - t0,
+                warnings=notes,
+            ),
+        )
+        _emit_event(
+            results_path,
+            event='backend_ready',
+            backend=backend,
+            duration_s=time.perf_counter() - t0,
+        )
         # A warm-up canvas: the first show() on a backend loads fonts and
         # shaders, which is a one-off cost that must not be read as an
         # item timing.
@@ -364,16 +410,22 @@ def run(backend: str, results_path: str, workdir: str,
         except Exception:  # noqa: BLE001
             pass
         for spec in specs:
-            faulthandler.dump_traceback_later(max(item_timeout - 2, 1),
-                                              file=log_fd, exit=False)
+            faulthandler.dump_traceback_later(
+                max(item_timeout - 2, 1), file=log_fd, exit=False
+            )
             _emit(results_path, _run_item(exp, spec, backend, results_path))
         try:
             exp.end()
         except Exception as e:  # noqa: BLE001  (a shutdown warning)
-            _emit(results_path, Result.backend_result(
-                backend, Status.PASSED,
-                message=f'warning at shutdown: {type(e).__name__}: {e}',
-                traceback=traceback.format_exc()))
+            _emit(
+                results_path,
+                Result.backend_result(
+                    backend,
+                    Status.PASSED,
+                    message=f'warning at shutdown: {type(e).__name__}: {e}',
+                    traceback=traceback.format_exc(),
+                ),
+            )
     return 0
 
 
@@ -393,18 +445,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog='libopensesame.diagnostics.item_harness',
         description='Runs the item diagnostics on one backend. Started by '
-                    'the orchestrator; not meant to be run directly.')
+        'the orchestrator; not meant to be run directly.',
+    )
     parser.add_argument('--backend', required=True)
     parser.add_argument('--results', required=True)
     parser.add_argument('--workdir', required=True)
     parser.add_argument('--fullscreen', action='store_true')
-    parser.add_argument('--item-types', default='',
-                        help='Comma-separated; default: all that opt in')
-    parser.add_argument('--plugin-path', default='',
-                        help='Folders (os.pathsep-separated) that are put '
-                             'on sys.path before discovery, so that plugins '
-                             'there are found. Used by the tests to inject '
-                             'fault items.')
+    parser.add_argument(
+        '--item-types', default='', help='Comma-separated; default: all that opt in'
+    )
+    parser.add_argument(
+        '--plugin-path',
+        default='',
+        help='Folders (os.pathsep-separated) that are put '
+        'on sys.path before discovery, so that plugins '
+        'there are found. Used by the tests to inject '
+        'fault items.',
+    )
     parser.add_argument('--item-timeout', type=float, default=20.0)
     args = parser.parse_args(argv)
     # Before anything imports the plugin manager. With -m, sys.path[0] is
@@ -413,8 +470,14 @@ def main(argv: list[str] | None = None) -> int:
         if folder not in sys.path:
             sys.path.insert(0, folder)
     item_types = [t for t in args.item_types.split(',') if t] or None
-    return run(args.backend, args.results, args.workdir, item_types,
-               args.fullscreen, args.item_timeout)
+    return run(
+        args.backend,
+        args.results,
+        args.workdir,
+        item_types,
+        args.fullscreen,
+        args.item_timeout,
+    )
 
 
 if __name__ == '__main__':

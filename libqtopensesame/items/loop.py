@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qdatamatrix import QDataMatrix
 from pseudorandom import EnforceFailed
 from libopensesame.loop import Loop as LoopRuntime
@@ -24,13 +25,14 @@ from libqtopensesame.widgets.loop_widget import LoopWidget
 from libqtopensesame.widgets.tree_item_item import TreeItemItem
 from libqtopensesame.misc.translate import translation_context
 import math
+
 _ = translation_context('loop', category='item')
 
 
 class Loop(QtStructureItem, QtItem, LoopRuntime):
     """The GUI for the loop item"""
 
-    reference_doc = '''# Reference for the body of a loop item (without `define`).
+    reference_doc = """# Reference for the body of a loop item (without `define`).
 set description "Repeatedly runs another item"
 # The single child item to run, typically a sequence. A loop has one child;
 # use new_item or add_existing_item_to_parent to set it through the MCP tools.
@@ -54,7 +56,7 @@ setcycle 2 cue_validity invalid
 set source table
 set source_file ""
 set continuous no
-'''
+"""
     description = _('Repeatedly runs another item')
     help_url = 'manual/structure/loop'
     lazy_init = True
@@ -78,16 +80,16 @@ set continuous no
         self.set_focus_widget(self.qdm)
         self.auto_add_widget(self.loop_widget.ui.spinbox_repeat, 'repeat')
         self.auto_add_widget(self.loop_widget.ui.combobox_order, 'order')
-        self.auto_add_widget(self.loop_widget.ui.combobox_source, 'source',
-                             apply_func=self._apply_source)
         self.auto_add_widget(
-            self.loop_widget.ui.edit_source_file, 'source_file')
+            self.loop_widget.ui.combobox_source, 'source', apply_func=self._apply_source
+        )
+        self.auto_add_widget(self.loop_widget.ui.edit_source_file, 'source_file')
         self.loop_widget.ui.edit_break_if.verb = 'break'
         self.auto_add_widget(self.loop_widget.ui.edit_break_if, 'break_if')
-        self.auto_add_widget(self.loop_widget.ui.checkbox_break_if_on_first,
-                             'break_if_on_first')
-        self.auto_add_widget(self.loop_widget.ui.checkbox_continuous,
-                             'continuous')
+        self.auto_add_widget(
+            self.loop_widget.ui.checkbox_break_if_on_first, 'break_if_on_first'
+        )
+        self.auto_add_widget(self.loop_widget.ui.checkbox_continuous, 'continuous')
         self.loop_widget.ui.combobox_item.activated.connect(self._apply_item)
         self.loop_widget.ui.button_preview.clicked.connect(self._show_preview)
         self.loop_widget.ui.button_wizard.clicked.connect(self._show_wizard)
@@ -95,6 +97,7 @@ set continuous no
     def _show_wizard(self):
         """Shows the full-factorial-design wizard."""
         from libqtopensesame.dialogs.loop_wizard import loop_wizard
+
         d = loop_wizard(self.main_window)
         dm = d.exec_()
         if dm is None:
@@ -113,18 +116,21 @@ set continuous no
             l.append('\n~~~ .python\n%s\n~~~' % e)
         else:
             l.append('\n\n<table><thead><tr>')
-            l.append(''.join(['<th>%s</th>' % column_name
-                               for column_name in dm.column_names]))
+            l.append(
+                ''.join(
+                    ['<th>%s</th>' % column_name for column_name in dm.column_names]
+                )
+            )
             l.append('</tr></thead><tbody>')
             for row in dm:
-                l.append('<tr>'
-                         + ''.join(['<th>%s</th>' %
-                                    val for name, val in row])
-                         + '</tr>')
+                l.append(
+                    '<tr>'
+                    + ''.join(['<th>%s</th>' % val for name, val in row])
+                    + '</tr>'
+                )
             l.append('</tbody></table>')
         md = '\n'.join(l)
-        self.tabwidget.open_markdown(
-            md, title='Loop preview', icon='os-loop')
+        self.tabwidget.open_markdown(md, title='Loop preview', icon='os-loop')
 
     @QtStructureItem.clears_children_cache
     def _apply_item(self, *args):
@@ -243,38 +249,37 @@ set continuous no
             return
         repeat = self.var.get('repeat', _eval=False)
         order = self.var.get('order', _eval=False)
-        if not isinstance(repeat, (float, int)) \
-                or order not in self.valid_orders:
-            self._set_summary(
-                _('Note: Order or repeat is unknown or variably defined'))
+        if not isinstance(repeat, (float, int)) or order not in self.valid_orders:
+            self._set_summary(_('Note: Order or repeat is unknown or variably defined'))
             return
         if self.var.get('source', _eval=False) != 'table':
-            self._set_summary(
-                _('Note: Loop data will be read from file'))
+            self._set_summary(_('Note: Loop data will be read from file'))
             return
 
         f, i = math.modf(repeat)
-        length = int(repeat*len(self.dm))
+        length = int(repeat * len(self.dm))
         numrows = len(self.dm)
-        r_freq = int(i+1)
+        r_freq = int(i + 1)
         n_freq = int(f * numrows)
         r_rare = int(i)
         n_rare = numrows - n_freq
-        s = _('Summary: <b>%s</b> will be called <b>%s</b> in <b>%s</b> order.') \
-            % (self._item, self._time_count_text(length), order)
+        s = _('Summary: <b>%s</b> will be called <b>%s</b> in <b>%s</b> order.') % (
+            self._item,
+            self._time_count_text(length),
+            order,
+        )
         s += ' ' + _('The number of rows is %s.') % numrows
         if n_freq == 0:
-            s += ' ' + \
-                _('All rows occur %s.') % self._time_count_text(r_rare)
+            s += ' ' + _('All rows occur %s.') % self._time_count_text(r_rare)
         elif n_rare == 0:
-            s += ' ' + \
-                _('All rows occur %s.') % self._time_count_text(r_freq)
+            s += ' ' + _('All rows occur %s.') % self._time_count_text(r_freq)
         else:
-            s += ' ' + _('This means that %s %s and %s %s.') \
-                % (self._row_count_text(n_freq),
-                   self._time_count_text(r_freq),
-                   self._row_count_text(n_rare),
-                   self._time_count_text(r_rare))
+            s += ' ' + _('This means that %s %s and %s %s.') % (
+                self._row_count_text(n_freq),
+                self._time_count_text(r_freq),
+                self._row_count_text(n_rare),
+                self._time_count_text(r_rare),
+            )
         self._set_summary(s)
 
     def _warn_empty_rows(self):
@@ -282,19 +287,16 @@ set continuous no
         the last row is empty. This generally happens if the user has forgotten
         to truncate the loop table when clearing rows at the end.
         """
-        if len(self.qdm.dm) > 1 and all(
-                cell == '' for name, cell in self.qdm.dm[-1]
-        ):
+        if len(self.qdm.dm) > 1 and all(cell == '' for name, cell in self.qdm.dm[-1]):
             self.extension_manager.fire(
-                'notify',
-                message='The loop table has empty rows at the end'
+                'notify', message='The loop table has empty rows at the end'
             )
 
     def edit_widget(self):
         """See QtItem."""
         super().edit_widget()
-        self.loop_widget.ui.combobox_item.filter_fnc = (
-            lambda item: item not in self.parents()
+        self.loop_widget.ui.combobox_item.filter_fnc = lambda item: (
+            item not in self.parents()
         )
         self.loop_widget.ui.combobox_item.refresh()
         self.loop_widget.ui.combobox_item.select(self._item)
@@ -310,17 +312,16 @@ set continuous no
         super().update_script(use_cache=use_cache)
         self._update_summary()
 
-    def build_item_tree(self, toplevel=None, items=[], max_depth=-1,
-                        extra_info=None):
+    def build_item_tree(self, toplevel=None, items=[], max_depth=-1, extra_info=None):
         """See QtItem."""
         items.append(self.name)
         widget = TreeItemItem(self, extra_info=extra_info)
         if toplevel is not None:
             toplevel.addChild(widget)
-        if (max_depth < 0 or max_depth > 1) \
-                and self._item in self.experiment.items:
-            self.experiment.items[self._item].build_item_tree(widget, items,
-                max_depth=max_depth-1)
+        if (max_depth < 0 or max_depth > 1) and self._item in self.experiment.items:
+            self.experiment.items[self._item].build_item_tree(
+                widget, items, max_depth=max_depth - 1
+            )
         return widget
 
     @QtStructureItem.cached_children
@@ -336,8 +337,10 @@ set continuous no
 
     def is_child_item(self, item):
         """See QtItem."""
-        return self._item == item or (self._item in self.experiment.items and
-                                      self.experiment.items[self._item].is_child_item(item))
+        return self._item == item or (
+            self._item in self.experiment.items
+            and self.experiment.items[self._item].is_child_item(item)
+        )
 
     @QtStructureItem.clears_children_cache
     def insert_child_item(self, item_name, index=0):

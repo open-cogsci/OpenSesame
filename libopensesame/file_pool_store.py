@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame import misc
 from libopensesame.oslogging import oslogger
@@ -40,7 +41,7 @@ class FilePoolStore:
     supported:
 
     __Examples__
-    
+
     Basic use:
 
     ~~~ .python
@@ -57,7 +58,7 @@ class FilePoolStore:
     # Check the number of files in the file pool
     print(f'There are {len(pool)} files in the file pool')
     ~~~
-    
+
     Get an image from the file pool and use a `Canvas` to show it.
 
     ~~~ .python
@@ -66,9 +67,10 @@ class FilePoolStore:
     my_canvas.image(image_path)
     my_canvas.show()
     ~~~
-    
+
     [TOC]
     """
+
     def __init__(self, experiment, folder=None):
         """Constructor.
 
@@ -83,7 +85,7 @@ class FilePoolStore:
         self.experiment = experiment
         if folder is None:
             process_id = os.getpid()
-            folder_suffix = f".opensesame_pool_{process_id}"
+            folder_suffix = f'.opensesame_pool_{process_id}'
             self.__folder__ = tempfile.mkdtemp(suffix=folder_suffix)
             oslogger.debug(f'creating new pool folder: {folder_suffix}')
         else:
@@ -97,13 +99,13 @@ class FilePoolStore:
             shutil.rmtree(self.__folder__)
         except Exception:
             oslogger.error('Failed to remove %s' % self.__folder__)
-            
+
     def clean_up_leftover_folders(self):
-        """Removes all pool folders that do not belong to any currently 
+        """Removes all pool folders that do not belong to any currently
         running process.
         """
         current_process_ids = {proc.pid for proc in psutil.process_iter()}
-        pattern = os.path.join(tempfile.gettempdir(), "*opensesame_pool_*")
+        pattern = os.path.join(tempfile.gettempdir(), '*opensesame_pool_*')
         for folder in glob.glob(pattern):
             try:
                 folder_process_id = int(folder.split('_')[-1])
@@ -112,13 +114,13 @@ class FilePoolStore:
                         shutil.rmtree(folder)
                     except Exception as e:
                         oslogger.warning(
-                            f'failed to delete leftover folder: {folder} ({e})')
+                            f'failed to delete leftover folder: {folder} ({e})'
+                        )
                     else:
                         oslogger.debug(f'deleted leftover folder: {folder}')
             except ValueError:
-                oslogger.error(
-                    f'unexpected folder name format, skipping {folder}')
-                
+                oslogger.error(f'unexpected folder name format, skipping {folder}')
+
     def __contains__(self, path):
         """Checks if a file is in the file pool.
 
@@ -159,7 +161,7 @@ class FilePoolStore:
         """
         path = safe_decode(path)
         if path.strip() == '':
-            raise InvalidValue(f'Cannot get empty filename from file pool')
+            raise InvalidValue('Cannot get empty filename from file pool')
         for folder in self.folders(include_experiment_path=True):
             _path = os.path.normpath(os.path.join(folder, path))
             if os.path.exists(_path):
@@ -245,12 +247,12 @@ class FilePoolStore:
         system, such as git, because it allows you to save the
         experiment as a plain-text file, even when having files
         in the file pool.
-        
+
         Examples
         --------
         >>> if pool.fallback_folder() is not None:
         >>>     print('There is a fallback pool folder!')
-        
+
         Returns
         -------
         str
@@ -298,8 +300,7 @@ class FilePoolStore:
         """
         return os.path.exists(os.path.join(self.folder(), path))
 
-    def folders(self, include_fallback_folder=True,
-                include_experiment_path=False):
+    def folders(self, include_fallback_folder=True, include_experiment_path=False):
         """Gives a list of all folders that are searched when retrieving the
         full path to a file. These are (in order):
 
@@ -331,11 +332,11 @@ class FilePoolStore:
         >>>     print(folder)
         """
         _folders = [self.folder()]
-        if self.experiment.experiment_path is None or \
-                not os.path.exists(self.experiment.experiment_path):
+        if self.experiment.experiment_path is None or not os.path.exists(
+            self.experiment.experiment_path
+        ):
             return _folders
-        fallback_folder = os.path.join(self.experiment.experiment_path,
-                                       '__pool__')
+        fallback_folder = os.path.join(self.experiment.experiment_path, '__pool__')
         if include_fallback_folder and os.path.exists(fallback_folder):
             _folders.append(fallback_folder)
         if include_experiment_path:
@@ -362,11 +363,11 @@ class FilePoolStore:
 
     def size(self):
         """Gets the combined size in bytes of all files in the file pool.
-        
+
         Examples
         --------
         >>> print(f'The size of the file pool is {pool.size()} bytes')
-                
+
         Returns
         -------
         int
@@ -375,7 +376,6 @@ class FilePoolStore:
 
 
 class FilePoolStoreIterator:
-
     def __init__(self, pool):
 
         self.pool = pool
@@ -395,7 +395,6 @@ class FilePoolStoreIterator:
         if len(self.files) == 0:
             raise StopIteration
         return self.files.pop()
-
 
 
 # Alias for backwards compatibility

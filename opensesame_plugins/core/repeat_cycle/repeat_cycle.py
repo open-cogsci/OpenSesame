@@ -14,12 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.item import Item
 
 
 class RepeatCycle(Item):
-
-    reference_doc = '''# Reference for repeat_cycle (unindented item body, without `define`).
+    reference_doc = """# Reference for repeat_cycle (unindented item body, without `define`).
 # Place after the response in a loop to repeat the current cycle conditionally.
 set description "Optionally repeat a cycle from a loop"
 # Python expression evaluated during the run phase. `never` disables repetition;
@@ -27,7 +27,7 @@ set description "Optionally repeat a cycle from a loop"
 set condition "response_time > 3000 or correct == 0"
 # When true, sets the global repeat_cycle variable to 1. The enclosing loop
 # repeats its current row before advancing. Use a bounded condition in practice.
-'''
+"""
 
     # Included in the system diagnostics. The default condition ('never')
     # makes it a no-op that still checks prepare/run.
@@ -39,8 +39,9 @@ set condition "response_time > 3000 or correct == 0"
 
     def prepare(self):
         super().prepare()
-        self._condition = self.syntax.compile_cond(self.var.get('condition',
-                                                                _eval=False))
+        self._condition = self.syntax.compile_cond(
+            self.var.get('condition', _eval=False)
+        )
 
     def run(self):
         if self.python_workspace._eval(self._condition):

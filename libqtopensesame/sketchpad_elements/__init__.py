@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.sketchpad_elements._arrow import arrow
 from libqtopensesame.sketchpad_elements._circle import circle
 from libqtopensesame.sketchpad_elements._ellipse import ellipse
@@ -24,5 +25,5 @@ from libqtopensesame.sketchpad_elements._line import line
 from libqtopensesame.sketchpad_elements._noise import noise
 from libqtopensesame.sketchpad_elements._textline import textline
 from libqtopensesame.sketchpad_elements._rect import rect
-elements = [textline, image, fixdot, line, arrow, rect, circle, ellipse, gabor,
-            noise]
+
+elements = [textline, image, fixdot, line, arrow, rect, circle, ellipse, gabor, noise]

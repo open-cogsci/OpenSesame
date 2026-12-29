@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 from libqtopensesame.extensions import BaseExtension
 from libopensesame.experiment import Experiment
@@ -21,7 +22,6 @@ from libopensesame.oslogging import oslogger
 
 
 class ExampleExperiments(BaseExtension):
-
     def event_startup(self):
         self.initialized = False
 
@@ -52,8 +52,7 @@ class ExampleExperiments(BaseExtension):
         self.experiments.append(d)
 
     def initialize(self):
-        """Initializes the plug-in by building a Markdown page with examples.
-        """
+        """Initializes the plug-in by building a Markdown page with examples."""
         self.set_busy()
         self.example_folder = os.path.join(self.extension_folder, 'examples')
         self.experiments = []
@@ -67,8 +66,7 @@ class ExampleExperiments(BaseExtension):
         self.md = '# Example experiments\n\n'
         for d in self.experiments:
             self.md += (
-                '[%(Title)s](opensesame://%(src)s)  \n'
-                '*%(Description)s*  \n'
+                '[%(Title)s](opensesame://%(src)s)  \n*%(Description)s*  \n'
             ) % d
             if 'Citation' in d:
                 self.md += '\n* <small>%s</small>\n' % d['Citation']
@@ -78,5 +76,6 @@ class ExampleExperiments(BaseExtension):
         """Shows the list of example experiments."""
         if not self.initialized:
             self.initialize()
-        self.tabwidget.open_markdown(self.md, icon='help-contents',
-                                     title='Example experiments')
+        self.tabwidget.open_markdown(
+            self.md, icon='help-contents', title='Example experiments'
+        )

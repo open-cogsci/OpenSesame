@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import InvalidKeyName
 
 
@@ -27,7 +28,7 @@ CHAR_TO_NAME = {
     '#': 'hash',
     '$': 'dollar',
     '&': 'ampersand',
-    '\'': 'apostrophe',
+    "'": 'apostrophe',
     '*': 'asterisk',
     '+': 'plus',
     ',': 'comma',
@@ -49,16 +50,16 @@ CHAR_TO_NAME = {
     ')': 'parenright',
     '{': 'braceleft',
     '}': 'braceright',
-    '_': 'underscore'
+    '_': 'underscore',
 }
 NAME_TO_CHAR = {name: char for char, name in CHAR_TO_NAME.items()}
 
 
 class KeyBabel:
-
     """Converts between different ways to represent keys through numeric
     values (keycodes), different names (strings), and None (for timeout).
     """
+
     def __init__(self, keyboard):
         """Constructor.
 

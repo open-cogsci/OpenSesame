@@ -111,8 +111,11 @@ def _truncate(text: str | None, size: int = LOG_TAIL_CHARS) -> str:
 
 def _cell(results: list[Result], backend: str, item: str) -> Result | None:
     for result in results:
-        if result.kind == Kind.ITEM and result.backend == backend \
-                and result.item == item:
+        if (
+            result.kind == Kind.ITEM
+            and result.backend == backend
+            and result.item == item
+        ):
             return result
     return None
 
@@ -135,10 +138,16 @@ def _backends(results: list[Result]) -> list[str]:
 
 def _backend_status(results: list[Result], backend: str) -> Status | None:
     """The worst backend-level status for `backend`, or None."""
-    statuses = [r.status for r in results
-                if r.kind == Kind.BACKEND and r.backend == backend]
-    for status in (Status.UNAVAILABLE, Status.TIMEOUT, Status.CRASHED,
-                   Status.EXCEPTION, Status.ABORTED):
+    statuses = [
+        r.status for r in results if r.kind == Kind.BACKEND and r.backend == backend
+    ]
+    for status in (
+        Status.UNAVAILABLE,
+        Status.TIMEOUT,
+        Status.CRASHED,
+        Status.EXCEPTION,
+        Status.ABORTED,
+    ):
         if status in statuses:
             return status
     return Status.PASSED if Status.PASSED in statuses else None
@@ -179,8 +188,7 @@ def summary(results: list[Result]) -> dict[str, Any]:
             aborted += 1
         else:
             failed += 1
-            failed_items.append((result.item, result.backend,
-                                 result.status))
+            failed_items.append((result.item, result.backend, result.status))
     return {
         'passed': passed,
         'failed': failed,
@@ -207,8 +215,7 @@ def to_json(results: list[Result], system_info: dict | None = None) -> str:
     return json.dumps(
         {
             'schema': 1,
-            'system': system_info if system_info is not None
-            else sysinfo.collect(),
+            'system': system_info if system_info is not None else sysinfo.collect(),
             'summary': summary(results),
             'results': [r.to_dict() for r in results],
         },
@@ -235,30 +242,38 @@ def to_markdown(results: list[Result], system_info: dict | None = None) -> str:
     s = summary(results)
     out: list[str] = []
     out.append('# OpenSesame system diagnostics\n')
-    headline = (f"{s['passed']} passed, {s['failed']} failed, "
-                f"{s['skipped']} skipped, {s['aborted']} aborted")
+    headline = (
+        f'{s["passed"]} passed, {s["failed"]} failed, '
+        f'{s["skipped"]} skipped, {s["aborted"]} aborted'
+    )
     display_summary = ', '.join(
         f'{backend}: {VERDICT_SYMBOLS.get(level, "")} {level}'
-        for backend, level, _ in s['display'])
-    out.append(f'**{headline}**'
-               + (f' · display: {display_summary}' if display_summary else '')
-               + '\n')
+        for backend, level, _ in s['display']
+    )
+    out.append(
+        f'**{headline}**'
+        + (f' · display: {display_summary}' if display_summary else '')
+        + '\n'
+    )
     # System information
     out.append('## System\n')
-    out.append(f"- OpenSesame {info.get('opensesame_version')} "
-               f"({info.get('opensesame_codename')})")
-    out.append(f"- Python {info.get('python_version')} "
-               f"({info.get('python_implementation')})")
-    out.append(f"- {info.get('os')}, {info.get('architecture')}")
+    out.append(
+        f'- OpenSesame {info.get("opensesame_version")} '
+        f'({info.get("opensesame_codename")})'
+    )
+    out.append(
+        f'- Python {info.get("python_version")} ({info.get("python_implementation")})'
+    )
+    out.append(f'- {info.get("os")}, {info.get("architecture")}')
     if info.get('session_type'):
-        out.append(f"- Session type: {info.get('session_type')}")
-    packages = ', '.join(f'{name} {version}' for name, version in
-                         info.get('packages', {}).items())
+        out.append(f'- Session type: {info.get("session_type")}')
+    packages = ', '.join(
+        f'{name} {version}' for name, version in info.get('packages', {}).items()
+    )
     out.append(f'- Packages: {packages}')
     env = info.get('environment', {})
     if env:
-        out.append('- Environment: '
-                   + ', '.join(f'{k}={v}' for k, v in env.items()))
+        out.append('- Environment: ' + ', '.join(f'{k}={v}' for k, v in env.items()))
     out.append('')
     # Items x backends matrix
     items = _items(results)
@@ -274,8 +289,10 @@ def to_markdown(results: list[Result], system_info: dict | None = None) -> str:
                 cells.append(SYMBOLS[result.status] if result else '')
             out.append(f'| `{item}` | ' + ' | '.join(cells) + ' |')
         out.append('')
-        out.append('Legend: ✅ passed · ❌ exception · 💀 crashed · '
-                   '⏱️ timeout · ⏭️ skipped · ⚠️ unavailable · 🛑 aborted\n')
+        out.append(
+            'Legend: ✅ passed · ❌ exception · 💀 crashed · '
+            '⏱️ timeout · ⏭️ skipped · ⚠️ unavailable · 🛑 aborted\n'
+        )
     # Display verdicts
     if s['display']:
         out.append('## Display\n')
@@ -284,15 +301,27 @@ def to_markdown(results: list[Result], system_info: dict | None = None) -> str:
             out.append(f'- **{backend}**: {symbol} {text}')
         for result in results:
             if result.kind == Kind.DISPLAY and result.details:
-                stats = {k: result.details[k] for k in (
-                    'flip', 'refresh_hz', 'median_interval_ms', 'show_ratio',
-                    'fraction_regular', 'fraction_dropped', 'n_frames',
-                    'requested_size', 'surface_size', 'driver')
-                    if k in result.details}
+                stats = {
+                    k: result.details[k]
+                    for k in (
+                        'flip',
+                        'refresh_hz',
+                        'median_interval_ms',
+                        'show_ratio',
+                        'fraction_regular',
+                        'fraction_dropped',
+                        'n_frames',
+                        'requested_size',
+                        'surface_size',
+                        'driver',
+                    )
+                    if k in result.details
+                }
                 if stats:
-                    out.append(f'  - {result.backend}: '
-                               + ', '.join(f'{k}={v}' for k, v in
-                                           stats.items()))
+                    out.append(
+                        f'  - {result.backend}: '
+                        + ', '.join(f'{k}={v}' for k, v in stats.items())
+                    )
         out.append('')
     # Details of everything that did not pass
     out.append(_details_section(results))
@@ -302,42 +331,46 @@ def to_markdown(results: list[Result], system_info: dict | None = None) -> str:
 def _details_section(results: list[Result]) -> str:
     out: list[str] = []
     for result in results:
-        if result.status == Status.PASSED and not result.warnings \
-                and not result.note:
+        if result.status == Status.PASSED and not result.warnings and not result.note:
             continue
         if result.kind == Kind.BACKEND and result.status == Status.PASSED:
             continue
-        title = f"{result.backend or '-'} / {result.item or result.kind.value}"
+        title = f'{result.backend or "-"} / {result.item or result.kind.value}'
         symbol = SYMBOLS.get(result.status, '')
-        out.append(f'<details><summary>{symbol} {title}: '
-                   f'{result.status.value}'
-                   + (f' — {result.message}' if result.message else '')
-                   + '</summary>\n')
+        out.append(
+            f'<details><summary>{symbol} {title}: '
+            f'{result.status.value}'
+            + (f' — {result.message}' if result.message else '')
+            + '</summary>\n'
+        )
         if result.note:
             out.append(f'Note: {result.note}\n')
         if result.exception:
-            out.append(f'Exception: `{result.exception.get("type")}`: '
-                       f'{result.exception.get("msg")}\n')
+            out.append(
+                f'Exception: `{result.exception.get("type")}`: '
+                f'{result.exception.get("msg")}\n'
+            )
         if result.warnings:
             out.append('Warnings:\n')
             for warning in result.warnings:
                 out.append(f'- {warning}')
             out.append('')
         if result.traceback:
-            out.append('Traceback:\n```\n'
-                       f'{_truncate(result.traceback)}\n```\n')
+            out.append(f'Traceback:\n```\n{_truncate(result.traceback)}\n```\n')
         log_tail = result.details.get('log_tail')
         if log_tail:
-            out.append('Log tail:\n```\n'
-                       f'{_truncate(log_tail)}\n```\n')
+            out.append(f'Log tail:\n```\n{_truncate(log_tail)}\n```\n')
         out.append('</details>\n')
     if out:
         return '## Details\n\n' + '\n'.join(out)
     return ''
 
 
-def to_text(results: list[Result], system_info: dict | None = None,
-            ascii_only: bool | None = None) -> str:
+def to_text(
+    results: list[Result],
+    system_info: dict | None = None,
+    ascii_only: bool | None = None,
+) -> str:
     """The report as plain text, for the terminal.
 
     Parameters
@@ -361,27 +394,30 @@ def to_text(results: list[Result], system_info: dict | None = None,
     out: list[str] = []
     out.append('OpenSesame system diagnostics')
     out.append('=' * 28)
-    out.append(f"{s['passed']} passed, {s['failed']} failed, "
-               f"{s['skipped']} skipped, {s['aborted']} aborted")
+    out.append(
+        f'{s["passed"]} passed, {s["failed"]} failed, '
+        f'{s["skipped"]} skipped, {s["aborted"]} aborted'
+    )
     if s['display']:
         for backend, level, text in s['display']:
-            mark = VERDICT_ASCII[level] if ascii_only else \
-                VERDICT_SYMBOLS[level]
+            mark = VERDICT_ASCII[level] if ascii_only else VERDICT_SYMBOLS[level]
             out.append(f'display {backend}: {mark} {text}')
     out.append('')
-    out.append(f"System: OpenSesame {info.get('opensesame_version')} "
-               f"({info.get('opensesame_codename')}), "
-               f"Python {info.get('python_version')}, "
-               f"{info.get('os')}, {info.get('architecture')}")
+    out.append(
+        f'System: OpenSesame {info.get("opensesame_version")} '
+        f'({info.get("opensesame_codename")}), '
+        f'Python {info.get("python_version")}, '
+        f'{info.get("os")}, {info.get("architecture")}'
+    )
     if info.get('session_type'):
-        out.append(f"Session type: {info.get('session_type')}")
-    packages = ', '.join(f'{name} {version}' for name, version in
-                         info.get('packages', {}).items())
+        out.append(f'Session type: {info.get("session_type")}')
+    packages = ', '.join(
+        f'{name} {version}' for name, version in info.get('packages', {}).items()
+    )
     out.append(f'Packages: {packages}')
     env = info.get('environment', {})
     if env:
-        out.append('Environment: '
-                   + ', '.join(f'{k}={v}' for k, v in env.items()))
+        out.append('Environment: ' + ', '.join(f'{k}={v}' for k, v in env.items()))
     out.append('')
     items = _items(results)
     backends = _backends(results)
@@ -389,8 +425,11 @@ def to_text(results: list[Result], system_info: dict | None = None,
         # Column widths
         widths = [max(len(ASCII_SYMBOLS[s]) for s in Status) for _ in backends]
         item_width = max([len(i) for i in items] + [4])
-        header = 'Item'.ljust(item_width) + '  ' + '  '.join(
-            b[:w].ljust(w) for b, w in zip(backends, widths, strict=False))
+        header = (
+            'Item'.ljust(item_width)
+            + '  '
+            + '  '.join(b[:w].ljust(w) for b, w in zip(backends, widths, strict=False))
+        )
         out.append(header)
         out.append('-' * len(header))
         for item in items:
@@ -398,46 +437,67 @@ def to_text(results: list[Result], system_info: dict | None = None,
             for backend in backends:
                 result = _cell(results, backend, item)
                 cells.append(symbols[result.status] if result else '')
-            out.append(item.ljust(item_width) + '  ' + '  '.join(
-                c.ljust(w) for c, w in zip(cells, widths, strict=False)))
+            out.append(
+                item.ljust(item_width)
+                + '  '
+                + '  '.join(c.ljust(w) for c, w in zip(cells, widths, strict=False))
+            )
         out.append('')
-        legend = ' · '.join(f'{ASCII_SYMBOLS[status]} {status.value.lower()}'
-                            for status in Status)
+        legend = ' · '.join(
+            f'{ASCII_SYMBOLS[status]} {status.value.lower()}' for status in Status
+        )
         out.append(f'Legend: {legend}')
         out.append('')
     if s['display']:
         for backend, level, text in s['display']:
-            mark = VERDICT_ASCII[level] if ascii_only else \
-                VERDICT_SYMBOLS[level]
+            mark = VERDICT_ASCII[level] if ascii_only else VERDICT_SYMBOLS[level]
             out.append(f'Display {backend}: {mark}')
             out.append(f'  {text}')
         for result in results:
             if result.kind == Kind.DISPLAY and result.details:
-                stats = {k: result.details[k] for k in (
-                    'flip', 'refresh_hz', 'median_interval_ms', 'show_ratio',
-                    'fraction_regular', 'fraction_dropped', 'n_frames',
-                    'requested_size', 'driver')
-                    if k in result.details}
+                stats = {
+                    k: result.details[k]
+                    for k in (
+                        'flip',
+                        'refresh_hz',
+                        'median_interval_ms',
+                        'show_ratio',
+                        'fraction_regular',
+                        'fraction_dropped',
+                        'n_frames',
+                        'requested_size',
+                        'driver',
+                    )
+                    if k in result.details
+                }
                 if stats:
-                    out.append(f'  {result.backend}: '
-                               + ', '.join(f'{k}={v}' for k, v in
-                                           stats.items()))
+                    out.append(
+                        f'  {result.backend}: '
+                        + ', '.join(f'{k}={v}' for k, v in stats.items())
+                    )
         out.append('')
     for result in results:
-        if result.status == Status.PASSED and not result.warnings \
-                and result.note is None:
+        if (
+            result.status == Status.PASSED
+            and not result.warnings
+            and result.note is None
+        ):
             continue
         if result.kind == Kind.BACKEND and result.status == Status.PASSED:
             continue
-        title = f"{result.backend or '-'} / {result.item or result.kind.value}"
-        out.append(f"{symbols.get(result.status, '')} {title}: "
-                   f"{result.status.value}"
-                   + (f' — {result.message}' if result.message else ''))
+        title = f'{result.backend or "-"} / {result.item or result.kind.value}'
+        out.append(
+            f'{symbols.get(result.status, "")} {title}: '
+            f'{result.status.value}'
+            + (f' — {result.message}' if result.message else '')
+        )
         if result.note:
             out.append(f'  Note: {result.note}')
         if result.exception:
-            out.append(f"  Exception: {result.exception.get('type')}: "
-                       f"{result.exception.get('msg')}")
+            out.append(
+                f'  Exception: {result.exception.get("type")}: '
+                f'{result.exception.get("msg")}'
+            )
         for warning in result.warnings:
             out.append(f'  Warning: {warning}')
         if result.traceback:
@@ -468,5 +528,7 @@ def flip_summary(stats: dict) -> str:
         flip = FlipClass(stats.get('flip'))
     except ValueError:
         flip = FlipClass.INCONCLUSIVE
-    return (f'{flip.value}, {stats.get("refresh_hz", float("nan")):.2f} Hz, '
-            f'show ratio {stats.get("show_ratio", float("nan")):.2f}')
+    return (
+        f'{flip.value}, {stats.get("refresh_hz", float("nan")):.2f} Hz, '
+        f'show ratio {stats.get("show_ratio", float("nan")):.2f}'
+    )

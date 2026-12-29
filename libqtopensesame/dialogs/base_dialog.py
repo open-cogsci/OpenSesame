@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy import QtCore, QtWidgets
 
 
 class BaseDialog(QtWidgets.QDialog, BaseSubcomponent):
-
     """A base class for dialogs."""
+
     def __init__(self, main_window, ui=None, *arglist, **kwdict):
         """
         desc:

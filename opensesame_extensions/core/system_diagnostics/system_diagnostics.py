@@ -23,6 +23,7 @@ the JSONL events on stdout, and fills the table, the progress bar and the
 detail view. Cancelling writes `cancel` to the process's stdin, which the
 orchestrator honours on every platform.
 """
+
 import json
 import sys
 
@@ -58,11 +59,12 @@ VERDICT_SYMBOLS = {'ok': '✅', 'warning': '⚠️', 'error': '❌'}
 # The photosensitivity warning that precedes the display check.
 # Translatable literals must stay on one line, otherwise the translation
 # pipeline (translation_tools/collect-translatables.py) does not see them.
-PHOTOSENSITIVITY_WARNING = _('The display check shows a bar that moves fast and may flicker. If you are photosensitive, do not run it. Press Escape at any time to stop.')
+PHOTOSENSITIVITY_WARNING = _(
+    'The display check shows a bar that moves fast and may flicker. If you are photosensitive, do not run it. Press Escape at any time to stop.'
+)
 
 
 class DiagnosticsWidget(QtWidgets.QWidget):
-
     """The system diagnostics window."""
 
     cancelled = QtCore.Signal()
@@ -138,12 +140,11 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         except Exception as e:  # noqa: BLE001
             oslogger.warning(f'could not list backends: {e}')
             names = []
-        for name in names:            
+        for name in names:
             check = QtWidgets.QCheckBox(name)
             check.setChecked(True)
             self._backends_layout.addWidget(check)
-        self._backend_checks = self._backends_widget.findChildren(
-            QtWidgets.QCheckBox)
+        self._backend_checks = self._backends_widget.findChildren(QtWidgets.QCheckBox)
 
     # -- Running ---------------------------------------------------------- #
 
@@ -154,25 +155,36 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         backends = self.selected_backends()
         if not backends:
             return
-        self._start([
-            'items', '--backends', ','.join(backends),
-            '--item-timeout', '20',
-        ])
+        self._start(
+            [
+                'items',
+                '--backends',
+                ','.join(backends),
+                '--item-timeout',
+                '20',
+            ]
+        )
 
     def _run_display(self):
         backends = self.selected_backends()
         if not backends:
             return
         answer = QtWidgets.QMessageBox.question(
-            self, _('Run display diagnostics?'),
+            self,
+            _('Run display diagnostics?'),
             PHOTOSENSITIVITY_WARNING,
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
-            QtWidgets.QMessageBox.No)
+            QtWidgets.QMessageBox.No,
+        )
         if answer != QtWidgets.QMessageBox.Yes:
             return
-        self._start([
-            'display', '--backends', ','.join(backends),
-        ])
+        self._start(
+            [
+                'display',
+                '--backends',
+                ','.join(backends),
+            ]
+        )
 
     def _start(self, args: list[str]) -> None:
         self._reset()
@@ -181,13 +193,18 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         self._btn_cancel.setEnabled(True)
         self._btn_copy.setEnabled(False)
         self._btn_save.setEnabled(False)
-        self._status.setText(_('Running… Windows may be open and close during testing. Follow the instructions on the screen.'))
+        self._status.setText(
+            _(
+                'Running… Windows may be open and close during testing. Follow the instructions on the screen.'
+            )
+        )
         env = self._child_environment()
         self._process = QtCore.QProcess(self)
         self._process.setProcessEnvironment(env)
         # The orchestrator reads `cancel` from stdin; keep stdin open.
-        self._process.start(sys.executable, [
-            '-m', 'libopensesame.diagnostics', '--stream'] + args)
+        self._process.start(
+            sys.executable, ['-m', 'libopensesame.diagnostics', '--stream'] + args
+        )
         self._process.readyReadStandardOutput.connect(self._read_stdout)
         self._process.finished.connect(self._finished)
         self._process.errorOccurred.connect(self._process_error)
@@ -215,8 +232,10 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         self._details.clear()
 
     def _cancel(self) -> None:
-        if self._process is not None and self._process.state() \
-                != QtCore.QProcess.NotRunning:
+        if (
+            self._process is not None
+            and self._process.state() != QtCore.QProcess.NotRunning
+        ):
             self._process.write(b'cancel\n')
             self._status.setText(_('Cancelling…'))
 
@@ -234,7 +253,7 @@ class DiagnosticsWidget(QtWidgets.QWidget):
             if i < 0:
                 break
             line = bytes(self._stdout_buffer[:i]).decode('utf-8', 'replace')
-            del self._stdout_buffer[:i + 1]
+            del self._stdout_buffer[: i + 1]
             line = line.strip()
             if not line:
                 continue
@@ -254,8 +273,11 @@ class DiagnosticsWidget(QtWidgets.QWidget):
             if kind == 'item_start':
                 self._status.setText(
                     _('Running %(backend)s / %(item)s…')
-                    % {'backend': event.get('backend', ''),
-                       'item': event.get('item', '')})
+                    % {
+                        'backend': event.get('backend', ''),
+                        'item': event.get('item', ''),
+                    }
+                )
                 self._mark_inflight(event.get('backend'), event.get('item'))
             elif kind == 'plan':
                 self._plan(event.get('backend'), event.get('items', []))
@@ -269,17 +291,26 @@ class DiagnosticsWidget(QtWidgets.QWidget):
             return
         self._results.append(result)
         if result.kind == Kind.ITEM:
-            self._set_cell(result.backend, result.item, result.status,
-                           message=result.message)
+            self._set_cell(
+                result.backend, result.item, result.status, message=result.message
+            )
         elif result.kind == Kind.BACKEND:
             if result.status != Status.PASSED or result.message not in (
-                    'initialized', None, ''):
-                self._set_cell(result.backend, None, result.status,
-                               message=result.message)
+                'initialized',
+                None,
+                '',
+            ):
+                self._set_cell(
+                    result.backend, None, result.status, message=result.message
+                )
         elif result.kind == Kind.DISPLAY:
-            self._set_cell(result.backend, 'display', result.status,
-                           message=result.message,
-                           verdict=result.details.get('verdict'))
+            self._set_cell(
+                result.backend,
+                'display',
+                result.status,
+                message=result.message,
+                verdict=result.details.get('verdict'),
+            )
 
     def _plan(self, backend: str | None, items: list[str]) -> None:
         if backend is None:
@@ -307,8 +338,7 @@ class DiagnosticsWidget(QtWidgets.QWidget):
             return self._backend_cols[backend]
         col = self._table.columnCount()
         self._table.insertColumn(col)
-        self._table.setHorizontalHeaderItem(
-            col, QtWidgets.QTableWidgetItem(backend))
+        self._table.setHorizontalHeaderItem(col, QtWidgets.QTableWidgetItem(backend))
         self._backend_cols[backend] = col
         # Existing rows get an empty cell in the new column
         for row in range(self._table.rowCount()):
@@ -320,16 +350,20 @@ class DiagnosticsWidget(QtWidgets.QWidget):
             return self._item_rows[item]
         row = self._table.rowCount()
         self._table.insertRow(row)
-        self._table.setVerticalHeaderItem(
-            row, QtWidgets.QTableWidgetItem(item))
+        self._table.setVerticalHeaderItem(row, QtWidgets.QTableWidgetItem(item))
         self._item_rows[item] = row
         for col in range(self._table.columnCount()):
             self._table.setItem(row, col, QtWidgets.QTableWidgetItem(''))
         return row
 
-    def _set_cell(self, backend: str | None, item: str | None,
-                  status: Status, message: str = '',
-                  verdict: str | None = None) -> None:
+    def _set_cell(
+        self,
+        backend: str | None,
+        item: str | None,
+        status: Status,
+        message: str = '',
+        verdict: str | None = None,
+    ) -> None:
         if item is not None:
             self._ensure_row(item)
         if backend is not None:
@@ -339,19 +373,28 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         text = CELL_SYMBOLS.get(status, status.value)
         if verdict:
             text = VERDICT_SYMBOLS.get(verdict, '')
-        self._set_cell_text(backend, item, text, color=CELL_COLORS.get(status),
-                            message=message)
+        self._set_cell_text(
+            backend, item, text, color=CELL_COLORS.get(status), message=message
+        )
 
-    def _set_cell_text(self, backend: str, item: str, text: str,
-                       color: str | None = None, message: str = '') -> None:
+    def _set_cell_text(
+        self,
+        backend: str,
+        item: str,
+        text: str,
+        color: str | None = None,
+        message: str = '',
+    ) -> None:
         if item not in self._item_rows or backend not in self._backend_cols:
             return
-        table_item = self._table.item(self._item_rows[item],
-                                      self._backend_cols[backend])
+        table_item = self._table.item(
+            self._item_rows[item], self._backend_cols[backend]
+        )
         if table_item is None:
             table_item = QtWidgets.QTableWidgetItem()
-            self._table.setItem(self._item_rows[item],
-                                self._backend_cols[backend], table_item)
+            self._table.setItem(
+                self._item_rows[item], self._backend_cols[backend], table_item
+            )
         table_item.setText(text)
         table_item.setTextAlignment(QtCore.Qt.AlignCenter)
         if color:
@@ -375,8 +418,7 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         elif code == 1:
             self._status.setText(_('Done. Some problems occurred.'))
         else:
-            self._status.setText(
-                _('The diagnostics ended with exit code %d.') % code)
+            self._status.setText(_('The diagnostics ended with exit code %d.') % code)
 
     # -- Details and reports ---------------------------------------------- #
 
@@ -396,8 +438,10 @@ class DiagnosticsWidget(QtWidgets.QWidget):
                 result = result_by_pos.get((backend, item_name or ''))
                 if result is None:
                     continue
-                lines.append(f'== {backend} / {result.item or result.kind.value} '
-                             f'({result.status.value})')
+                lines.append(
+                    f'== {backend} / {result.item or result.kind.value} '
+                    f'({result.status.value})'
+                )
                 if result.message:
                     lines.append(result.message)
                 if result.note:
@@ -424,8 +468,11 @@ class DiagnosticsWidget(QtWidgets.QWidget):
         from libopensesame.diagnostics import report
 
         path, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _('Save report'), 'diagnostics.md',
-            _('Markdown (*.md);;JSON (*.json);;Text (*.txt)'))
+            self,
+            _('Save report'),
+            'diagnostics.md',
+            _('Markdown (*.md);;JSON (*.json);;Text (*.txt)'),
+        )
         if not path:
             return
         if path.endswith('.json'):
@@ -439,10 +486,8 @@ class DiagnosticsWidget(QtWidgets.QWidget):
 
 
 class SystemDiagnostics(BaseExtension):
-
     """The Tools-menu entry that opens the diagnostics widget."""
 
     def activate(self):
         widget = DiagnosticsWidget(self.main_window)
-        self.tabwidget.add(widget, icon=self.icon(),
-                           name=_('System diagnostics'))
+        self.tabwidget.add(widget, icon=self.icon(), name=_('System diagnostics'))

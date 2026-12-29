@@ -14,20 +14,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas.canvas import Canvas
 from openexp._mouse.mouse import Mouse
 
 
 class Coordinates:
-    """A base class for classes that need to perform coordinate conversions.
-    """
-    
+    """A base class for classes that need to perform coordinate conversions."""
+
     def __init__(self):
         """Constructor."""
         self._width = self.experiment.var.width
         self._height = self.experiment.var.height
-        self._xcenter = self._width/2
-        self._ycenter = self._height/2
+        self._xcenter = self._width / 2
+        self._ycenter = self._height / 2
         self._bottom = self._ycenter
         self._top = -self._ycenter
         self._left = -self._xcenter
@@ -35,8 +35,9 @@ class Coordinates:
         self._mouse_dev = isinstance(self, Mouse)
         self._canvas_dev = isinstance(self, Canvas)
         if not self._mouse_dev and not self._canvas_dev:
-            raise TypeError('coordinates class should be coparent with canvas '
-                            'or mouse class')
+            raise TypeError(
+                'coordinates class should be coparent with canvas or mouse class'
+            )
 
     def none_to_center(self, x, y):
         """Interprets None coordinates as the display center.

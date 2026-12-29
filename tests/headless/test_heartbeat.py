@@ -22,6 +22,7 @@ No kernel is started. The experiment is given a fake kernel, with the
 attributes that the sync uses (shell, session, iopub_socket, get_parent), and
 IPython's get_ipython() is monkeypatched to return a shell that owns it.
 """
+
 import json
 import time
 
@@ -52,30 +53,35 @@ define inline_script my_inline_script
 
 
 class FakeShell:
-
     def __init__(self):
         self.user_ns = {
-            'In': ['', ''], 'Out': {}, '_': 1, '__builtin__': object(),
-            'get_ipython': lambda: self, '__name__': 'main',
+            'In': ['', ''],
+            'Out': {},
+            '_': 1,
+            '__builtin__': object(),
+            'get_ipython': lambda: self,
+            '__name__': 'main',
         }
         # The names that IPython itself hides from %who
         self.user_ns_hidden = {'__name__': True, '_': True}
 
 
 class FakeSession:
-
     def __init__(self):
         self.sent = []
 
     def send(self, socket, msg_type, content, parent=None):
-        self.sent.append({
-            'socket': socket, 'msg_type': msg_type, 'content': content,
-            'parent': parent,
-        })
+        self.sent.append(
+            {
+                'socket': socket,
+                'msg_type': msg_type,
+                'content': content,
+                'parent': parent,
+            }
+        )
 
 
 class FakeKernel:
-
     def __init__(self):
         self.shell = FakeShell()
         self.session = FakeSession()
@@ -115,7 +121,8 @@ def test_sync_workspace_without_a_kernel_is_a_noop(monkeypatch, tmp_path):
 
 
 def test_sync_workspace_copies_variables_but_skips_private_and_hidden(
-        monkeypatch, tmp_path):
+    monkeypatch, tmp_path
+):
     kernel = _install_kernel(monkeypatch, FakeKernel())
     exp = _experiment(tmp_path, kernel)
     exp.python_workspace.init_globals()
@@ -141,7 +148,8 @@ def test_sync_workspace_copies_variables_but_skips_private_and_hidden(
     assert message['msg_type'] == 'display_data'
     assert message['parent'] == {'msg_id': 'parent-1'}
     payload = json.loads(
-        message['content']['data']['application/x-opensesame-workspace'])
+        message['content']['data']['application/x-opensesame-workspace']
+    )
     assert payload['final'] is False
     assert payload['table']['word'] == {'type': 'str', 'preview': "'hello'"}
     assert payload['table']['number'] == {'type': 'int', 'preview': '42'}
@@ -157,8 +165,9 @@ def test_final_sync_marks_the_table_as_final(monkeypatch, tmp_path):
     exp = _experiment(tmp_path, kernel)
     exp.python_workspace.init_globals()
     exp.sync_workspace(final=True)
-    payload = json.loads(kernel.session.sent[-1]['content']['data'][
-        'application/x-opensesame-workspace'])
+    payload = json.loads(
+        kernel.session.sent[-1]['content']['data']['application/x-opensesame-workspace']
+    )
     assert payload['final'] is True
 
 
@@ -169,7 +178,6 @@ def test_publish_workspace_survives_a_failing_preview(monkeypatch, tmp_path):
     # A DataMatrix preview reads .shape, i.e. it runs user code, which may
     # fail. The sync must survive that and still publish the other names.
     class Broken:
-
         @property
         def shape(self):
             raise RuntimeError('broken')
@@ -178,15 +186,17 @@ def test_publish_workspace_survives_a_failing_preview(monkeypatch, tmp_path):
     exp.python_workspace['broken'].__class__.__name__ = 'DataMatrix'
     exp.python_workspace['intact'] = 1
     exp.sync_workspace()
-    payload = json.loads(kernel.session.sent[-1]['content']['data'][
-        'application/x-opensesame-workspace'])
-    assert payload['table']['broken'] == {'type': 'DataMatrix',
-                                          'preview': '<Error: broken>'}
+    payload = json.loads(
+        kernel.session.sent[-1]['content']['data']['application/x-opensesame-workspace']
+    )
+    assert payload['table']['broken'] == {
+        'type': 'DataMatrix',
+        'preview': '<Error: broken>',
+    }
     assert payload['table']['intact'] == {'type': 'int', 'preview': '1'}
 
 
-def test_heartbeat_syncs_while_running_and_stops_afterwards(monkeypatch,
-                                                          tmp_path):
+def test_heartbeat_syncs_while_running_and_stops_afterwards(monkeypatch, tmp_path):
     kernel = _install_kernel(monkeypatch, FakeKernel())
     exp = _experiment(tmp_path, kernel)
     exp.python_workspace.init_globals()
@@ -196,16 +206,15 @@ def test_heartbeat_syncs_while_running_and_stops_afterwards(monkeypatch,
     # To make sure the heartbeats tick, we wait until we have enough ticks.
     try:
         deadline = time.monotonic() + 2
-        while (len(kernel.session.sent) < 2
-               and time.monotonic() < deadline):
+        while len(kernel.session.sent) < 2 and time.monotonic() < deadline:
             time.sleep(0.005)
-    
+
         assert len(kernel.session.sent) >= 2
         assert kernel.shell.user_ns['exp'] is exp
     finally:
         exp.running = False
         heartbeat.stop()
-    
+
     assert not heartbeat.is_alive()
     # The beats copied the variables into the user namespace ...
     assert kernel.shell.user_ns['exp'] is exp
@@ -220,6 +229,7 @@ def test_heartbeat_syncs_while_running_and_stops_afterwards(monkeypatch,
 
 def _write_script(tmp_path):
     path = tmp_path / 'inline.py'
-    path.write_text("word = 'hello'\nnumber = 42\n_private = 'hidden'\n"
-                    "wide = 'x' * 100\n")
+    path.write_text(
+        "word = 'hello'\nnumber = 42\n_private = 'hidden'\nwide = 'x' * 100\n"
+    )
     return path

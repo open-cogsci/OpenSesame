@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import platform
 from openexp._canvas._richtext.richtext import RichText
 from openexp._canvas._element.psycho import PsychoElement
@@ -21,7 +22,6 @@ from psychopy import visual
 
 
 class Psycho(PsychoElement, RichText):
-
     def prepare(self):
 
         im = self._to_pil()

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.osexpfile._osexpbase import OSExpBase
 from libopensesame.osexpfile._osexpreader import OSExpReader
 from libopensesame.osexpfile._osexpwriter import OSExpWriter

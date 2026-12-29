@@ -14,10 +14,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.item import Item
 from libopensesame.oslogging import oslogger
-from libopensesame.exceptions import PythonError, PythonSyntaxError, \
-    AbortCoroutines
+from libopensesame.exceptions import PythonError, PythonSyntaxError, AbortCoroutines
 
 
 class InlineScript(Item):
@@ -40,14 +40,16 @@ class InlineScript(Item):
     @property
     def workspace(self):
 
-        return self.experiment.python_workspace        
+        return self.experiment.python_workspace
 
     def from_string(self, string):
         super().from_string(string)
-        self.var.set('_prepare', self._ensure_space_indent(
-            self.var.get('_prepare', _eval=False)))
-        self.var.set('_run', self._ensure_space_indent(
-            self.var.get('_run', _eval=False)))
+        self.var.set(
+            '_prepare', self._ensure_space_indent(self.var.get('_prepare', _eval=False))
+        )
+        self.var.set(
+            '_run', self._ensure_space_indent(self.var.get('_run', _eval=False))
+        )
 
     def prepare(self):
         """Executes the prepare script. The code that you enter in the
@@ -65,21 +67,20 @@ class InlineScript(Item):
             self.cprepare = self.workspace._compile(prepare_script)
         except SyntaxError as e:
             raise PythonSyntaxError(
-                'Syntax error in inline script (prepare phase)',
-                line_nr=e.lineno)
+                'Syntax error in inline script (prepare phase)', line_nr=e.lineno
+            )
         # Compile run script
         try:
             self.crun = self.workspace._compile(run_script)
         except SyntaxError as e:
             raise PythonSyntaxError(
-                'Syntax error in inline script (run phase)',
-                line_nr=e.lineno)
+                'Syntax error in inline script (run phase)', line_nr=e.lineno
+            )
         # Run prepare script
         try:
             self.workspace._exec(self.cprepare)
         except Exception as e:
-            raise PythonError(
-                'Error while executing inline script (prepare phase)')
+            raise PythonError('Error while executing inline script (prepare phase)')
 
     def run(self):
         """Executes the run script. The code that you enter in the 'run' tab
@@ -93,8 +94,7 @@ class InlineScript(Item):
         try:
             self.workspace._exec(self.crun)
         except Exception as e:
-            raise PythonError(
-                'Error while executing inline script (run phase)')
+            raise PythonError('Error while executing inline script (run phase)')
 
     def coroutine(self, coroutines):
         """See coroutines plug-in"""
@@ -110,8 +110,7 @@ class InlineScript(Item):
                 # into a PythonError.
                 raise
             except Exception as e:
-                raise PythonError(
-                    'Error while executing inline script (coroutines)')
+                raise PythonError('Error while executing inline script (coroutines)')
             yield
 
     @staticmethod
@@ -126,7 +125,7 @@ class InlineScript(Item):
         # --- Autodetect indent width from space-only indented lines ---
         indent_widths = []
         for line in lines:
-            leading = line[:len(line) - len(line.lstrip(' \t'))]
+            leading = line[: len(line) - len(line.lstrip(' \t'))]
             if leading and '\t' not in leading:
                 indent_widths.append(len(leading))
 
@@ -149,7 +148,7 @@ class InlineScript(Item):
         new_lines = []
         for line in lines:
             stripped = line.lstrip(' \t')
-            leading = line[:len(line) - len(stripped)]
+            leading = line[: len(line) - len(stripped)]
             if '\t' in leading:
                 converted = True
                 new_lines.append(leading.expandtabs(indent_width) + stripped)

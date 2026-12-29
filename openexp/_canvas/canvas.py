@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.misc import yes_no_to_bool
 import warnings
 import random
@@ -35,7 +36,7 @@ from openexp.canvas_elements import (
     FixDot,
     ElementFactory,
     RichText,
-    Arrow
+    Arrow,
 )
 from openexp._canvas._element.element import Element
 from openexp._canvas._element.group import Group
@@ -45,70 +46,70 @@ class Canvas(Backend):
     """
     {% set arg_max_width = "The maximum width of the text in pixels, " +
     "before wrapping to a new line, or `None` to wrap at screen edge." %}
-    
+
     {% set arg_bgmode = "Specifies whether the background is the average of " +
-    "col1 and col2 ('avg', corresponding to a typical Gabor patch), or " + 
+    "col1 and col2 ('avg', corresponding to a typical Gabor patch), or " +
     "equal to col2 ('col2'), useful for blending into the background. Note: " +
-    "this parameter is ignored by the psycho backend, which uses increasing " + 
+    "this parameter is ignored by the psycho backend, which uses increasing " +
     "transparency for the background." %}
-    
-    {% set arg_style = "Optional [style keywords](#style-keywords) that " + 
-    "specify the style of the current drawing operation. This does not " + 
+
+    {% set arg_style = "Optional [style keywords](#style-keywords) that " +
+    "specify the style of the current drawing operation. This does not " +
     "affect subsequent drawing operations." %}
-    
-    {% set arg_center = "A bool indicating whether the coordinates reflect " + 
+
+    {% set arg_center = "A bool indicating whether the coordinates reflect " +
     "the center (`True`) or top-left (`False`) of the text." %}
 
 
     The `Canvas` class is used to present visual stimuli. You generally create a
     `Canvas` object with the `Canvas()` factory function, as described in the section
     [Creating a Canvas](#creating-a-canvas).
-    
+
     __Example__:
-    
+
     ~~~ .python
     # Create and show a canvas with a central fixation dot
     my_canvas = Canvas()
     my_canvas.fixdot()
     my_canvas.show()
     ~~~
-    
+
     __Example__:
-    
+
     You can also add `Canvas` elements as objects. See also the section on [Naming,
     accessing, and modifying elements](#naming-accessing-and-modifying-elements).
-    
+
     ~~~ .python
     # Create a canvas with a fixation dot and a rectangle
     my_canvas = Canvas()
     my_canvas['my_fixdot'] = FixDot()
     my_canvas.show()
     ~~~
-    
+
     [TOC]
-    
+
     ## Things to know
-    
+
     ### Creating a Canvas
-    
+
     You generally create a `Canvas` with the `Canvas()` factory function:
-    
+
     ~~~ .python
     my_canvas = Canvas()
     ~~~
-    
+
     Optionally, you can pass [Style keywords](#style-keywords) to `Canvas()` to set
     the default style:
-    
+
     ~~~ .python
     my_canvas = Canvas(color='green')
     my_canvas.fixdot() # Will be green
     ~~~
-    
+
     ### Style keywords
-    
+
     All functions that accept `**style_args` take the following keyword arguments:
-    
+
     - `color` specifies the foreground color. For valid color specifications, see
       [colors](#colors).
     - `background_color` specifies the background color. For valid color
@@ -126,18 +127,18 @@ class Canvas(Backend):
       `False`.
     - `font_underline` indicates whether text should underlined, and should be
       `True` or `False`.
-    
+
     ~~~ .python
     # Draw a green fixation dot
     my_canvas = Canvas()
     my_canvas.fixdot(color='green')
     my_canvas.show()
     ~~~
-    
+
     Style keywords only affect the current drawing operation (except when passed to
     `Canvas()` while creating the `Canvas`). To change the style for all subsequent
     drawing operations, set style properties, such as `canvas.color`, directly:
-    
+
     ~~~ .python
     # Draw a red cross with a 2px penwidth
     my_canvas = Canvas()
@@ -147,9 +148,9 @@ class Canvas(Backend):
     my_canvas.line(-10, 10, 10, -10)
     my_canvas.show()
     ~~~
-    
+
     Or pass the style properties to `Canvas()`:
-    
+
     ~~~ .python
     # Draw a red cross with a 2px penwidth
     my_canvas = Canvas(color='red', penwidth=2)
@@ -157,15 +158,15 @@ class Canvas(Backend):
     my_canvas.line(-10, 10, 10, -10)
     my_canvas.show()
     ~~~
-    
+
     ### Colors
-    
+
     You can specify colors in the following ways. This includes CSS3-type color
     specifications, but also supports some extra specifications, such as CIE l* a*
     b* color space.
-    
+
     __Version note:__ The `hsv`, `hsl`, and `lab` color spaces are new in v3.3.0.
-    
+
     - __Color names:__ 'red', 'black', etc. A full list of valid color names can be
       found [here](http://www.w3.org/TR/SVG11/types.html#ColorKeywords).
     - __Seven-character hexadecimal strings:__ `#FF0000`, `#000000`, etc. Here,
@@ -192,7 +193,7 @@ class Canvas(Backend):
       colorspacetools.html).
     - __Luminance values:__  `255`, `0`, etc. Here, values range from `0` to `255`
       so that `255` is white.
-    
+
     ~~~ .python
     # Various ways to specify green
     my_canvas.fixdot(color='green')  # Dark green
@@ -205,19 +206,19 @@ class Canvas(Backend):
     my_canvas.fixdot(color='lab(53, -20, 0)')  # Dark green
     my_canvas.fixdot(color=(0, 255, 0))  # Specify a luminance value (white)
     ~~~
-    
+
     ### Naming, accessing, and modifying elements
-    
+
     As of OpenSesame 3.2, the `Canvas` supports an object-based interface that allows
     you to name elements, and to access and modify elements individually, without
     having to redraw the entire `Canvas`.
-    
+
     For example, the following will first add a red `Line` element to a `Canvas`
     and show it, then change the color of the line to green and show it again,
     and then finally delete the line and show the canvas again (which is now blank).
     The name of the element (`my_line`) is used to refer to the element for all the
     operations.
-    
+
     ~~~ .python
     my_canvas = Canvas()
     my_canvas['my_line'] = Line(-100, -100, 100, 100, color='red')
@@ -229,28 +230,28 @@ class Canvas(Backend):
     del my_canvas['my_line']
     my_canvas.show()
     ~~~
-    
+
     You can also add an element without explicitly providing a name for it. In that
     case, a name is generated automatically (e.g. `stim0`).
-    
+
     ~~~ .python
     my_canvas = Canvas()
     my_canvas += FixDot()
     my_canvas.show()
     ~~~
-    
+
     If you add a list of elements, they will be automatically grouped together, and
     you can refer to the entire group by name.
-    
+
     ~~~ .python
     my_canvas = Canvas()
     my_canvas['my_cross'] = [    Line(-100, 0, 100, 0),    Line(0, -100, 0, 100)]
     my_canvas.show()
     ~~~
-    
+
     To check whether a particular `x,y` coordinate falls within the bounding
     rectangle of an element, you can use `in`:
-    
+
     ~~~ .python
     my_mouse = Mouse(visible=True)
     my_canvas = Canvas()
@@ -262,10 +263,11 @@ class Canvas(Backend):
     else:
         print('Clicked outside of rectangle')
     ~~~
-    
+
     You can also get a list of the names of all elements that contain an `x,y`
     coordinate, using the `Canvas.elements_at()` function, documented below.
     """
+
     # The maximum duration that Canvas.show() should take, which is set to one
     # frame duration on a 60 Hz monitor. If Canvas.show() takes longer, a
     # warning given.
@@ -303,18 +305,22 @@ class Canvas(Backend):
         self._width = self.experiment.var.width
         self._height = self.experiment.var.height
         self.auto_prepare = auto_prepare
-        Backend.__init__(self, configurables={
-            'color': None,
-            'background_color': None,
-            'fill': self.assert_bool,
-            'penwidth': self.assert_numeric,
-            'html': self.assert_bool,
-            'font_family': self.assert_string,
-            'font_size': self.assert_numeric,
-            'font_italic': self.assert_bool,
-            'font_bold': self.assert_bool,
-            'font_underline': self.assert_bool,
-        }, **style_args)
+        Backend.__init__(
+            self,
+            configurables={
+                'color': None,
+                'background_color': None,
+                'fill': self.assert_bool,
+                'penwidth': self.assert_numeric,
+                'html': self.assert_bool,
+                'font_family': self.assert_string,
+                'font_size': self.assert_numeric,
+                'font_italic': self.assert_bool,
+                'font_bold': self.assert_bool,
+                'font_underline': self.assert_bool,
+            },
+            **style_args,
+        )
         self._elements = OrderedDict()
         self._stimnr = 0
 
@@ -340,16 +346,19 @@ class Canvas(Backend):
         automatically created.
         """
         if key in self._elements:
-            raise ValueError('An element with the name "%s" already exists' %
-                             key)
+            raise ValueError('An element with the name "%s" already exists' % key)
         if isinstance(value, list):
-            value = Group(self, [e.construct(self)
-                                 if isinstance(e, ElementFactory) else e for e in value])
+            value = Group(
+                self,
+                [
+                    e.construct(self) if isinstance(e, ElementFactory) else e
+                    for e in value
+                ],
+            )
         if isinstance(value, ElementFactory):
             value = value.construct(self)
         if not isinstance(value, Element):
-            raise TypeError('%s is not a canvas element but %s' %
-                            (key, type(value)))
+            raise TypeError('%s is not a canvas element but %s' % (key, type(value)))
         self._elements[key] = value
 
     def __delitem__(self, key):
@@ -499,10 +508,10 @@ class Canvas(Backend):
         # Convert color to backend specific colors
         if 'color' in cfg and not hasattr(cfg['color'], 'backend_color'):
             cfg['color'] = Color(self.experiment, cfg['color'])
-        if 'background_color' in cfg \
-                and not hasattr(cfg['background_color'], 'backend_color'):
-            cfg['background_color'] = Color(self.experiment,
-                                             cfg['background_color'])
+        if 'background_color' in cfg and not hasattr(
+            cfg['background_color'], 'backend_color'
+        ):
+            cfg['background_color'] = Color(self.experiment, cfg['background_color'])
         Backend.set_config(self, **cfg)
 
     def default_config(self):
@@ -567,7 +576,7 @@ class Canvas(Backend):
 
     def copy(self, canvas):
         """Turns the current `Canvas` into a copy of the passed `Canvas`.
-        
+
         __Warning:__
 
         Copying `Canvas` objects can result in unpredictable behavior. In many
@@ -589,10 +598,9 @@ class Canvas(Backend):
         >>> my_copied_canvas.fixdot(x=200, color="blue")
         >>> my_copied_canvas.show()
         """
-        self._elements = OrderedDict([
-            (name, element.copy(self))
-            for name, element in canvas._elements.items()
-        ])
+        self._elements = OrderedDict(
+            [(name, element.copy(self)) for name, element in canvas._elements.items()]
+        )
         self.set_config(**canvas.get_config())
 
     def prepare(self):
@@ -744,8 +752,17 @@ class Canvas(Backend):
         self += Line(sx, sy, ex, ey, **style_args)
         return 'stim%d' % self._stimnr
 
-    def arrow(self, sx, sy, ex, ey, body_length=0.8, body_width=.5,
-              head_width=30, **style_args):
+    def arrow(
+        self,
+        sx,
+        sy,
+        ex,
+        ey,
+        body_length=0.8,
+        body_width=0.5,
+        head_width=30,
+        **style_args,
+    ):
         """Draws an arrow. An arrow is a polygon consisting of 7 vertices,
         with an arrowhead pointing at (ex, ey).
 
@@ -768,8 +785,16 @@ class Canvas(Backend):
         head_width : float, optional
             Width (thickness) of the arrow head in pixels.
         """
-        self += Arrow(sx, sy, ex, ey, body_width=body_width,
-                      body_length=body_length, head_width=head_width, **style_args)
+        self += Arrow(
+            sx,
+            sy,
+            ex,
+            ey,
+            body_width=body_width,
+            body_length=body_length,
+            head_width=head_width,
+            **style_args,
+        )
         return 'stim%d' % self._stimnr
 
     def rect(self, x, y, w, h, **style_args):
@@ -856,7 +881,7 @@ class Canvas(Backend):
         return 'stim%d' % self._stimnr
 
     def text_size(self, text, center=True, max_width=None, **style_args):
-        """Determines the size of a text string in pixels. The resulting 
+        """Determines the size of a text string in pixels. The resulting
         dimensions reflect a bounding box around the text. This means that a tall
         letter, such as 'l', will result in a larger height than a short letter,
         such as 'o', and that a wide letter, such as 'm', will result in a larger
@@ -885,18 +910,21 @@ class Canvas(Backend):
         >>> my_canvas = Canvas()
         >>> w, h = my_canvas.text_size('Some text')
         """
-        return RichText(
-            text,
-            center=center,
-            max_width=max_width,
-            font_size=self.font_size,
-            font_family=self.font_family,
-            font_bold=self.font_bold,
-            font_italic=self.font_italic
-        ).construct(self.__class__(self.experiment)).size
+        return (
+            RichText(
+                text,
+                center=center,
+                max_width=max_width,
+                font_size=self.font_size,
+                font_family=self.font_family,
+                font_bold=self.font_bold,
+                font_italic=self.font_italic,
+            )
+            .construct(self.__class__(self.experiment))
+            .size
+        )
 
-    def text(self, text, center=True, x=None, y=None, max_width=None,
-             **style_args):
+    def text(self, text, center=True, x=None, y=None, max_width=None, **style_args):
         """Draws text.
 
         Parameters
@@ -925,12 +953,12 @@ class Canvas(Backend):
         >>> # Element interface
         >>> my_canvas['my_text'] = Text('Some text with <b>boldface</b> and <i>italics</i>')
         """
-        self += RichText(text, center=center, x=x, y=y, max_width=max_width,
-                         **style_args)
+        self += RichText(
+            text, center=center, x=x, y=y, max_width=max_width, **style_args
+        )
         return 'stim%d' % self._stimnr
 
-    def image(self, fname, center=True, x=None, y=None, scale=None,
-              rotation=None):
+    def image(self, fname, center=True, x=None, y=None, scale=None, rotation=None):
         """Draws an image from file. This function does not look in the file
         pool, but takes an absolute path.
 
@@ -964,13 +992,23 @@ class Canvas(Backend):
         >>> # Element interface
         >>> my_canvas['my_image'] = Image(path)
         """
-        self += Image(
-            fname, center=center, x=x, y=y, scale=scale, rotation=rotation
-        )
+        self += Image(fname, center=center, x=x, y=y, scale=scale, rotation=rotation)
         return 'stim%d' % self._stimnr
 
-    def gabor(self, x, y, orient, freq, env='gaussian', size=96, stdev=12,
-              phase=0, col1='white', col2='black', bgmode='avg'):
+    def gabor(
+        self,
+        x,
+        y,
+        orient,
+        freq,
+        env='gaussian',
+        size=96,
+        stdev=12,
+        phase=0,
+        col1='white',
+        col2='black',
+        bgmode='avg',
+    ):
         """Draws a Gabor patch. Note: The exact rendering of the Gabor patch
         depends on the back-end.
 
@@ -1013,12 +1051,32 @@ class Canvas(Backend):
         >>> # Element interface
         >>> my_canvas['my_gabor'] = Gabor(100, 100, 45, .05)
         """
-        self += Gabor(x, y, orient, freq, env=env, size=size,
-                      stdev=stdev, phase=phase, col1=col1, col2=col2, bgmode=bgmode)
+        self += Gabor(
+            x,
+            y,
+            orient,
+            freq,
+            env=env,
+            size=size,
+            stdev=stdev,
+            phase=phase,
+            col1=col1,
+            col2=col2,
+            bgmode=bgmode,
+        )
         return 'stim%d' % self._stimnr
 
-    def noise_patch(self, x, y, env='gaussian', size=96, stdev=12,
-                    col1='white', col2='black', bgmode='avg'):
+    def noise_patch(
+        self,
+        x,
+        y,
+        env='gaussian',
+        size=96,
+        stdev=12,
+        col1='white',
+        col2='black',
+        bgmode='avg',
+    ):
         """Draws a patch of noise, with an envelope. The exact rendering of
         the noise patch depends on the back-end.
 
@@ -1053,8 +1111,9 @@ class Canvas(Backend):
         >>> # Element interface
         >>> my_canvas['my_noise_patch'] = NoisePatch(100, 100, env='circular')
         """
-        self += NoisePatch(x, y, env=env, size=size, stdev=stdev,
-                           col1=col1, col2=col2, bgmode=bgmode)
+        self += NoisePatch(
+            x, y, env=env, size=size, stdev=stdev, col1=col1, col2=col2, bgmode=bgmode
+        )
         return 'stim%d' % self._stimnr
 
     @staticmethod
@@ -1082,25 +1141,25 @@ class Canvas(Backend):
 
 # Translation mapping from envelope names
 ENV_SYNONYMS = {
-    "c": "c",
-    "circular": "c",
-    "round": "c",
-    "g": "g",
-    "gaussian": "g",
-    "gauss": "g",
-    "normal": "g",
-    "r": "r",
-    "rectangular": "r",
-    "rectangle": "r",
-    "g": "g",
-    "rect": "g",
-    "square": "g",
-    None: "g",
-    "l": "l",
-    "linear": "l",
-    "lin": "l",
-    "ln": "l",
-    "l": "l"
+    'c': 'c',
+    'circular': 'c',
+    'round': 'c',
+    'g': 'g',
+    'gaussian': 'g',
+    'gauss': 'g',
+    'normal': 'g',
+    'r': 'r',
+    'rectangular': 'r',
+    'rectangle': 'r',
+    'g': 'g',
+    'rect': 'g',
+    'square': 'g',
+    None: 'g',
+    'l': 'l',
+    'linear': 'l',
+    'lin': 'l',
+    'ln': 'l',
+    'l': 'l',
 }
 
 canvas_cache = {}
@@ -1120,6 +1179,7 @@ def _color(col):
     A PyGame color object.
     """
     from openexp._color.legacy import Legacy
+
     return Legacy(None, col).backend_color
 
 
@@ -1130,20 +1190,20 @@ def _xyr(x, y, size, orient=0):
     dx = x - 0.5 * size
     dy = y - 0.5 * size
     t = math.atan2(dy, dx) + orient
-    r = math.sqrt(dx ** 2 + dy ** 2)
+    r = math.sqrt(dx**2 + dy**2)
     return r * math.cos(t), r * math.sin(t), r
 
 
 def _gabor(
-        orient,
-        freq,
-        env="gaussian",
-        size=96,
-        stdev=12,
-        phase=0,
-        col1="white",
-        col2="black",
-        bgmode="avg"
+    orient,
+    freq,
+    env='gaussian',
+    size=96,
+    stdev=12,
+    phase=0,
+    col1='white',
+    col2='black',
+    bgmode='avg',
 ):
     """Returns a pygame surface containing a Gabor patch. For arguments, see
     [canvas.gabor].
@@ -1153,7 +1213,7 @@ def _gabor(
     # a cache of previously generated Gabor patches to speed up
     # the process.
     global canvas_cache
-    key = "gabor_%s_%s_%s_%s_%s_%s_%s_%s_%s" % (
+    key = 'gabor_%s_%s_%s_%s_%s_%s_%s_%s_%s' % (
         orient,
         freq,
         env,
@@ -1162,7 +1222,7 @@ def _gabor(
         phase,
         col1,
         col2,
-        bgmode
+        bgmode,
     )
     if key in canvas_cache:
         return canvas_cache[key]
@@ -1179,27 +1239,26 @@ def _gabor(
         # Get the amplitude without the envelope (0 .. 1)
         amp = 0.5 + 0.5 * math.cos(2.0 * math.pi * (ux * freq + phase))
         # The envelope adjustment
-        if env == "g":
+        if env == 'g':
             f = math.exp(-0.5 * (ux / stdev) ** 2 - 0.5 * (uy / stdev) ** 2)
-        elif env == "l":
+        elif env == 'l':
             f = max(0, (0.5 * size - r) / (0.5 * size))
-        elif env == "c":
-            if (r > 0.5 * size):
+        elif env == 'c':
+            if r > 0.5 * size:
                 f = 0.0
             else:
                 f = 1.0
         else:
             f = 1.0
         # Apply the envelope
-        if bgmode == "avg":
+        if bgmode == 'avg':
             amp = amp * f + 0.5 * (1.0 - f)
-        elif bgmode == "col2":
+        elif bgmode == 'col2':
             amp = amp * f
         else:
             raise ValueError(
-                "Invalid argument for bgmode: %s "
-                "(should be one of 'avg','col2')"
-                % bgmode
+                'Invalid argument for bgmode: %s '
+                "(should be one of 'avg','col2')" % bgmode
             )
         r = col1.r * amp + col2.r * (1.0 - amp)
         g = col1.g * amp + col2.g * (1.0 - amp)
@@ -1210,12 +1269,7 @@ def _gabor(
 
 
 def _noise_patch(
-        env="gaussian",
-        size=96,
-        stdev=12,
-        col1="white",
-        col2="black",
-        bgmode="avg"
+    env='gaussian', size=96, stdev=12, col1='white', col2='black', bgmode='avg'
 ):
     """Returns a pygame surface containing a noise patch. For arguments, see
     [canvas.noise_patch].
@@ -1225,7 +1279,7 @@ def _noise_patch(
     # a cache of previously generated noise patches to speed up
     # the process.
     global canvas_cache
-    key = "noise_%s_%s_%s_%s_%s_%s" % (env, size, stdev, col1, col2, bgmode)
+    key = 'noise_%s_%s_%s_%s_%s_%s' % (env, size, stdev, col1, col2, bgmode)
     if key in canvas_cache:
         return canvas_cache[key]
     # Create a surface
@@ -1240,27 +1294,26 @@ def _noise_patch(
         # Get the amplitude without the envelope (0 .. 1)
         amp = random.random()
         # The envelope adjustment
-        if env == "g":
+        if env == 'g':
             f = math.exp(-0.5 * (ux / stdev) ** 2 - 0.5 * (uy / stdev) ** 2)
-        elif env == "l":
+        elif env == 'l':
             f = max(0, (0.5 * size - r) / (0.5 * size))
-        elif env == "c":
-            if (r > 0.5 * size):
+        elif env == 'c':
+            if r > 0.5 * size:
                 f = 0.0
             else:
                 f = 1.0
         else:
             f = 1.0
         # Apply the envelope
-        if bgmode == "avg":
+        if bgmode == 'avg':
             amp = amp * f + 0.5 * (1.0 - f)
-        elif bgmode == "col2":
+        elif bgmode == 'col2':
             amp = amp * f
         else:
             raise ValueError(
-                "Invalid argument for bgmode: %s "
-                "(should be one of 'avg','col2')"
-                % bgmode
+                'Invalid argument for bgmode: %s '
+                "(should be one of 'avg','col2')" % bgmode
             )
         r = col1.r * amp + col2.r * (1.0 - amp)
         g = col1.g * amp + col2.g * (1.0 - amp)

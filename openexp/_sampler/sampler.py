@@ -14,61 +14,62 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp.backend import Backend, configurable
 from libopensesame.exceptions import InvalidValue
 
 
 class Sampler(Backend):
-    """The `Sampler` class provides functionality to play sound samples. You 
-    generally create a `Sampler` object with the `Sampler()` factory function, 
+    """The `Sampler` class provides functionality to play sound samples. You
+    generally create a `Sampler` object with the `Sampler()` factory function,
     as described in the section [Creating a Sampler](#creating-a-sampler).
-    
+
     __Example:__
-    
+
     ~~~ .python
     src = pool['bark.ogg']
     my_sampler = Sampler(src, volume=.5)
     my_sampler.play()
     ~~~
-    
+
     [TOC]
-    
+
     ## Things to know
-    
+
     ### Creating a Sampler
-    
+
     You generally create a `Sampler` with the `Sampler()` factory function, which
     takes the full path to a sound file as the first argument.
-    
+
     ~~~ .python
     src = pool['bark.ogg']
     my_sampler = Sampler(src)
     ~~~
-    
+
     Optionally, you can pass [Playback keywords](#playback-keywords) to `Sampler()`
     to set the default behavior:
-    
+
     ~~~ .python
     src = pool['bark.ogg']
     my_sampler = Sampler(src, volume=.5)
     ~~~
-    
+
     ### Sampling rate
-    
+
     If you find that your sample plays too slowly (low pitch) or too quickly (high
     pitch), make sure that the sampling rate of your sample matches the sampling
     rate of the sampler back-end as specified under backend settings.
-    
+
     ### Supported file formats
-    
+
     Sound files in `.wav`, `.mp3`, and `.ogg` format are supported. If you need to
     convert samples from a different format, you can use
     [Audacity](http://sourceforge.net/projects/audacity/).
-    
+
     ### Playback keywords
-    
+
     Functions that accept `**playback_args` take the following keyword arguments:
-    
+
     - `volume` specifies a volume between `0.0` (silent) and `1.0` (maximum).
     - `pitch` specifies a pitch (or playback speed), where values > 1 indicate a
       higher pitch, and values < 1 indicate a lower pitch.
@@ -81,17 +82,17 @@ class Sampler(Backend):
       `0` or `None` to disable fade-in.
     - `block` indicates whether the experiment should block (`True`) during
       playback or not (`False`).
-    
+
     ~~~ .python
     src = pool['bark.ogg']
     my_sampler = Sampler(src)
     my_sampler.play(volume=.5, pan='left')
     ~~~
-    
+
     Playback keywords only affect the current operation (except when passed to
     `Sampler()` when creating the object). To change the behavior for all
     subsequent operations, set the playback properties directly:
-    
+
     ~~~ .python
     src = pool['bark.ogg']
     my_sampler = Sampler(src)
@@ -99,15 +100,16 @@ class Sampler(Backend):
     my_sampler.pan = 'left'
     my_sampler.play()
     ~~~
-    
+
     Or pass the playback keywords to `Sampler()` when creating the object:
-    
+
     ~~~ .python
     src = pool['bark.ogg']
     my_sampler = Sampler(src, volume=.5, pan='left')
     my_sampler.play()
     ~~~
     """
+
     def __init__(self, experiment, src, **playback_args):
         """Constructor to create a new SAMPLER object. You do not generally
         call this constructor directly, but use the `Sampler()` function,
@@ -131,21 +133,25 @@ class Sampler(Backend):
         >>> my_sampler = Sampler(src, volume=.5)
         """
         self.experiment = experiment
-        Backend.__init__(self, configurables={
-            'volume': self.assert_numeric,
-            'pan': self.assert_pan,
-            'pitch': self.assert_numeric,
-            'duration': self.assert_numeric_or_None,
-            'fade_in': self.assert_numeric_or_None,
-            'block': self.assert_bool,
-        }, **playback_args)
+        Backend.__init__(
+            self,
+            configurables={
+                'volume': self.assert_numeric,
+                'pan': self.assert_pan,
+                'pitch': self.assert_numeric,
+                'duration': self.assert_numeric_or_None,
+                'fade_in': self.assert_numeric_or_None,
+                'block': self.assert_bool,
+            },
+            **playback_args,
+        )
 
     def default_config(self):
 
         return {
-            'volume': 1.,
-            'pan': 0.,
-            'pitch': 1.,
+            'volume': 1.0,
+            'pan': 0.0,
+            'pitch': 1.0,
             'duration': None,
             'fade_in': None,
             'block': False,
@@ -153,10 +159,14 @@ class Sampler(Backend):
 
     def assert_pan(self, key, val):
 
-        if not isinstance(val, int) and not isinstance(val, float) \
-                and val not in ['left', 'right']:
+        if (
+            not isinstance(val, int)
+            and not isinstance(val, float)
+            and val not in ['left', 'right']
+        ):
             raise InvalidValue(
-                'pan should be numeric, \'left\', or \'right\', not %s' % val)
+                "pan should be numeric, 'left', or 'right', not %s" % val
+            )
 
     @configurable
     def play(self, **playback_args):

@@ -14,16 +14,15 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.exceptions import InvalidFormScript, OSException, \
-    InvalidValue
+
+from libopensesame.exceptions import InvalidFormScript, OSException, InvalidValue
 from libopensesame.item import Item
 from libopensesame.item_stack import item_stack_singleton
 from libopensesame import widgets
 
 
 class FormBase(Item):
-
-    reference_doc = '''# Reference for form_base (unindented item body, without `define`).
+    reference_doc = """# Reference for form_base (unindented item body, without `define`).
 # Builds a custom form from widgets arranged on a grid.
 set description "A generic form"
 # Relative column and row sizes; each list determines the grid dimensions.
@@ -48,7 +47,7 @@ widget 1 3 1 1 rating_scale nodes="Disagree;Neutral;Agree" default=1 var=rating
 # selection; ungrouped checkboxes allow multiple. image/image_button paths are
 # resolved through the file pool. Buttons set var to yes/no; rating_scale stores
 # the zero-based selected node or None; text_input stores the entered text.
-'''
+"""
 
     initial_view = 'script'
 
@@ -98,24 +97,33 @@ widget 1 3 1 1 rating_scale nodes="Disagree;Neutral;Agree" default=1 var=rating
             rows = [float(i) for i in str(self.var.rows).split(';')]
             margins = [float(i) for i in str(self.var.margins).split(';')]
         except Exception as e:
-            raise InvalidValue('cols, rows, and margins should be numeric '
-                               'values separated by a semi-colon')
+            raise InvalidValue(
+                'cols, rows, and margins should be numeric '
+                'values separated by a semi-colon'
+            )
         if self.var.timeout == 'infinite':
             timeout = None
         else:
             timeout = self.var.timeout
-        self._form = widgets.Form(self.experiment, cols=cols, rows=rows,
-                                  margins=margins, spacing=self.var.spacing,
-                                  theme=self.var._theme,
-                                  item=self, timeout=timeout,
-                                  clicks=self.var.form_clicks == 'yes')
+        self._form = widgets.Form(
+            self.experiment,
+            cols=cols,
+            rows=rows,
+            margins=margins,
+            spacing=self.var.spacing,
+            theme=self.var._theme,
+            item=self,
+            timeout=timeout,
+            clicks=self.var.form_clicks == 'yes',
+        )
 
         self.focus_widget = None
         for arglist, orig_kwdict in self._widgets:
             kwdict = orig_kwdict.copy()
             # Evaluate all values
-            arglist = [self.syntax.eval_text(arg, include_local=True)
-                       for arg in arglist]
+            arglist = [
+                self.syntax.eval_text(arg, include_local=True) for arg in arglist
+            ]
             for key, val in kwdict.items():
                 kwdict[key] = self.syntax.eval_text(val, include_local=True)
             # Translate paths into full file names
@@ -135,21 +143,20 @@ widget 1 3 1 1 rating_scale nodes="Disagree;Neutral;Agree" default=1 var=rating
                 colspan = int(arglist[2])
                 rowspan = int(arglist[3])
             except (ValueError, TypeError):
-                raise InvalidValue('In a form widget col, row, colspan, and '
-                                   'rowspan should be integer')
+                raise InvalidValue(
+                    'In a form widget col, row, colspan, and rowspan should be integer'
+                )
             # Create the widget and add it to the form
             try:
                 cls = getattr(widgets, _type)
             except AttributeError:
                 raise InvalidFormScript(f'{_type} is not a valid form widget')
             _w = cls(self._form, **kwdict)
-            self._form.set_widget(_w, (col, row), colspan=colspan,
-                                  rowspan=rowspan)
+            self._form.set_widget(_w, (col, row), colspan=colspan, rowspan=rowspan)
             # Add as focus widget
             if focus:
                 if self.focus_widget is not None:
-                    raise InvalidFormScript(
-                        'You can only specify one focus widget')
+                    raise InvalidFormScript('You can only specify one focus widget')
                 self.focus_widget = _w
 
     def var_info(self):
@@ -164,5 +171,4 @@ widget 1 3 1 1 rating_scale nodes="Disagree;Neutral;Agree" default=1 var=rating
             ]
         finally:
             item_stack_singleton.pop()
-        return super().var_info() + \
-            [(var, '[Response variable]') for var in variables]
+        return super().var_info() + [(var, '[Response variable]') for var in variables]

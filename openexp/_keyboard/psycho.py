@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._keyboard.keyboard import Keyboard
 from psychopy import event
 import pyglet.window.key
@@ -22,10 +23,10 @@ from libopensesame.exceptions import InvalidKeyName
 
 
 class Psycho(Keyboard):
-
     """This is a keyboard backend built on top of PsychoPy. For function
     specifications and docstrings, see `openexp._keyboard.keyboard`.
     """
+
     # The keymap is an incomplete attempt at translating keys from the PyGame
     # names to the names used by PsychoPy
     keymap = {
@@ -34,7 +35,7 @@ class Psycho(Keyboard):
         '#': 'hash',
         '$': 'dollar',
         '&': 'ampersand',
-        '\'': 'quoteleft',
+        "'": 'quoteleft',
         '(': None,
         ')': None,
         '*': 'asterisk',
@@ -53,7 +54,7 @@ class Psycho(Keyboard):
         '\\': 'backslash',
         ']': 'bracketright',
         '^': None,
-        '_': 'underscore'
+        '_': 'underscore',
     }
 
     def __init__(self, experiment, **resp_args):
@@ -97,9 +98,7 @@ class Psycho(Keyboard):
     def get_mods(self):
 
         return [
-            m
-            for m in ('shift', 'ctrl', 'alt')
-            if self._latest_modifiers.get(m, False)
+            m for m in ('shift', 'ctrl', 'alt') if self._latest_modifiers.get(m, False)
         ]
 
     def synonyms(self, key):
@@ -145,7 +144,7 @@ class Psycho(Keyboard):
 
         keypressed = False
         for key in event.getKeys():
-            if key == "escape":
+            if key == 'escape':
                 self.experiment.pause()
             keypressed = True
         return keypressed

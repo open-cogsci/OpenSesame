@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._element.element import Element
 
 
 class Rect(Element):
-
     def __init__(self, canvas, x, y, w, h, **properties):
 
         properties = properties.copy()

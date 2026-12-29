@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._coordinates.psycho import Psycho as PsychoCoordinates
 from openexp._mouse.mouse import Mouse
 from psychopy import event
@@ -21,10 +22,10 @@ from openexp.backend import configurable
 
 
 class Psycho(Mouse, PsychoCoordinates):
-
     """This is a mouse backend built on top of PsychoPy. For function
     specifications and docstrings, see `openexp._mouse.mouse`.
     """
+
     def __init__(self, experiment, **resp_args):
 
         Mouse.__init__(self, experiment, **resp_args)
@@ -46,12 +47,12 @@ class Psycho(Mouse, PsychoCoordinates):
             time = self.experiment.clock.time()
             buttons, times = self.mouse.getPressed(getTime=True)
             for i in (1, 2, 3):
-                if buttons[i-1] and (buttonlist is None or i in buttonlist):
+                if buttons[i - 1] and (buttonlist is None or i in buttonlist):
                     button = i
                     pos = self.mouse.getPos()
                     break
             else:
-                if timeout is not None and time-start_time >= timeout:
+                if timeout is not None and time - start_time >= timeout:
                     break
                 continue
             break

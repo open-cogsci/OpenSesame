@@ -17,10 +17,11 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class ItemsAdapter:
-    """Gives an editable view on (item_name, start_time, end_time, cond, 
+    """Gives an editable view on (item_name, start_time, end_time, cond,
     enabled) tuple (schedule) used by coroutines that functions like an
     (item_name, cond) tuple as used by sequences.
     """
+
     def __init__(self, schedule):
 
         self.schedule = schedule
@@ -36,8 +37,9 @@ class ItemsAdapter:
 
     def __setitem__(self, index, val):
 
-        self.schedule[index] = (val[0],) + \
-            self.schedule[index][1:3] + (val[1],) + (val[2],)
+        self.schedule[index] = (
+            (val[0],) + self.schedule[index][1:3] + (val[1],) + (val[2],)
+        )
 
     def __iter__(self):
 
@@ -50,10 +52,8 @@ class ItemsAdapter:
 
     def insert(self, index, item):
 
-        self.schedule.insert(
-            index, ((item[0],) + (0, 0) + (item[1],) + (item[2],)))
+        self.schedule.insert(index, ((item[0],) + (0, 0) + (item[1],) + (item[2],)))
 
     def append(self, item):
 
-        self.schedule.append(
-            ((item[0],) + (0, 0) + (item[1],) + (item[2],)))
+        self.schedule.append(((item[0],) + (0, 0) + (item[1],) + (item[2],)))

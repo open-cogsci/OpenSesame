@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import unittest
 
@@ -43,9 +44,7 @@ class check_undo_stack(unittest.TestCase):
     core of the undo_manager_ng extension (no Qt involved)."""
 
     def _stack(self, **kwargs):
-        from opensesame_extensions.core.undo_manager_ng.undo_stack import (
-            UndoStack
-        )
+        from opensesame_extensions.core.undo_manager_ng.undo_stack import UndoStack
 
         return UndoStack(**kwargs)
 
@@ -119,8 +118,7 @@ class check_undo_stack(unittest.TestCase):
         after state of the last change."""
         s = self._stack()
         s.push(SCRIPT_A, SCRIPT_A_EDITED, label='edit a', coalesce_key='a')
-        s.push(SCRIPT_A_EDITED, SCRIPT_A_B_EDITED, label='edit b',
-               coalesce_key='a')
+        s.push(SCRIPT_A_EDITED, SCRIPT_A_B_EDITED, label='edit b', coalesce_key='a')
         self.assertEqual(len(s), 1)
         entry = s.peek()
         self.assertEqual(entry.before, SCRIPT_A)
@@ -257,9 +255,7 @@ class check_undo_stack(unittest.TestCase):
     def test_entries_are_immutable(self):
         """ChangeSet objects are immutable, so that the history cannot be
         modified by accident."""
-        from opensesame_extensions.core.undo_manager_ng.undo_stack import (
-            ChangeSet
-        )
+        from opensesame_extensions.core.undo_manager_ng.undo_stack import ChangeSet
 
         s = self._stack()
         s.push(SCRIPT_A, SCRIPT_A_EDITED, label='one')
@@ -342,6 +338,7 @@ class check_undo_manager_ng(unittest.TestCase):
                 if found is not None:
                     return found
             return None
+
         for item in self.tree.items():
             found = walk(item)
             if found is not None:
@@ -366,8 +363,8 @@ class check_undo_manager_ng(unittest.TestCase):
 
     def _move(self, source_name, target_name):
         self.tree.drop_event_item_existing(
-            self._drag_data(source_name),
-            target_treeitem=self._tree_item(target_name))
+            self._drag_data(source_name), target_treeitem=self._tree_item(target_name)
+        )
         self.app.processEvents()
 
     def _drop_new_sketchpad(self, name='new_sketchpad'):
@@ -376,14 +373,17 @@ class check_undo_manager_ng(unittest.TestCase):
         data = {
             'type': 'item-snippet',
             'main-item-name': name,
-            'items': [{
-                'item-type': 'sketchpad',
-                'item-name': name,
-                'script': '',
-            }],
+            'items': [
+                {
+                    'item-type': 'sketchpad',
+                    'item-name': name,
+                    'script': '',
+                }
+            ],
         }
         ok = self.tree.drop_event_item_new(
-            data, target_treeitem=self._tree_item('experiment'))
+            data, target_treeitem=self._tree_item('experiment')
+        )
         self.app.processEvents()
         self.assertTrue(ok)
         return name
@@ -419,7 +419,8 @@ class check_undo_manager_ng(unittest.TestCase):
         self.assertEqual(self._script(), before)
         self.assertEqual(
             self.win.experiment.items['welcome'].var.get('description'),
-            'Displays stimuli')
+            'Displays stimuli',
+        )
 
     def test_edit_undo_redo_roundtrip(self):
         """An item change survives an undo/ redo roundtrip."""
@@ -462,7 +463,8 @@ class check_undo_manager_ng(unittest.TestCase):
         self.app.processEvents()
         self.assertEqual(
             self.win.experiment.items['welcome'].var.get('description'),
-            'Displays stimuli')
+            'Displays stimuli',
+        )
         self.assertFalse(self.ext.stack.can_undo())
 
     def test_edits_of_same_item_are_coalesced(self):
@@ -479,7 +481,8 @@ class check_undo_manager_ng(unittest.TestCase):
         self.assertEqual(self._script(), before)
         self.assertEqual(
             self.win.experiment.items['welcome'].var.get('description'),
-            'Displays stimuli')
+            'Displays stimuli',
+        )
 
     def test_new_edit_after_undo_discards_redo(self):
         """After an undo, a new edit discards the redo branch, and the new
@@ -506,8 +509,8 @@ class check_undo_manager_ng(unittest.TestCase):
         self.ext.undo()
         self.app.processEvents()
         self.assertEqual(
-            self.win.experiment.items[name].var.get('description'),
-            'Displays stimuli')
+            self.win.experiment.items[name].var.get('description'), 'Displays stimuli'
+        )
         self.assertIn(name, self.win.experiment.items)
 
     def test_undo_to_missing_item_falls_back_to_general_tab(self):
@@ -608,8 +611,7 @@ class check_undo_manager_ng(unittest.TestCase):
         # The title is an experiment-wide variable (part of the preamble),
         # so changing it requires a complete regeneration.
         self.assertIn('set title "New experiment"', before)
-        script = before.replace('set title "New experiment"',
-                                'set title "Regenerated"')
+        script = before.replace('set title "New experiment"', 'set title "Regenerated"')
         self.assertNotEqual(script, before)
         self.win.regenerate(script)
         self.app.processEvents()
@@ -691,7 +693,8 @@ class check_undo_manager_ng(unittest.TestCase):
         self.app.processEvents()
         self.assertEqual(
             self.win.experiment.items['welcome'].var.get('description'),
-            'Displays stimuli')
+            'Displays stimuli',
+        )
 
     # --- Bookkeeping and robustness ----------------------------------------
 
@@ -705,7 +708,8 @@ class check_undo_manager_ng(unittest.TestCase):
 
         self.win.open_experiment(
             Experiment(self.win, 'experiment', self._default_script),
-            add_to_recent=False)
+            add_to_recent=False,
+        )
         self.app.processEvents()
         self.assertFalse(self.ext.stack.can_undo())
         self.assertFalse(self.ext.stack.can_redo())
@@ -740,9 +744,12 @@ class check_undo_manager_ng(unittest.TestCase):
             for i in range(10):
                 self._edit('welcome', 'change %d' % i)
             self.assertEqual(len(self.ext.stack), 1)
-            self.assertLessEqual(self.ext.stack.size, cfg.max_undo_memory +
-                                 len(self.ext.stack.peek().label) +
-                                 len(self.ext.stack.peek().coalesce_key))
+            self.assertLessEqual(
+                self.ext.stack.size,
+                cfg.max_undo_memory
+                + len(self.ext.stack.peek().label)
+                + len(self.ext.stack.peek().coalesce_key),
+            )
         finally:
             cfg.max_undo_memory = old
 

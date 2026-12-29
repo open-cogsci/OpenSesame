@@ -14,16 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.extensions import BaseExtension
 from .tab_to_dockwidget_docktab import DockTab
 from qtpy import QtCore
 
 
 class TabToDockwidget(BaseExtension):
-
     """This extensions turns tabs into standalone dockwidgets, so that you can
     see multiple things side by side.
     """
+
     def event_startup(self):
         """During initialization we monkey-patch the tabwidget so that it also
         manages dockwidgets.
@@ -32,8 +33,7 @@ class TabToDockwidget(BaseExtension):
         self.overview_area.structure_change.connect(self.update_all)
         self.tabwidget.add = self._add_tab(self.tabwidget.add)
         self.tabwidget.remove = self._remove_tab(self.tabwidget.remove)
-        self.tabwidget.close_all = self._close_all_tabs(
-            self.tabwidget.close_all)
+        self.tabwidget.close_all = self._close_all_tabs(self.tabwidget.close_all)
 
     def event_run_experiment(self, fullscreen):
         """Disable all docked item controls when running the experiment."""
@@ -92,6 +92,7 @@ class TabToDockwidget(BaseExtension):
 
     def _close_all_tabs(self, fnc):
         """Decorates tabwidget.close_all()"""
+
         def inner(*args, **kwargs):
 
             while self._docktabs:
@@ -103,6 +104,7 @@ class TabToDockwidget(BaseExtension):
 
     def _add_tab(self, fnc):
         """Decorates tabwidget.add()"""
+
         def inner(widget, *args, **kwargs):
 
             if widget in self._docktabs:
@@ -115,6 +117,7 @@ class TabToDockwidget(BaseExtension):
 
     def _remove_tab(self, fnc):
         """Decorates tabwidget.remove()"""
+
         def inner(widget, *args, **kwargs):
 
             if widget in self._docktabs:

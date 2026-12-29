@@ -14,12 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.item_store import ItemStore
 from libopensesame.cistr import CIStr
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc.config import cfg
 from libopensesame.oslogging import oslogger
 from libopensesame.exceptions import ItemTypeDoesNotExist
+
 _ = translation_context('qtitem_store', category='core')
 
 
@@ -27,6 +29,7 @@ class QtItemStore(ItemStore):
     """The GUI counterpart of the item store, which also distributes item
     changes etc.
     """
+
     @property
     def main_window(self):
         return self.experiment.main_window
@@ -38,7 +41,7 @@ class QtItemStore(ItemStore):
     @property
     def extension_manager(self):
         return self.main_window.extension_manager
-    
+
     @property
     def plugin_manager(self):
         return self.experiment._plugin_manager
@@ -73,16 +76,15 @@ class QtItemStore(ItemStore):
     def new(self, _type, name=None, script=None, allow_rename=True):
         try:
             item = super(qtitem_store, self).new(
-                _type=_type,
-                name=name,
-                script=script,
-                allow_rename=allow_rename)
+                _type=_type, name=name, script=script, allow_rename=allow_rename
+            )
         except ModuleNotFoundError:
             item = super(qtitem_store, self).new(
                 _type='missing_item',
                 name=name,
                 script=script,
-                allow_rename=allow_rename)
+                allow_rename=allow_rename,
+            )
         self.main_window.set_unsaved(True)
         return item
 
@@ -108,17 +110,16 @@ class QtItemStore(ItemStore):
             return None
         if from_name == to_name:
             return None
-        to_name = self.valid_name(
-            self[from_name].item_type, suggestion=to_name)
+        to_name = self.valid_name(self[from_name].item_type, suggestion=to_name)
         if to_name in self:
-            self.main_window.notify(
-                _('An item with that name already exists.'))
+            self.main_window.notify(_('An item with that name already exists.'))
             return None
         if to_name == '':
             self.main_window.notify(_('An item name cannot be empty.'))
             return None
-        self.extension_manager.fire('prepare_rename_item',
-                                    from_name=from_name, to_name=to_name)
+        self.extension_manager.fire(
+            'prepare_rename_item', from_name=from_name, to_name=to_name
+        )
         # Copy the item in the __items__dictionary. The store is keyed by
         # CIStr objects (case-insensitive), so the names are converted first;
         # a plain str key would miss.
@@ -131,8 +132,7 @@ class QtItemStore(ItemStore):
         self.experiment.rename(from_name, to_name)
         self.itemtree.rename(from_name, to_name)
         self.main_window.set_unsaved(True)
-        self.extension_manager.fire('rename_item', from_name=from_name,
-                                    to_name=to_name)
+        self.extension_manager.fire('rename_item', from_name=from_name, to_name=to_name)
         return to_name
 
     def set_icon(self, name, icon):
@@ -155,8 +155,7 @@ class QtItemStore(ItemStore):
         """
         if self.experiment.var.start not in self:
             return []
-        return [self.experiment.var.start] + \
-                self[self.experiment.var.start].children()
+        return [self.experiment.var.start] + self[self.experiment.var.start].children()
 
     def unused(self):
         """
@@ -165,8 +164,7 @@ class QtItemStore(ItemStore):
             type: list
         """
         _used = self.used()
-        return list(filter(lambda item: item not in _used,
-                           self.__items__.keys()))
+        return list(filter(lambda item: item not in _used, self.__items__.keys()))
 
     def valid_type(self, _type):
         """
@@ -190,7 +188,8 @@ class QtItemStore(ItemStore):
 
     def is_supported(self, _type):
         supported = self.extension_manager.provide(
-            'item_supported', experiment=self.experiment, item_type=_type)
+            'item_supported', experiment=self.experiment, item_type=_type
+        )
         if supported is not None:
             return supported
         if _type in self.plugin_manager:
@@ -208,18 +207,21 @@ class QtItemStore(ItemStore):
         """
         item_types = list(self.experiment.core_items)
         item_types += [
-            plugin.name for plugin in self.plugin_manager.filter(
-                modes=self.main_window.mode)
+            plugin.name
+            for plugin in self.plugin_manager.filter(modes=self.main_window.mode)
             if not (
-                f'plugin_enabled_{plugin.name}' in cfg and
-                not cfg[f'plugin_enabled_{plugin.name}']
+                f'plugin_enabled_{plugin.name}' in cfg
+                and not cfg[f'plugin_enabled_{plugin.name}']
             )
         ]
         # Plugin aliases must not result in duplicate entries.
-        return list(dict.fromkeys(
-            item_type for item_type in item_types
-            if not check_supported or self.is_supported(item_type)
-        ))
+        return list(
+            dict.fromkeys(
+                item_type
+                for item_type in item_types
+                if not check_supported or self.is_supported(item_type)
+            )
+        )
 
     def reference_doc(self, _type):
         """Returns the reference document for an item type, or None.
@@ -238,6 +240,7 @@ class QtItemStore(ItemStore):
                 return None
             raise
         return getattr(item_class, 'reference_doc', None)
+
 
 # Alias for backwards compatibility
 qtitem_store = QtItemStore

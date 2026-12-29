@@ -14,15 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.exceptions import ItemDoesNotExist, \
-    ConditionalExpressionError
+
+from libopensesame.exceptions import ItemDoesNotExist, ConditionalExpressionError
 from libopensesame.item import Item
 import gc
 from openexp.keyboard import Keyboard
 
 
 class Sequence(Item):
-
     description = 'Runs a number of items in sequence'
 
     def reset(self):
@@ -40,7 +39,8 @@ class Sequence(Item):
                 run = self.python_workspace._eval(cond)
             except Exception as e:
                 raise ConditionalExpressionError(
-                    'Error while evaluating run-if expression')
+                    'Error while evaluating run-if expression'
+                )
             if run:
                 self.experiment.items.run(_item)
         if not gc.isenabled():

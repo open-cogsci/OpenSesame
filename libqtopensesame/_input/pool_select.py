@@ -14,10 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets, QtCore
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.widgets import pool_widget
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('pool_select', category='core')
 
 
@@ -25,6 +27,7 @@ class PoolSelect(QtWidgets.QWidget, BaseSubcomponent):
     """A widget that implements a file-pool selector. Partly emulates the
     QLineEdit API.
     """
+
     editingFinished = QtCore.Signal()
     textEdited = QtCore.Signal()
 
@@ -35,8 +38,7 @@ class PoolSelect(QtWidgets.QWidget, BaseSubcomponent):
         self.edit.editingFinished.connect(self.editingFinished.emit)
         self.edit.textEdited.connect(self.textEdited.emit)
         self.edit.setMinimumWidth(200)
-        self.button = QtWidgets.QPushButton(self.theme.qicon('browse'),
-                                            _('Browse'))
+        self.button = QtWidgets.QPushButton(self.theme.qicon('browse'), _('Browse'))
         self.button.setIconSize(QtCore.QSize(16, 16))
         self.button.clicked.connect(self.browse)
         self.hbox = QtWidgets.QHBoxLayout(self)

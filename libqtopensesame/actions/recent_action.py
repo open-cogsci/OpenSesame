@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets
 import os.path
 
 
 class RecentAction(QtWidgets.QAction):
-
     """Menu action for a recently opened file"""
+
     def __init__(self, path, main_window, menu):
         """
         Constructor

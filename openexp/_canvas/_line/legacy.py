@@ -14,16 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._line.line import Line
 from openexp._canvas._element.legacy import LegacyElement
 import pygame
 
 
 class Legacy(LegacyElement, Line):
-
     def prepare(self):
 
-        pygame.draw.line(self.surface, self.color.backend_color,
-                         self.to_xy(self.sx, self.sy), self.to_xy(
-                             self.ex, self.ey),
-                         self.penwidth)
+        pygame.draw.line(
+            self.surface,
+            self.color.backend_color,
+            self.to_xy(self.sx, self.sy),
+            self.to_xy(self.ex, self.ey),
+            self.penwidth,
+        )

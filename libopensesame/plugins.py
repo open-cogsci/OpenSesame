@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import sys
 import json
@@ -74,9 +75,11 @@ def plugin_folders(only_existing=True, _type='plugins'):
             l.append(path)
     elif os.name == 'nt':
         # Windows
-        path = os.path.join(safe_decode(os.environ['APPDATA'],
-                                        enc=sys.getfilesystemencoding()),
-                                        '.opensesame', _type)
+        path = os.path.join(
+            safe_decode(os.environ['APPDATA'], enc=sys.getfilesystemencoding()),
+            '.opensesame',
+            _type,
+        )
         if not only_existing or os.path.exists(path):
             l.append(path)
     return l
@@ -114,7 +117,7 @@ def plugin_disabled(plugin, _type='plugins'):
     # Check if disabled_plugins is not empty in which case it is a
     # QPyNullVariant which does not have split() method
     disabled_plugins = cfg['disabled_%s' % _type]
-    if hasattr(disabled_plugins, "split") and plugin in disabled_plugins.split(';'):
+    if hasattr(disabled_plugins, 'split') and plugin in disabled_plugins.split(';'):
         return True
     return False
 
@@ -201,7 +204,7 @@ def plugin_properties(plugin, _type='plugins'):
         _properties[plugin] = {}
         with safe_open(info_txt) as fd:
             for l in fd:
-                a = l.split(":")
+                a = l.split(':')
                 if len(a) == 2:
                     val = a[1].strip()
                     var = a[0].strip()
@@ -213,8 +216,7 @@ def plugin_properties(plugin, _type='plugins'):
     else:
         _properties[plugin] = {}
         oslogger.error(
-            'Failed to read plug-in information (%s) from info.[txt|yaml|json]'
-            % plugin
+            'Failed to read plug-in information (%s) from info.[txt|yaml|json]' % plugin
         )
     _properties[plugin]['plugin_folder'] = folder
     _properties[plugin]['type'] = _type
@@ -235,12 +237,7 @@ def plugin_category(plugin, _type='plugins'):
     -------
     A category
     """
-    return plugin_property(
-        plugin,
-        'category',
-        default='Miscellaneous',
-        _type=_type
-    )
+    return plugin_property(plugin, 'category', default='Miscellaneous', _type=_type)
 
 
 def list_plugins(filter_disabled=True, _type='plugins', mode='default'):
@@ -264,10 +261,7 @@ def list_plugins(filter_disabled=True, _type='plugins', mode='default'):
         for folder in plugin_folders(_type=_type):
             for plugin in os.listdir(folder):
                 if is_plugin(plugin, _type=_type):
-                    _plugin = plugin, plugin_property(
-                        plugin, 'priority',
-                        _type=_type
-                    )
+                    _plugin = plugin, plugin_property(plugin, 'priority', _type=_type)
                     if _plugin not in plugins:
                         plugins.append(_plugin)
         # Sort (inversely) by priority
@@ -323,8 +317,7 @@ def plugin_icon_large(plugin, _type='plugins'):
     icon = plugin_property(plugin, 'icon', default=None)
     if icon is not None:
         return icon
-    return os.path.join(plugin_folder(plugin, _type=_type),
-                        '%s_large.png' % plugin)
+    return os.path.join(plugin_folder(plugin, _type=_type), '%s_large.png' % plugin)
 
 
 def plugin_icon_small(plugin, _type='plugins'):
@@ -362,7 +355,7 @@ def import_plugin(plugin, _type='plugins'):
     The imported module.
     """
     import importlib.util
-    
+
     plugin = str(plugin)
     folder = plugin_folder(plugin, _type=_type)
     for tmpl in src_templates:
@@ -383,9 +376,7 @@ def import_plugin(plugin, _type='plugins'):
             return module
 
 
-def load_plugin(
-        plugin, item_name, experiment, string, prefix='', _type='plugins'
-):
+def load_plugin(plugin, item_name, experiment, string, prefix='', _type='plugins'):
     """Returns an instance of the plugin.
 
     Parameters
@@ -484,7 +475,7 @@ def load_mod(path, mod, pkg=None):
     A module.
     """
     import importlib.util
-    
+
     path = safe_decode(path, enc=sys.getfilesystemencoding())
     if not os.path.isdir(path):
         path = os.path.dirname(path)

@@ -14,15 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('item_view_button', category='core')
 
 
 class ItemViewButton(BaseSubcomponent, QtWidgets.QPushButton):
-
     """The view button in the top-right of the edit controls."""
+
     def __init__(self, item):
         """Constructor.
 
@@ -37,13 +39,15 @@ class ItemViewButton(BaseSubcomponent, QtWidgets.QPushButton):
         self.set_view_icon('controls')
         self.setIconSize(QtCore.QSize(16, 16))
         self.menu_view = QtWidgets.QMenu()
-        self.menu_view.addAction(self.view_controls_icon(),
-                                 _('View controls'),
-                                 self.item.set_view_controls)
-        self.menu_view.addAction(self.view_script_icon(), _('View script'),
-                                 self.item.set_view_script)
-        self.menu_view.addAction(self.view_split_icon(), _('Split view'),
-                                 self.item.set_view_split)
+        self.menu_view.addAction(
+            self.view_controls_icon(), _('View controls'), self.item.set_view_controls
+        )
+        self.menu_view.addAction(
+            self.view_script_icon(), _('View script'), self.item.set_view_script
+        )
+        self.menu_view.addAction(
+            self.view_split_icon(), _('Split view'), self.item.set_view_split
+        )
         self.setMenu(self.menu_view)
         self.setToolTip(_('Select view'))
 

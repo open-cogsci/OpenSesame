@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import pkgutil
 import pathlib
@@ -40,26 +41,28 @@ class Plugin:
     mod: module
         The module that contains the plugin
     """
-    
+
     def __init__(self, mod):
         self.name = mod.__package__.split('.')[-1]
         self.icon = 'applications-utilities'
         self._mod = mod
         self._cls = None
-        self._type = 'plugins' if \
-            self._mod.__package__.startswith('opensesame_plugins') else \
-            'extensions'
+        self._type = (
+            'plugins'
+            if self._mod.__package__.startswith('opensesame_plugins')
+            else 'extensions'
+        )
         self.folder = os.path.dirname(mod.__file__)
-            
+
     def __contains__(self, attr):
         return attr in self._mod.__dict__
 
     def __getitem__(self, attr):
         return self._mod.__dict__[attr]
-        
+
     def attribute(self, attr, default=None):
         return self._mod.__dict__.get(attr, default)
-    
+
     def item_class(self):
         """Returns the item class without creating an item instance.
 
@@ -69,8 +72,7 @@ class Plugin:
         if self._cls is None:
             resources.add_resource_folder(self.folder)
             oslogger.debug(f'finding plugin runtime for {self.name}')
-            mod = import_module(
-                f'{self._mod.__package__}.{self.name}')
+            mod = import_module(f'{self._mod.__package__}.{self.name}')
             self._cls = self._get_cls(mod)
             if not hasattr(self._cls, 'description'):
                 self._cls.description = self.description
@@ -79,13 +81,13 @@ class Plugin:
     def build(self, *args, **kwargs):
         oslogger.debug(f'building plugin gui for {self.name}')
         return self.item_class()(*args, **kwargs)
-        
+
     @property
     def description(self):
         return self._mod.__doc__
-        
+
     def _get_cls(self, mod):
-        
+
         if hasattr(mod, camel_case(self.name)):
             return getattr(mod, camel_case(self.name))
         return getattr(mod, self.name)
@@ -96,26 +98,27 @@ class OldStylePlugin:
     maintain backwards compatibility with old plugins. This is deprecated and
     will be removed in future versions.
     """
-    
+
     def __init__(self, name, type_):
         self.name = name
         self.type_ = type_
         self.icon = 'applications-utilities'
         self.folder = plugins.plugin_folder(name, _type=self.type_)
-        
+
     def __getitem__(self, attr):
         return self.attribute(attr, default=None)
-        
+
     def attribute(self, attr, default=None):
-        return plugins.plugin_property(self.name, attr, default=default, 
-                                       _type=self.type_)
-        
+        return plugins.plugin_property(
+            self.name, attr, default=default, _type=self.type_
+        )
+
     def build(self, *args, **kwargs):
         oslogger.debug(f'building old-style plugin for {self.name}')
         if self.type_ == 'plugins':
             return plugins.load_plugin(self.name, *args, **kwargs)
         return plugins.load_extension(self.name, *args, **kwargs)
-        
+
     @property
     def description(self):
         return self.attribute('description', 'No description')
@@ -133,12 +136,12 @@ class PluginManager:
         A plugin or extension module, typically the result of
         `import opensesame_extensions` or `import opensesame_plugins
     """
-    
+
     # These class attributes define which classes should be instantiated for
     # the plugins
     plugin_cls = Plugin
     oldstyle_plugin_cls = OldStylePlugin
-    
+
     def __init__(self, pkg):
         self._plugins = OrderedDict()
         self._pkg = pkg
@@ -146,7 +149,8 @@ class PluginManager:
         self.sub_packages = []
         i = 0
         for importer, name, ispkg in pkgutil.iter_modules(
-                pkg.__path__, prefix=pkg.__name__ + '.'):
+            pkg.__path__, prefix=pkg.__name__ + '.'
+        ):
             if not ispkg:
                 continue
             oslogger.debug(f'found plugin package {name} in {importer.path}')
@@ -160,42 +164,51 @@ class PluginManager:
         # Sort all plugins by their priority, such that high priority values
         # come first
         self._plugins = OrderedDict(
-            sorted(self._plugins.items(),
-                   key=lambda plugin: -plugin[1].attribute('priority', 0)))
-        
+            sorted(
+                self._plugins.items(),
+                key=lambda plugin: -plugin[1].attribute('priority', 0),
+            )
+        )
+
     def _discover_subpkg(self, name):
         pkg = import_module(name)
         self.sub_packages.append(pkg)
         for importer, plugin_name, ispkg in pkgutil.iter_modules(
-                pkg.__path__, prefix=name + '.'):
+            pkg.__path__, prefix=name + '.'
+        ):
             if not ispkg:
                 continue
             oslogger.debug(f'found plugin {plugin_name} in {importer.path}')
             self._discover_plugin(plugin_name)
-            
+
     def _discover_plugin(self, name):
         plugin = self.plugin_cls(import_module(name))
         if plugin.name in self._aliases:
             oslogger.warning(
                 f'duplicate plugin: {plugin.name} at {plugin.folder} '
                 f'already found at '
-                f'{self._plugins[self._aliases[plugin.name]].folder}')
+                f'{self._plugins[self._aliases[plugin.name]].folder}'
+            )
             return
         self._register(plugin)
-        
+
     def _discover_oldstyle(self):
-        type_ = 'plugins' if self._pkg.__name__ == 'opensesame_plugins' \
-            else 'extensions'
+        type_ = (
+            'plugins' if self._pkg.__name__ == 'opensesame_plugins' else 'extensions'
+        )
         for plugin_name in plugins.list_plugins(_type=type_):
-            oslogger.warning(f'found deprecated old-style plugin '
-                             f'{plugin_name} in '
-                             f'{plugins.plugin_folder(plugin_name, _type=type_)}')
+            oslogger.warning(
+                f'found deprecated old-style plugin '
+                f'{plugin_name} in '
+                f'{plugins.plugin_folder(plugin_name, _type=type_)}'
+            )
             plugin = self.oldstyle_plugin_cls(plugin_name, type_)
             if plugin.name in self._aliases:
                 oslogger.warning(
                     f'duplicate plugin: {plugin.name} at {plugin.folder} '
                     f'already found at '
-                    f'{self._plugins[self._aliases[plugin.name]].folder}')
+                    f'{self._plugins[self._aliases[plugin.name]].folder}'
+                )
                 continue
             self._register(plugin)
 
@@ -214,24 +227,25 @@ class PluginManager:
             self._aliases[camel_case(plugin.name)] = plugin.name
         else:
             self._aliases[snake_case(plugin.name)] = plugin.name
-        
+
     def filter(self, **kwargs):
         for plugin in self:
             for key, value in kwargs.items():
                 attr = plugin.attribute(
-                    key, default='default' if key == 'modes' else None)
+                    key, default='default' if key == 'modes' else None
+                )
                 if isinstance(attr, (list, tuple, set, dict)):
                     if value in attr:
                         yield plugin
                 elif attr == value:
                     yield plugin
-        
+
     def __contains__(self, name):
         return name in self._aliases and self._aliases[name] in self._plugins
-    
+
     def __getitem__(self, name):
         return self._plugins[self._aliases[name]]
-        
+
     def __iter__(self):
         for plugin in self._plugins.values():
             yield plugin

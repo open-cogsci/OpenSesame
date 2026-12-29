@@ -14,32 +14,43 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._element.element import Element
 
 
 class Image(Element):
-
-    def __init__(self, canvas, fname, center=True, x=None, y=None, scale=None,
-                 rotation=None, **properties):
+    def __init__(
+        self,
+        canvas,
+        fname,
+        center=True,
+        x=None,
+        y=None,
+        scale=None,
+        rotation=None,
+        **properties,
+    ):
 
         x, y = canvas.none_to_center(x, y)
         self._image_size = None
         self._shapely_polygon = None
         Element.__init__(
-            self, canvas,
+            self,
+            canvas,
             fname=fname,
             center=center,
             x=x,
             y=y,
             scale=scale,
             rotation=rotation,
-            **properties
+            **properties,
         )
 
     def _size(self):
 
         if self._image_size is None:
             from PIL import Image
+
             w, h = Image.open(self.fname).size
             if self.scale is not None:
                 w *= self.scale
@@ -58,8 +69,8 @@ class Image(Element):
             im = im.rotate(self.rotation, expand=True)
         w2, h2 = im.size
         im.close()
-        dx = (w2-w1)/2
-        dy = (h2-h1)/2
+        dx = (w2 - w1) / 2
+        dy = (h2 - h1) / 2
         if self.scale is not None:
             w2 *= self.scale
             h2 *= self.scale
@@ -67,8 +78,8 @@ class Image(Element):
             dy *= self.scale
         x, y = self.none_to_center(self.x, self.y)
         if self.center:
-            return x-w2//2, y-h2//2, w2, h2
-        return x-dx, y-dy, w2, h2
+            return x - w2 // 2, y - h2 // 2, w2, h2
+        return x - dx, y - dy, w2, h2
 
     def __contains__(self, xy):
 
@@ -89,8 +100,7 @@ class Image(Element):
             self._shapely_polygon = box(x, y, x + w, y + h)
             if self.rotation:
                 self._shapely_polygon = affinity.rotate(
-                    self._shapely_polygon,
-                    self.rotation
+                    self._shapely_polygon, self.rotation
                 )
         return self._shapely_polygon.contains(Point(*xy))
 

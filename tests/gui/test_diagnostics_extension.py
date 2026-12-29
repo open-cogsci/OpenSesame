@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import unittest
 
 from qtpy import QtCore, QtWidgets
@@ -23,44 +24,108 @@ from qtpy import QtCore, QtWidgets
 # a plan event, item starts and results, a display result, a backend
 # result. The widget is fed these lines instead of running a process.
 CANNED_STREAM = [
-    {"event": "backend_start", "backend": "legacy"},
-    {"event": "plan", "backend": "legacy",
-     "items": ["keyboard_response", "sampler", "sketchpad", "logger"]},
-    {"event": "backend_ready", "backend": "legacy", "duration_s": 0.4},
-    {"event": "item_start", "backend": "legacy", "item": "keyboard_response"},
-    {"schema": 1, "kind": "item", "backend": "legacy",
-     "item": "keyboard_response", "status": "PASSED", "message": "",
-     "traceback": None, "duration_s": 0.1, "warnings": [], "note": None,
-     "details": {}, "exception": None},
-    {"event": "item_start", "backend": "legacy", "item": "sampler"},
-    {"schema": 1, "kind": "item", "backend": "legacy", "item": "sampler",
-     "status": "PASSED", "message": "", "traceback": None, "duration_s": 0.15,
-     "warnings": ["Canvas.show() took 20 ms"],
-     "note": "Dummy mode: nothing was exercised.", "details": {},
-     "exception": None},
-    {"event": "item_start", "backend": "legacy", "item": "sketchpad"},
-    {"schema": 1, "kind": "item", "backend": "legacy", "item": "sketchpad",
-     "status": "EXCEPTION", "message": "OSException: boom",
-     "traceback": "Traceback (most recent call last):\nOSException: boom",
-     "duration_s": 0.2, "warnings": [], "note": None, "details": {},
-     "exception": {"type": "OSException", "msg": "boom"}},
-    {"event": "item_start", "backend": "legacy", "item": "logger"},
-    {"schema": 1, "kind": "item", "backend": "legacy", "item": "logger",
-     "status": "CRASHED", "message": "The process ended (exit code 1).",
-     "traceback": None, "duration_s": 0.3, "warnings": [], "note": None,
-     "details": {"exit_code": 1, "log_tail": "pygame-ce 2.5.8\nsegfault"},
-     "exception": None},
-    {"schema": 1, "kind": "display", "backend": "legacy", "item": None,
-     "status": "PASSED", "message": "Inconclusive.",
-     "traceback": None, "duration_s": 9.0, "warnings": [], "note": None,
-     "details": {"flip": "INCONCLUSIVE", "refresh_hz": 3872.2,
-                 "show_ratio": 0.99, "verdict": "warning",
-                 "n_frames": 601, "tearing_answer": None},
-     "exception": None},
-    {"schema": 1, "kind": "backend", "backend": "legacy", "item": None,
-     "status": "PASSED", "message": "initialized", "traceback": None,
-     "duration_s": 0.4, "warnings": [], "note": None, "details": {},
-     "exception": None},
+    {'event': 'backend_start', 'backend': 'legacy'},
+    {
+        'event': 'plan',
+        'backend': 'legacy',
+        'items': ['keyboard_response', 'sampler', 'sketchpad', 'logger'],
+    },
+    {'event': 'backend_ready', 'backend': 'legacy', 'duration_s': 0.4},
+    {'event': 'item_start', 'backend': 'legacy', 'item': 'keyboard_response'},
+    {
+        'schema': 1,
+        'kind': 'item',
+        'backend': 'legacy',
+        'item': 'keyboard_response',
+        'status': 'PASSED',
+        'message': '',
+        'traceback': None,
+        'duration_s': 0.1,
+        'warnings': [],
+        'note': None,
+        'details': {},
+        'exception': None,
+    },
+    {'event': 'item_start', 'backend': 'legacy', 'item': 'sampler'},
+    {
+        'schema': 1,
+        'kind': 'item',
+        'backend': 'legacy',
+        'item': 'sampler',
+        'status': 'PASSED',
+        'message': '',
+        'traceback': None,
+        'duration_s': 0.15,
+        'warnings': ['Canvas.show() took 20 ms'],
+        'note': 'Dummy mode: nothing was exercised.',
+        'details': {},
+        'exception': None,
+    },
+    {'event': 'item_start', 'backend': 'legacy', 'item': 'sketchpad'},
+    {
+        'schema': 1,
+        'kind': 'item',
+        'backend': 'legacy',
+        'item': 'sketchpad',
+        'status': 'EXCEPTION',
+        'message': 'OSException: boom',
+        'traceback': 'Traceback (most recent call last):\nOSException: boom',
+        'duration_s': 0.2,
+        'warnings': [],
+        'note': None,
+        'details': {},
+        'exception': {'type': 'OSException', 'msg': 'boom'},
+    },
+    {'event': 'item_start', 'backend': 'legacy', 'item': 'logger'},
+    {
+        'schema': 1,
+        'kind': 'item',
+        'backend': 'legacy',
+        'item': 'logger',
+        'status': 'CRASHED',
+        'message': 'The process ended (exit code 1).',
+        'traceback': None,
+        'duration_s': 0.3,
+        'warnings': [],
+        'note': None,
+        'details': {'exit_code': 1, 'log_tail': 'pygame-ce 2.5.8\nsegfault'},
+        'exception': None,
+    },
+    {
+        'schema': 1,
+        'kind': 'display',
+        'backend': 'legacy',
+        'item': None,
+        'status': 'PASSED',
+        'message': 'Inconclusive.',
+        'traceback': None,
+        'duration_s': 9.0,
+        'warnings': [],
+        'note': None,
+        'details': {
+            'flip': 'INCONCLUSIVE',
+            'refresh_hz': 3872.2,
+            'show_ratio': 0.99,
+            'verdict': 'warning',
+            'n_frames': 601,
+            'tearing_answer': None,
+        },
+        'exception': None,
+    },
+    {
+        'schema': 1,
+        'kind': 'backend',
+        'backend': 'legacy',
+        'item': None,
+        'status': 'PASSED',
+        'message': 'initialized',
+        'traceback': None,
+        'duration_s': 0.4,
+        'warnings': [],
+        'note': None,
+        'details': {},
+        'exception': None,
+    },
 ]
 
 
@@ -72,7 +137,6 @@ def _qt_app():
 
 
 class _TabWidget:
-
     """Records what the extension adds to the main tab widget."""
 
     def __init__(self):
@@ -83,13 +147,11 @@ class _TabWidget:
 
 
 class _Ui:
-
     def __init__(self):
         self.tabwidget = _TabWidget()
 
 
 class _MainWindow(QtWidgets.QWidget):
-
     """The smallest main-window stand-in the extension needs: a QWidget (so
     it can be the parent of the widget) with a `ui.tabwidget`."""
 
@@ -112,7 +174,6 @@ class _ProcessStub:
 
 
 class CheckDiagnosticsWidget(unittest.TestCase):
-
     """
     desc:
         Builds the system diagnostics widget offscreen and feeds it a
@@ -123,6 +184,7 @@ class CheckDiagnosticsWidget(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import os
+
         os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
         # The application must stay alive for as long as widgets exist; if
         # it is garbage-collected, the next widget aborts the process.
@@ -134,8 +196,9 @@ class CheckDiagnosticsWidget(unittest.TestCase):
 
         if not oslogger.started:
             oslogger.start('test_system_diagnostics')
-        from opensesame_extensions.core.system_diagnostics.system_diagnostics \
-            import DiagnosticsWidget
+        from opensesame_extensions.core.system_diagnostics.system_diagnostics import (
+            DiagnosticsWidget,
+        )
 
         cls._widget_cls = DiagnosticsWidget
 
@@ -161,8 +224,9 @@ class CheckDiagnosticsWidget(unittest.TestCase):
         self.assertTrue(ext.icon)
         self.assertEqual(ext.menu['submenu'], 'Tools')
         self.assertIn('index', ext.menu)
-        from opensesame_extensions.core.system_diagnostics.system_diagnostics \
-            import SystemDiagnostics
+        from opensesame_extensions.core.system_diagnostics.system_diagnostics import (
+            SystemDiagnostics,
+        )
 
         self.assertTrue(hasattr(SystemDiagnostics, 'activate'))
 
@@ -192,10 +256,8 @@ class CheckDiagnosticsWidget(unittest.TestCase):
         self.assertEqual(table.rowCount(), 5)
         self.assertEqual(table.columnCount(), 1)
         self.assertEqual(table.horizontalHeaderItem(0).text(), 'legacy')
-        rows = {table.verticalHeaderItem(i).text(): i
-                for i in range(table.rowCount())}
-        self.assertEqual(
-            table.item(rows['keyboard_response'], 0).text(), '✅')
+        rows = {table.verticalHeaderItem(i).text(): i for i in range(table.rowCount())}
+        self.assertEqual(table.item(rows['keyboard_response'], 0).text(), '✅')
         self.assertEqual(table.item(rows['sampler'], 0).text(), '✅')
         self.assertEqual(table.item(rows['sketchpad'], 0).text(), '❌')
         self.assertEqual(table.item(rows['logger'], 0).text(), '💀')
@@ -211,8 +273,7 @@ class CheckDiagnosticsWidget(unittest.TestCase):
         exception and the traceback in the detail view."""
         self.feed()
         table = self.widget._table
-        rows = {table.verticalHeaderItem(i).text(): i
-                for i in range(table.rowCount())}
+        rows = {table.verticalHeaderItem(i).text(): i for i in range(table.rowCount())}
         table.clearSelection()
         table.item(rows['sketchpad'], 0).setSelected(True)
         self.widget._show_details()

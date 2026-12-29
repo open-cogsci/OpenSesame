@@ -14,17 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.config import cfg
-from libqtopensesame.sketchpad_elements._base_rect_ellipse import \
-    BaseRectEllipse
+from libqtopensesame.sketchpad_elements._base_rect_ellipse import BaseRectEllipse
 from libopensesame.sketchpad_elements import Ellipse as EllipseRuntime
 from libqtopensesame.widgets.sketchpad_inspector import Property
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('sketchpad', category='item')
 
 
 class Ellipse(BaseRectEllipse, EllipseRuntime):
-
     """An ellipse element.
     See base_element for docstrings and function
     descriptions.
@@ -32,18 +32,13 @@ class Ellipse(BaseRectEllipse, EllipseRuntime):
 
     EDITABLE_PROPERTIES = [
         Property('name', _('Name'), str),
-        Property('show_if', _('Show if'), str,
-                 widget='condition'),
+        Property('show_if', _('Show if'), str, widget='condition'),
         Property('x', _('X'), int, suffix=' px'),
         Property('y', _('Y'), int, suffix=' px'),
-        Property('w', _('Width'), int, min=1,
-                 suffix=' px'),
-        Property('h', _('Height'), int, min=1,
-                 suffix=' px'),
-        Property('color', _('Color'), str,
-                 widget='color'),
-        Property('penwidth', _('Penwidth'), int, min=1,
-                 suffix=' px'),
+        Property('w', _('Width'), int, min=1, suffix=' px'),
+        Property('h', _('Height'), int, min=1, suffix=' px'),
+        Property('color', _('Color'), str, widget='color'),
+        Property('penwidth', _('Penwidth'), int, min=1, suffix=' px'),
         Property('fill', _('Fill'), bool),
     ]
 
@@ -55,9 +50,14 @@ class Ellipse(BaseRectEllipse, EllipseRuntime):
         cls.pos_start = pos
         xc = sketchpad.canvas.xcenter()
         yc = sketchpad.canvas.ycenter()
-        cls.preview = sketchpad.canvas.ellipse(pos[0]+xc, pos[1]+yc, 0, 0,
+        cls.preview = sketchpad.canvas.ellipse(
+            pos[0] + xc,
+            pos[1] + yc,
+            0,
+            0,
             color=cfg.sketchpad_preview_color,
-            penwidth=cfg.sketchpad_preview_penwidth)
+            penwidth=cfg.sketchpad_preview_penwidth,
+        )
 
 
 # Alias for backwards compatibility

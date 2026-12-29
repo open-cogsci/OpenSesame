@@ -14,12 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.widgets._label import Label
 
 
 class TextInput(Label):
-
     """The text_input widget allows the participant to enter multi-character
     responses. (This widget has no relation to the text_input plug-in, which
     was created before forms where added to OpenSesame.)
@@ -43,16 +43,17 @@ class TextInput(Label):
 
     [TOC]
     """
+
     def __init__(
-            self,
-            form,
-            text='',
-            frame=True,
-            center=False,
-            stub='Type here ...',
-            return_accepts=False,
-            var=None,
-            key_filter=None
+        self,
+        form,
+        text='',
+        frame=True,
+        center=False,
+        stub='Type here ...',
+        return_accepts=False,
+        var=None,
+        key_filter=None,
     ):
         """Constructor to create a new `TextInput` object. You do not
         generally
@@ -95,8 +96,7 @@ class TextInput(Label):
         self.text = safe_decode(text)
         self.set_var(text)
         self.caret_pos = len(self.text)
-        self._key_filter = (
-            lambda k: True) if key_filter is None else key_filter
+        self._key_filter = (lambda k: True) if key_filter is None else key_filter
 
     def _update(self):
         """Draws the widget."""
@@ -109,20 +109,14 @@ class TextInput(Label):
             self._update_text(self.stub)
         elif self.focus:
             self._update_text(
-                self.text[:self.caret_pos] +
-                self.prompt +
-                self.text[self.caret_pos:]
+                self.text[: self.caret_pos] + self.prompt + self.text[self.caret_pos :]
             )
         else:
             self._update_text(self.text)
 
     def _insert(self, txt):
 
-        self.text = (
-            self.text[:self.caret_pos] +
-            txt +
-            self.text[self.caret_pos:]
-        )
+        self.text = self.text[: self.caret_pos] + txt + self.text[self.caret_pos :]
         self.caret_pos += len(txt)
 
     def coroutine(self):
@@ -143,14 +137,12 @@ class TextInput(Label):
                 self._insert(' ')
             elif key == 'backspace':
                 self.text = (
-                    self.text[:self.caret_pos - 1] +
-                    self.text[self.caret_pos:]
+                    self.text[: self.caret_pos - 1] + self.text[self.caret_pos :]
                 )
                 self.caret_pos = max(0, self.caret_pos - 1)
             elif key == 'delete':
                 self.text = (
-                    self.text[:self.caret_pos] +
-                    self.text[self.caret_pos + 1:]
+                    self.text[: self.caret_pos] + self.text[self.caret_pos + 1 :]
                 )
             elif key in ('return', 'enter'):
                 if self.return_accepts:

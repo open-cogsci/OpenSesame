@@ -18,6 +18,7 @@ System diagnostics: runs every opted-in item on every backend, and checks
 the display, on the user's own system. Not to be confused with the unit
 tests (`tests/`), which run in CI.
 """
+
 from pathlib import Path
 
 from libopensesame.diagnostics.model import Kind, Result, Status

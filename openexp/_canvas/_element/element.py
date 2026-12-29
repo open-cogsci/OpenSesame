@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import copy
 from libopensesame.exceptions import InvalidValue
 from functools import partial
@@ -34,6 +35,7 @@ class Element:
     **properties : dict
         A dict with style arguments such as color, fill, etc.
     """
+
     # A property that indicates whether style properties (color etc) can be
     # changed or not.
     read_only = False
@@ -45,11 +47,13 @@ class Element:
         for prop in COLOR_PROPERTIES:
             if prop in properties:
                 properties[prop] = Color(self.experiment, properties[prop])
-        self._assert_numeric(**{
-            prop: val
-            for prop, val in properties.items()
-            if prop in NUMERIC_PROPERTIES
-        })
+        self._assert_numeric(
+            **{
+                prop: val
+                for prop, val in properties.items()
+                if prop in NUMERIC_PROPERTIES
+            }
+        )
         self._properties = properties
         for prop in self.property_names:
             self._create_property(prop)
@@ -59,7 +63,7 @@ class Element:
     def __contains__(self, xy):
 
         x, y, w, h = self.rect
-        return x <= xy[0] and x+w >= xy[0] and y <= xy[1] and y+h >= xy[1]
+        return x <= xy[0] and x + w >= xy[0] and y <= xy[1] and y + h >= xy[1]
 
     def __iter__(self):
         """Elements are iterable, but by default contain only themselves.
@@ -88,6 +92,7 @@ class Element:
             A group of elements.
         """
         from openexp._canvas._element.group import Group
+
         return Group(self.canvas, [self, element])
 
     def copy(self, canvas):
@@ -150,10 +155,7 @@ class Element:
 
     @property
     def property_names(self):
-        return (
-            set(self._properties.keys())
-            | set(self._canvas.configurables.keys())
-        )
+        return set(self._properties.keys()) | set(self._canvas.configurables.keys())
 
     @property
     def rect(self):
@@ -187,10 +189,13 @@ class Element:
         """Dynamically creates a getter/setter property. This is used to make
         style arguments such as color get-able and set-able.
         """
-        setattr(self.__class__, key, property(
-                partial(self._getter, key),
-                partial(self._setter, key),
-                self._deller, ''))
+        setattr(
+            self.__class__,
+            key,
+            property(
+                partial(self._getter, key), partial(self._setter, key), self._deller, ''
+            ),
+        )
 
     @staticmethod
     def _getter(key, self):
@@ -248,14 +253,11 @@ class Element:
             try:
                 v = float(v)
             except ValueError:
-                raise InvalidValue(
-                    '%s should be int or float, not %s' % (name, v))
+                raise InvalidValue('%s should be int or float, not %s' % (name, v))
             if v != v:
-                raise InvalidValue(
-                '%s should be int or float, not nan' % name)
+                raise InvalidValue('%s should be int or float, not nan' % name)
             if v == INF:
-                raise InvalidValue(
-                    '%s should be int or float, not inf' % name)
+                raise InvalidValue('%s should be int or float, not inf' % name)
 
     @staticmethod
     def _rect(x, y, w, h):

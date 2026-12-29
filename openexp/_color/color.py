@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import re
 import webcolors
 import colorsys
@@ -34,20 +35,16 @@ def _is_rgb(colorspec):
     return (
         hasattr(colorspec, '__len__')
         and len(colorspec) == 3
-        and all(
-            isinstance(i, numbers.Integral)
-            and 0 <= i <= 255
-            for i in colorspec
-        )
+        and all(isinstance(i, numbers.Integral) and 0 <= i <= 255 for i in colorspec)
     )
 
 
 class Color:
-
     """Converts various color specifications to a back-end specific format.
     Valid color specifications are described in more detail in
     openexp._canvas.canvas.canvas.
     """
+
     def __init__(self, experiment, colorspec):
         """Constructor.
 
@@ -111,11 +108,13 @@ class Color:
             return colorspec.lower()
         m = re.match(RGB_HEX3, colorspec)
         if m:
-            return webcolors.rgb_to_hex((
-                int(m.group('r') * 2, base=16),
-                int(m.group('g') * 2, base=16),
-                int(m.group('b') * 2, base=16)
-            ))
+            return webcolors.rgb_to_hex(
+                (
+                    int(m.group('r') * 2, base=16),
+                    int(m.group('g') * 2, base=16),
+                    int(m.group('b') * 2, base=16),
+                )
+            )
         m = re.match(RGB_255, colorspec)
         if m:
             return webcolors.rgb_to_hex(
@@ -132,43 +131,36 @@ class Color:
             r, g, b = colorsys.hls_to_rgb(
                 float(m.group('h')) / 360,
                 float(m.group('l')) / 100,
-                float(m.group('s')) / 100
+                float(m.group('s')) / 100,
             )
-            return webcolors.rgb_to_hex(
-                (int(r * 255), int(g * 255), int(b * 255))
-            )
+            return webcolors.rgb_to_hex((int(r * 255), int(g * 255), int(b * 255)))
         m = re.match(HSV, colorspec)
         if m:
             # RGB values between 0 and 1
             r, g, b = colorsys.hsv_to_rgb(
                 float(m.group('h')) / 360,
                 float(m.group('s')) / 100,
-                float(m.group('v')) / 100
+                float(m.group('v')) / 100,
             )
-            return webcolors.rgb_to_hex(
-                (int(r * 255), int(g * 255), int(b * 255))
-            )
+            return webcolors.rgb_to_hex((int(r * 255), int(g * 255), int(b * 255)))
         m = re.match(LAB, colorspec)
         if m:
             try:
                 from psychopy.tools import colorspacetools as cst
             except ImportError:
-                raise MissingDependency(
-                    'CIE L*a*b* color space requires PsychoPy')
+                raise MissingDependency('CIE L*a*b* color space requires PsychoPy')
             # RGB values are between -1 and 1
             r, g, b = cst.cielab2rgb(
-                (
-                    float(m.group('l')),
-                    float(m.group('a')),
-                    float(m.group('b'))
-                ),
-                transferFunc=cst.srgbTF
+                (float(m.group('l')), float(m.group('a')), float(m.group('b'))),
+                transferFunc=cst.srgbTF,
             )
-            return webcolors.rgb_to_hex((
-                int((r + 1) * 127.5),
-                int((g + 1) * 127.5),
-                int((b + 1) * 127.5),
-            ))
+            return webcolors.rgb_to_hex(
+                (
+                    int((r + 1) * 127.5),
+                    int((g + 1) * 127.5),
+                    int((b + 1) * 127.5),
+                )
+            )
         raise InvalidColor(colorspec)
 
     def to_backend_color(self, hexcolor):

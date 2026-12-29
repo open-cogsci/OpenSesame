@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame import misc
 from libopensesame.oslogging import oslogger
 from libqtopensesame.misc.config import cfg
@@ -25,17 +26,19 @@ import os
 import os.path
 import shutil
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('pool_widget', category='core')
 
 
 class PoolWidget(BaseWidget):
     """The file-pool widget.
-    
+
     Parameters
     ----------
     main_window
         The main-window object.
     """
+
     def __init__(self, main_window):
         self.max_len = 5
         super().__init__(main_window, ui='widgets.pool_widget')
@@ -75,17 +78,16 @@ class PoolWidget(BaseWidget):
         """
         if not files:
             return
-        n_replace = sum(
-            self.pool.in_folder(os.path.basename(path))
-            for path in files
-        )
+        n_replace = sum(self.pool.in_folder(os.path.basename(path)) for path in files)
         if not rename and n_replace:
             if n_replace == 1:
                 msg = _(
-                    "The file pool already contains a file with the same name. Do you want to overwrite it?")
+                    'The file pool already contains a file with the same name. Do you want to overwrite it?'
+                )
             else:
                 msg = _(
-                    "The file pool already contains files with the same names. Do you want to overwrite {} files?")
+                    'The file pool already contains files with the same names. Do you want to overwrite {} files?'
+                )
             c = Confirmation(self.main_window, msg.format(n_replace))
             if not c.show():
                 return
@@ -105,8 +107,10 @@ class PoolWidget(BaseWidget):
     def select_and_add(self, dummy=None):
         """Adds one or more files to the pool."""
         path_list = QtWidgets.QFileDialog.getOpenFileNames(
-            self.main_window.ui.centralwidget, _("Add files to pool"),
-            directory=cfg.default_pool_folder)
+            self.main_window.ui.centralwidget,
+            _('Add files to pool'),
+            directory=cfg.default_pool_folder,
+        )
         if not path_list:
             return
         # Qt5 puts the first element in another list, check for that here
@@ -156,10 +160,15 @@ class PoolWidget(BaseWidget):
             size = -1
         oslogger.debug('pool is %d bytes' % size)
         if size > cfg.file_pool_size_warning:
-            self.ui.label_size_warning.setText(_('Your file pool is larger '
-                                                 'than usual (%d MB). This increases loading and saving time. '
-                                                 'Consider moving files from the file pool to the experiment '
-                                                 'folder.') % (size / 1048576))
+            self.ui.label_size_warning.setText(
+                _(
+                    'Your file pool is larger '
+                    'than usual (%d MB). This increases loading and saving time. '
+                    'Consider moving files from the file pool to the experiment '
+                    'folder.'
+                )
+                % (size / 1048576)
+            )
             self.ui.label_size_warning.setVisible(True)
         else:
             self.ui.label_size_warning.setVisible(False)
@@ -191,16 +200,20 @@ class PoolWidget(BaseWidget):
         ----------
         event : QMouseClickEvent
         """
-        item = self.ui.list_pool.itemAt(self.ui.list_pool.mapFromGlobal(
-            event.globalPos()))
+        item = self.ui.list_pool.itemAt(
+            self.ui.list_pool.mapFromGlobal(event.globalPos())
+        )
         if item is None:
             return
         path = item.path
-        pm = PopupMenu(self, [
-            (0, _('Open'), item.icon),
-            (1, _('Remove from pool'), 'delete'),
-            (2, _('Rename'), 'rename'),
-        ])
+        pm = PopupMenu(
+            self,
+            [
+                (0, _('Open'), item.icon),
+                (1, _('Remove from pool'), 'delete'),
+                (2, _('Rename'), 'rename'),
+            ],
+        )
         action = pm.show()
         if action == 0:
             self.open_file(path)
@@ -217,13 +230,16 @@ class PoolWidget(BaseWidget):
         # filenames
         l = []
         suffix = ''
-        for item in self.ui.list_pool.selectedItems()[:self.max_len]:
+        for item in self.ui.list_pool.selectedItems()[: self.max_len]:
             l.append(self.pool[item.text()])
         if len(self.ui.list_pool.selectedItems()) > self.max_len:
-            suffix = _('And %d more file(s)') % \
-                (len(self.ui.list_pool.selectedItems())-self.max_len)
-        msg = _("<p>Are you sure you want to remove the following files?</p>"
-                "<p>- %s</p> <p>%s</p>") % ("<br /> - ".join(l), suffix)
+            suffix = _('And %d more file(s)') % (
+                len(self.ui.list_pool.selectedItems()) - self.max_len
+            )
+        msg = _(
+            '<p>Are you sure you want to remove the following files?</p>'
+            '<p>- %s</p> <p>%s</p>'
+        ) % ('<br /> - '.join(l), suffix)
         c = Confirmation(self.main_window, msg)
         if not c.show():
             return
@@ -252,8 +268,8 @@ class PoolWidget(BaseWidget):
         new_name = item.text().strip()
         if new_name in self.pool:
             self.notify(
-                _("There already is a file named '%s' in the file pool")
-                % new_name)
+                _("There already is a file named '%s' in the file pool") % new_name
+            )
             new_name = old_name
         elif new_name in (old_name, ''):
             new_name = old_name
@@ -261,8 +277,7 @@ class PoolWidget(BaseWidget):
             try:
                 self.pool.rename(old_name, new_name)
             except:
-                self.notify(_('Failed to rename "%s" to "%s".')
-                            % (old_name, new_name))
+                self.notify(_('Failed to rename "%s" to "%s".') % (old_name, new_name))
             else:
                 self.main_window.set_unsaved()
         self.refresh()
@@ -316,22 +331,22 @@ def select_from_pool(main_window, parent=None):
     widget = PoolWidget(main_window)
     widget.refresh()
     bbox = QtWidgets.QDialogButtonBox(d)
-    bbox.addButton(_("Cancel"), QtWidgets.QDialogButtonBox.RejectRole)
-    bbox.addButton(_("Select"), QtWidgets.QDialogButtonBox.AcceptRole)
+    bbox.addButton(_('Cancel'), QtWidgets.QDialogButtonBox.RejectRole)
+    bbox.addButton(_('Select'), QtWidgets.QDialogButtonBox.AcceptRole)
     bbox.accepted.connect(d.accept)
     bbox.rejected.connect(d.reject)
     vbox = QtWidgets.QVBoxLayout()
     vbox.addWidget(widget)
     vbox.addWidget(bbox)
     d.setLayout(vbox)
-    d.setWindowTitle(_("Select file from pool"))
+    d.setWindowTitle(_('Select file from pool'))
     res = d.exec_()
     main_window.ui.pool_widget.refresh()
     if res == QtWidgets.QDialog.Rejected:
-        return ""
+        return ''
     selected = widget.ui.list_pool.currentItem()
     if selected is None:
-        return ""
+        return ''
     return selected.text()
 
 

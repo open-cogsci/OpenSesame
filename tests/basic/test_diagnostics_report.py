@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import json
 import os
 import tempfile
@@ -26,36 +27,64 @@ from libopensesame.diagnostics.model import Kind, Result, Status
 
 # A canned result set that exercises every status and both report sections.
 RESULTS = [
-    Result.backend_result('legacy', Status.PASSED, message='initialized',
-                          duration_s=0.4),
-    Result.item_result('keyboard_response', Status.PASSED, 'legacy',
-                       duration_s=0.1),
-    Result.item_result('sampler', Status.PASSED, 'legacy', duration_s=0.15,
-                       note='Dummy mode: nothing was exercised.'),
-    Result.item_result('sketchpad', Status.EXCEPTION, 'psycho',
-                       message='OSException: boom',
-                       traceback='Traceback (most recent call last):\n'
-                                 '  File "x.py", line 1, in <module>\n'
-                                 'OSException: boom',
-                       exception={'type': 'OSException', 'msg': 'boom'}),
-    Result.item_result('logger', Status.CRASHED, 'xpyriment',
-                       message='The process ended (exit code 1).',
-                       details={'exit_code': 1,
-                                'log_tail': 'pygame-ce 2.5.8\nsegfault'}),
-    Result.item_result('joystick', Status.TIMEOUT, 'legacy',
-                       message='did not finish within 20 s',
-                       details={'log_tail': 'Timeout (0:00:02)!'} ),
-    Result.item_result('srbox', Status.SKIPPED, 'legacy',
-                       message='missing dependency: serial'),
-    Result.item_result('notepad', Status.UNAVAILABLE, 'psycho',
-                       message='not run: backend failed to initialize'),
+    Result.backend_result(
+        'legacy', Status.PASSED, message='initialized', duration_s=0.4
+    ),
+    Result.item_result('keyboard_response', Status.PASSED, 'legacy', duration_s=0.1),
+    Result.item_result(
+        'sampler',
+        Status.PASSED,
+        'legacy',
+        duration_s=0.15,
+        note='Dummy mode: nothing was exercised.',
+    ),
+    Result.item_result(
+        'sketchpad',
+        Status.EXCEPTION,
+        'psycho',
+        message='OSException: boom',
+        traceback='Traceback (most recent call last):\n'
+        '  File "x.py", line 1, in <module>\n'
+        'OSException: boom',
+        exception={'type': 'OSException', 'msg': 'boom'},
+    ),
+    Result.item_result(
+        'logger',
+        Status.CRASHED,
+        'xpyriment',
+        message='The process ended (exit code 1).',
+        details={'exit_code': 1, 'log_tail': 'pygame-ce 2.5.8\nsegfault'},
+    ),
+    Result.item_result(
+        'joystick',
+        Status.TIMEOUT,
+        'legacy',
+        message='did not finish within 20 s',
+        details={'log_tail': 'Timeout (0:00:02)!'},
+    ),
+    Result.item_result(
+        'srbox', Status.SKIPPED, 'legacy', message='missing dependency: serial'
+    ),
+    Result.item_result(
+        'notepad',
+        Status.UNAVAILABLE,
+        'psycho',
+        message='not run: backend failed to initialize',
+    ),
     Result.item_result('repeat_cycle', Status.ABORTED, 'legacy'),
-    Result.display_result('legacy', Status.PASSED,
-                          message='Inconclusive.',
-                          details={'flip': 'INCONCLUSIVE', 'refresh_hz': 3872.2,
-                                   'show_ratio': 0.99, 'verdict': 'warning',
-                                   'n_frames': 601,
-                                   'tearing_answer': None}),
+    Result.display_result(
+        'legacy',
+        Status.PASSED,
+        message='Inconclusive.',
+        details={
+            'flip': 'INCONCLUSIVE',
+            'refresh_hz': 3872.2,
+            'show_ratio': 0.99,
+            'verdict': 'warning',
+            'n_frames': 601,
+            'tearing_answer': None,
+        },
+    ),
 ]
 INFO = {
     'opensesame_version': '5.0.0a1',
@@ -71,7 +100,6 @@ INFO = {
 
 
 class CheckReport(unittest.TestCase):
-
     """
     desc:
         Checks the three report formats against a canned result set.
@@ -161,8 +189,11 @@ class CheckReport(unittest.TestCase):
 
     def test_empty_results(self):
         """An empty result set gives a valid, non-crashing report."""
-        for text in (report.to_markdown([], INFO), report.to_text([], INFO),
-                     report.to_json([], INFO)):
+        for text in (
+            report.to_markdown([], INFO),
+            report.to_text([], INFO),
+            report.to_json([], INFO),
+        ):
             self.assertTrue(text)
 
     def test_system_info_is_collected_when_omitted(self):
@@ -179,7 +210,6 @@ class CheckReport(unittest.TestCase):
 
 
 class CheckCli(unittest.TestCase):
-
     """
     desc:
         Checks argument parsing and plan building.
@@ -207,23 +237,26 @@ class CheckCli(unittest.TestCase):
         self.assertTrue(plans[0].harness.endswith('item_harness'))
 
     def test_build_plans_display_only(self):
-        args = parse_args(['display', '--backends', 'legacy,psycho',
-                           '--no-interactive'])
+        args = parse_args(
+            ['display', '--backends', 'legacy,psycho', '--no-interactive']
+        )
         plans = build_plans(args)
         self.assertEqual([p.backend for p in plans], ['legacy', 'psycho'])
-        self.assertTrue(all(p.harness.endswith('display_harness')
-                            for p in plans))
+        self.assertTrue(all(p.harness.endswith('display_harness') for p in plans))
         self.assertFalse(plans[0].interactive)
 
     def test_build_plans_all(self):
         plans = build_plans(parse_args(['all', '--backends', 'legacy']))
         self.assertEqual(len(plans), 2)
-        self.assertEqual(sorted(p.harness.split('.')[-1] for p in plans),
-                         ['display_harness', 'item_harness'])
+        self.assertEqual(
+            sorted(p.harness.split('.')[-1] for p in plans),
+            ['display_harness', 'item_harness'],
+        )
 
     def test_build_plans_item_types(self):
-        args = parse_args(['items', '--backends', 'legacy',
-                           '--item-types', 'notepad,logger'])
+        args = parse_args(
+            ['items', '--backends', 'legacy', '--item-types', 'notepad,logger']
+        )
         self.assertEqual(build_plans(args)[0].items, ['notepad', 'logger'])
 
 

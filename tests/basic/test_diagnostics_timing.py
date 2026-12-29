@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import math
 import random
 import unittest
@@ -31,8 +32,7 @@ from libopensesame.diagnostics.timing import (
 )
 
 
-def synthetic(n_frames, refresh_hz, show_ms, dropped=(), noise_ms=0.0,
-              seed=1):
+def synthetic(n_frames, refresh_hz, show_ms, dropped=(), noise_ms=0.0, seed=1):
     """Builds (t_before, t_after) for a synthetic flip sequence.
 
     Parameters
@@ -77,7 +77,6 @@ def synthetic(n_frames, refresh_hz, show_ms, dropped=(), noise_ms=0.0,
 
 
 class CheckFlipTiming(unittest.TestCase):
-
     """
     desc:
         Checks the pure timing analysis with synthetic timestamps.
@@ -108,8 +107,9 @@ class CheckFlipTiming(unittest.TestCase):
         self.assertAlmostEqual(stats['fraction_regular'], 1 - 6 / 999, places=6)
         self.assertAlmostEqual(stats['fraction_dropped'], 6 / 999, places=6)
         # Every doubled interval is among the worst
-        self.assertTrue(all(x >= 2 * 1000 / 144 - 1e-6
-                            for x in stats['worst_intervals_ms']))
+        self.assertTrue(
+            all(x >= 2 * 1000 / 144 - 1e-6 for x in stats['worst_intervals_ms'])
+        )
 
     def test_non_blocking(self):
         """A show() that returns almost immediately and is not paced by the
@@ -119,8 +119,7 @@ class CheckFlipTiming(unittest.TestCase):
         stats = analyze_flip_timing(tb, ta)
         self.assertEqual(stats['flip'], FlipClass.NON_BLOCKING.value)
         self.assertAlmostEqual(stats['refresh_hz'], 5000, places=4)
-        self.assertLess(stats['show_ratio'],
-                        NON_BLOCKING_MAX_SHOW_RATIO)
+        self.assertLess(stats['show_ratio'], NON_BLOCKING_MAX_SHOW_RATIO)
         self.assertAlmostEqual(stats['median_show_ms'], 0.02)
 
     def test_show_ratio_boundary(self):
@@ -168,20 +167,22 @@ class CheckFlipTiming(unittest.TestCase):
         """A measured rate that differs from the reported one is flagged."""
         tb, ta = synthetic(600, refresh_hz=60, show_ms=12)
         self.assertTrue(
-            analyze_flip_timing(tb, ta, reported_refresh_hz=144)[
-                'refresh_mismatch'])
+            analyze_flip_timing(tb, ta, reported_refresh_hz=144)['refresh_mismatch']
+        )
         # 59.94 vs 60 is within tolerance
         self.assertFalse(
-            analyze_flip_timing(tb, ta, reported_refresh_hz=59.94)[
-                'refresh_mismatch'])
+            analyze_flip_timing(tb, ta, reported_refresh_hz=59.94)['refresh_mismatch']
+        )
 
     def test_unit_conversions(self):
         """frame_intervals() returns milliseconds from nanoseconds and
         show_durations() measures the blocking time of each show()."""
-        self.assertEqual(frame_intervals([0, 16_666_667, 33_333_334]),
-                         [16.666667, 16.666667])
-        self.assertEqual(show_durations([0, 10_000_000], [5_000_000, 10_000_000]),
-                         [5.0, 0.0])
+        self.assertEqual(
+            frame_intervals([0, 16_666_667, 33_333_334]), [16.666667, 16.666667]
+        )
+        self.assertEqual(
+            show_durations([0, 10_000_000], [5_000_000, 10_000_000]), [5.0, 0.0]
+        )
         # Mismatched lengths are truncated to the shortest
         self.assertEqual(show_durations([0, 0, 0], [1_000_000]), [1.0])
 
@@ -207,15 +208,13 @@ class CheckFlipTiming(unittest.TestCase):
 
 
 class CheckVerdict(unittest.TestCase):
-
     """
     desc:
         Checks the verdict matrix (plan section 5.5).
     """
 
     def test_matrix(self):
-        B, N, I = (FlipClass.BLOCKING, FlipClass.NON_BLOCKING,
-                   FlipClass.INCONCLUSIVE)
+        B, N, I = (FlipClass.BLOCKING, FlipClass.NON_BLOCKING, FlipClass.INCONCLUSIVE)
         self.assertEqual(verdict(B, 1)[0], 'ok')
         self.assertEqual(verdict(B, 2)[0], 'warning')
         self.assertEqual(verdict(B, 3)[0], 'warning')
@@ -232,8 +231,9 @@ class CheckVerdict(unittest.TestCase):
         for flip in FlipClass:
             for answer in (None, 1, 2, 3):
                 text = verdict(flip, answer)[1]
-                self.assertNotIn('is synchronized', text.replace(
-                    'appears to be synchronized', ''))
+                self.assertNotIn(
+                    'is synchronized', text.replace('appears to be synchronized', '')
+                )
 
 
 if __name__ == '__main__':

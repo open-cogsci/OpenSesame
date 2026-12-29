@@ -13,6 +13,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy.QtWidgets import QStyledItemDelegate
 from qtpy.QtGui import QColor, QFont, QPen
 from qtpy.QtCore import Qt
@@ -22,6 +23,7 @@ class RunIfDelegate(QStyledItemDelegate):
     """Adds a comment next to run-if statements in the overview area to
     clarify that True means always run and False means never run.
     """
+
     def __init__(self, parent):
         super().__init__(parent)
         self._font = QFont('Roboto Condensed')
@@ -29,7 +31,7 @@ class RunIfDelegate(QStyledItemDelegate):
         self._margin = 48
         self._width = None
         self._flags = Qt.AlignLeft | Qt.AlignVCenter
-    
+
     def paint(self, painter, option, index):
         super().paint(painter, option, index)
         data = index.data()
@@ -45,5 +47,5 @@ class RunIfDelegate(QStyledItemDelegate):
         painter.setFont(self._font)
         painter.setPen(self._pen)
         painter.drawText(
-            option.rect, self._flags,
-            'Always run' if data == 'True' else 'Never run')
+            option.rect, self._flags, 'Always run' if data == 'True' else 'Never run'
+        )

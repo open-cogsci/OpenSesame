@@ -14,16 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.logger import Logger as LoggerRuntime
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.widgets.logger_widget import LoggerWidget
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('logger', category='item')
 
 
 class Logger(LoggerRuntime, QtItem):
     """GUI controls for the logger item."""
-    reference_doc = '''# Reference for the body of a logger item (without `define`).
+
+    reference_doc = """# Reference for the body of a logger item (without `define`).
 set description "Logs experimental data"
 # Automatically log all detected variables: yes or no.
 set auto_log yes
@@ -39,8 +42,8 @@ exclude "*_backend"
 exclude "count_*"
 exclude "time_*"
 # Use one linked logger item at multiple locations, not multiple unlinked loggers.
-'''
-    
+"""
+
     description = _('Logs experimental data')
     help_url = 'manual/logging'
     lazy_init = True
@@ -53,16 +56,13 @@ exclude "time_*"
         super().init_edit_widget(stretch=False)
         self.logger_widget = LoggerWidget(self)
         self.add_widget(self.logger_widget)
-        self.auto_add_widget(self.logger_widget.ui.checkbox_auto_log,
-                             'auto_log')
+        self.auto_add_widget(self.logger_widget.ui.checkbox_auto_log, 'auto_log')
         # To avoid recursion, we connect to the parent function which doesn't
         # update the text edits
         self.logger_widget.update()
-        self.logger_widget.ui.textedit_include.textChanged.connect(
-            self._update_logvars)
-        self.logger_widget.ui.textedit_exclude.textChanged.connect(
-            self._update_logvars)
-        
+        self.logger_widget.ui.textedit_include.textChanged.connect(self._update_logvars)
+        self.logger_widget.ui.textedit_exclude.textChanged.connect(self._update_logvars)
+
     def _extract_variables(self, script):
         variables = []
         for var in script.splitlines():
@@ -70,21 +70,27 @@ exclude "time_*"
             if var:
                 variables.append(var)
         return variables
-            
+
     def _update_logvars(self):
         self.logvars = self._extract_variables(
-            self.logger_widget.ui.textedit_include.toPlainText())
+            self.logger_widget.ui.textedit_include.toPlainText()
+        )
         self.exclude_patterns = self._extract_variables(
-            self.logger_widget.ui.textedit_exclude.toPlainText())
+            self.logger_widget.ui.textedit_exclude.toPlainText()
+        )
         self.update_script()
 
     def edit_widget(self):
         super().edit_widget()
         for item in self.experiment.items.values():
             if item.item_type == self.item_type and item is not self:
-                self.extension_manager.fire('notify',
-                    message=_('You have multiple unlinked loggers. This can lead to messy log files.'),
-                    category='warning')
+                self.extension_manager.fire(
+                    'notify',
+                    message=_(
+                        'You have multiple unlinked loggers. This can lead to messy log files.'
+                    ),
+                    category='warning',
+                )
                 break
         self.logger_widget.update()
 

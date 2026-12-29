@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import pygame
 from openexp._canvas import canvas
 from openexp._canvas._noise_patch.noise_patch import NoisePatch
@@ -22,16 +23,10 @@ from expyriment.stimuli._visual import Visual
 
 
 class Xpyriment(XpyrimentElement, NoisePatch):
-
     def prepare(self):
 
         im = canvas._noise_patch(
-            self.env,
-            self.size,
-            self.stdev,
-            self.col1,
-            self.col2,
-            self.bgmode
+            self.env, self.size, self.stdev, self.col1, self.col2, self.bgmode
         )
         surface = pygame.image.fromstring(im.tobytes(), im.size, 'RGB')
         self._stim = Visual(position=self.to_xy(self.x, self.y))

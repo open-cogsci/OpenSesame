@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame import type_check
 from libopensesame.exceptions import InvalidFormGeometry, OSException
 from openexp.canvas import canvas
@@ -24,7 +25,6 @@ from libopensesame.widgets.widget_factory import WidgetFactory
 
 
 class Form:
-
     """The `Form` is a container for widgets, such as labels, etc. If you use
     the FORM_BASE plug-in in combination with OpenSesame script, you do not
     need to explicitly create a `Form` object. However, if you use Python
@@ -42,9 +42,20 @@ class Form:
 
     [TOC]
     """
-    def __init__(self, experiment, cols=2, rows=2, spacing=10,
-                 margins=(100, 100, 100, 100), theme='gray', item=None, timeout=None,
-                 clicks=False, validator=None):
+
+    def __init__(
+        self,
+        experiment,
+        cols=2,
+        rows=2,
+        spacing=10,
+        margins=(100, 100, 100, 100),
+        theme='gray',
+        item=None,
+        timeout=None,
+        clicks=False,
+        validator=None,
+    ):
         """Constructor to create a new `Form` object. You do not generally
         call this constructor directly, but use the `Form()` factory
         function,
@@ -83,15 +94,15 @@ class Form:
         """
         # Normalize the column and row sizes so that they add up to 1
         if isinstance(cols, int):
-            self.cols = [1./cols]*cols
+            self.cols = [1.0 / cols] * cols
         else:
             cols = type_check.float_list(cols, 'form columns', min_len=1)
-            self.cols = [float(c)/sum(cols) for c in cols]
+            self.cols = [float(c) / sum(cols) for c in cols]
         if isinstance(rows, int):
-            self.rows = [1./rows]*rows
+            self.rows = [1.0 / rows] * rows
         else:
             rows = type_check.float_list(rows, 'form rows', min_len=1)
-            self.rows = [float(r)/sum(rows) for r in rows]
+            self.rows = [float(r) / sum(rows) for r in rows]
         self.experiment = experiment
         self.item = item if item is not None else experiment
         self.timeout = timeout
@@ -99,21 +110,24 @@ class Form:
         self.height = experiment.var.height
         self.spacing = spacing
         self.clicks = clicks
-        self.margins = type_check.float_list(margins, 'form margins',
-                                             min_len=4, max_len=4)
-        n_cells = len(self.cols)*len(self.rows)
-        self.widgets = [None]*n_cells
-        self.span = [(1, 1)]*n_cells
+        self.margins = type_check.float_list(
+            margins, 'form margins', min_len=4, max_len=4
+        )
+        n_cells = len(self.cols) * len(self.rows)
+        self.widgets = [None] * n_cells
+        self.span = [(1, 1)] * n_cells
         self._validator = (lambda: True) if validator is None else validator
         self.canvas = canvas(
             self.experiment,
             color=self.item.var.foreground,
-            background_color=self.item.var.background)
+            background_color=self.item.var.background,
+        )
         # Maps ids of WidgetFactory objects to corresponding Widgets.
         self._widget_factory_map = {}
         # Dynamically load the theme object
         theme_mod = __import__(
-            'libopensesame.widgets.themes.%s' % theme, fromlist=['dummy'])
+            'libopensesame.widgets.themes.%s' % theme, fromlist=['dummy']
+        )
         theme_cls = getattr(theme_mod, theme)
         self.theme_engine = theme_cls(self)
 
@@ -189,7 +203,7 @@ class Form:
                     'type': 'click',
                     'pos': xy,
                     'button': button,
-                    'timestamp': timestamp
+                    'timestamp': timestamp,
                 }
             # Handle key presses clicks
             elif focus_widget is not None:
@@ -198,11 +212,8 @@ class Form:
                 if key is not None:
                     msg = {
                         'type': 'key',
-                        'key': babel.standard_name(
-                            key,
-                            shift='shift' in modifiers
-                        ),
-                        'timestamp': timestamp
+                        'key': babel.standard_name(key, shift='shift' in modifiers),
+                        'timestamp': timestamp,
                     }
             # Send message (if any)
             if msg is None:
@@ -268,8 +279,7 @@ class Form:
             if pos is None:
                 x, y, w, h = widget.rect
                 pos = x + w / 2, y + h / 2
-            event = {'type': 'click', 'pos': pos, 'button': 1,
-                     'timestamp': timestamp()}
+            event = {'type': 'click', 'pos': pos, 'button': 1, 'timestamp': timestamp()}
             return coroutines[widget].send(event)
 
         def enter_text(widget):
@@ -281,29 +291,34 @@ class Form:
                 if not widget._key_filter('backspace'):
                     raise OSException(
                         'auto_response cannot clear text_input '
-                        f'{widget.var!r}: backspace is rejected by key_filter')
+                        f'{widget.var!r}: backspace is rejected by key_filter'
+                    )
                 send_key(widget, 'backspace')
             if widget.text:
                 raise OSException(
                     'auto_response cannot clear text_input '
-                    f'{widget.var!r} with backspace')
+                    f'{widget.var!r} with backspace'
+                )
             for char in desired:
                 name = 'space' if char == ' ' else char
                 if not widget._key_filter(name):
                     raise OSException(
                         'auto_response cannot enter the text '
                         f'{desired!r} in text_input {widget.var!r}: key '
-                        f'{name!r} is rejected by key_filter')
+                        f'{name!r} is rejected by key_filter'
+                    )
                 send_key(widget, name)
             if widget.text != desired:
                 raise OSException(
                     'auto_response could not enter the expected text in '
-                    f'text_input {widget.var!r}')
+                    f'text_input {widget.var!r}'
+                )
             if widget.return_accepts:
                 if not widget._key_filter('return'):
                     raise OSException(
                         'auto_response cannot submit text_input '
-                        f'{widget.var!r}: return is rejected by key_filter')
+                        f'{widget.var!r}: return is rejected by key_filter'
+                    )
                 return send_key(widget, 'return')
             return None
 
@@ -318,8 +333,8 @@ class Form:
             if isinstance(widget, RatingScale):
                 if not widget.pos_list:
                     raise OSException(
-                        'auto_response cannot select a rating_scale without '
-                        'nodes')
+                        'auto_response cannot select a rating_scale without nodes'
+                    )
                 x, y = widget.pos_list[0]
                 size = widget.box_size
                 return send_click(widget, (x + size / 2, y + size / 2))
@@ -339,11 +354,12 @@ class Form:
 
         item_type = getattr(self.item, 'item_type', None)
         text_inputs = [w for w in widgets if isinstance(w, TextInput)]
-        choices = [w for w in widgets
-                   if isinstance(w, (Checkbox, RatingScale))]
-        buttons = [w for w in widgets
-                   if isinstance(w, (Button, ImageButton)) and
-                   not isinstance(w, Checkbox)]
+        choices = [w for w in widgets if isinstance(w, (Checkbox, RatingScale))]
+        buttons = [
+            w
+            for w in widgets
+            if isinstance(w, (Button, ImageButton)) and not isinstance(w, Checkbox)
+        ]
 
         try:
             for coroutine in coroutines.values():
@@ -355,26 +371,28 @@ class Form:
                 response = enter_text(widget)
                 # These plugins have additional required actions. Do not let
                 # an intermediate Return response bypass them.
-                if item_type not in ('form_text_display',
-                                     'form_multiple_choice', 'form_consent'):
+                if item_type not in (
+                    'form_text_display',
+                    'form_multiple_choice',
+                    'form_consent',
+                ):
                     if finish(response):
                         return response
 
             if item_type == 'form_consent':
                 # Never fall back to the decline button.
                 accept_text = self.item.experiment.syntax.eval_text(
-                    self.item.var.get('accept_text', _eval=False))
-                accept_buttons = [w for w in buttons
-                                  if w.var == 'accept_status']
+                    self.item.var.get('accept_text', _eval=False)
+                )
+                accept_buttons = [w for w in buttons if w.var == 'accept_status']
                 if not accept_buttons:
-                    accept_buttons = [w for w in buttons
-                                      if w.text == accept_text]
-                checkboxes = [w for w in choices
-                              if isinstance(w, Checkbox)]
+                    accept_buttons = [w for w in buttons if w.text == accept_text]
+                checkboxes = [w for w in choices if isinstance(w, Checkbox)]
                 if len(accept_buttons) != 1 or len(checkboxes) != 1:
                     raise OSException(
                         'auto_response could not identify the consent '
-                        'checkbox and accept button')
+                        'checkbox and accept button'
+                    )
                 # Consent requires both actions even if the checkbox itself
                 # accepts clicks. Never return before the accept button.
                 select_choice(checkboxes[0])
@@ -383,8 +401,8 @@ class Form:
                 # Select one option, not every option. Use OK when required.
                 if not choices:
                     raise OSException(
-                        'auto_response found no options in '
-                        'form_multiple_choice')
+                        'auto_response found no options in form_multiple_choice'
+                    )
                 choice = choices[0]
                 response = select_choice(choice)
                 if getattr(choice, 'click_accepts', False):
@@ -392,13 +410,15 @@ class Form:
                         return response
                     raise OSException(
                         'auto_response could not complete the form: the form '
-                        'validator rejected the deterministic response')
+                        'validator rejected the deterministic response'
+                    )
                 # A non-immediate choice only selects an option. Confirmation
                 # is required even when the option was already selected.
                 if len(buttons) != 1:
                     raise OSException(
                         'auto_response could not identify the OK button '
-                        'in form_multiple_choice')
+                        'in form_multiple_choice'
+                    )
                 response = send_click(buttons[0])
             else:
                 if choices:
@@ -410,29 +430,33 @@ class Form:
                         raise OSException(
                             'auto_response could not complete the form: the '
                             'form validator rejected the deterministic '
-                            'response')
+                            'response'
+                        )
                     # As above, selection alone does not confirm the form.
                     if len(buttons) != 1:
                         raise OSException(
                             'auto_response could not identify a unique '
-                            'accepting button in the form')
+                            'accepting button in the form'
+                        )
                     response = send_click(buttons[0])
                 elif buttons:
                     if len(buttons) != 1:
                         raise OSException(
                             'auto_response could not identify a unique '
-                            'accepting button in the form')
+                            'accepting button in the form'
+                        )
                     response = send_click(buttons[0])
                 elif not text_inputs:
                     raise OSException(
-                        'auto_response found no interactive widgets in the '
-                        'form')
+                        'auto_response found no interactive widgets in the form'
+                    )
 
             if finish(response):
                 return response
             raise OSException(
                 'auto_response could not complete the form: the form '
-                'validator rejected the deterministic response')
+                'validator rejected the deterministic response'
+            )
         finally:
             for coroutine in coroutines.values():
                 try:
@@ -453,7 +477,7 @@ class Form:
         if self.start_time is None:
             self.start_time = self.item.clock.time()
             return False
-        return self.item.clock.time()-self.start_time >= self.timeout
+        return self.item.clock.time() - self.start_time >= self.timeout
 
     def cell_index(self, pos):
         """Converts a position to a cell index. A cell index corresponds to
@@ -473,7 +497,7 @@ class Form:
         if type(pos) == int:
             return pos
         if type(pos) in (tuple, list) and len(pos) == 2:
-            return pos[1]*len(self.cols)+pos[0]
+            return pos[1] * len(self.cols) + pos[0]
         raise InvalidFormGeometry(f'{pos} is an invalid position in the form')
 
     def validate_geometry(self):
@@ -482,19 +506,21 @@ class Form:
                 continue
             l = self.get_cell(index1)
             colspan, rowspan = self.span[index1]
-            for col in range(l[0], l[0]+colspan):
-                for row in range(l[1], l[1]+rowspan):
+            for col in range(l[0], l[0] + colspan):
+                for row in range(l[1], l[1] + rowspan):
                     index2 = self.cell_index((col, row))
                     if index1 == index2:
                         continue
                     if len(self.widgets) <= index2:
                         raise InvalidFormGeometry(
                             f'The widget at position ({l[0]}, {l[1]}) falls '
-                            f'outside of your form')
+                            f'outside of your form'
+                        )
                     if self.widgets[index2] is not None:
                         raise InvalidFormGeometry(
                             f'The widget at position ({l[0]}, {l[1]}) '
-                            f'overlaps with another widget')
+                            f'overlaps with another widget'
+                        )
 
     def get_cell(self, index):
         """
@@ -525,22 +551,24 @@ class Form:
         col = index % len(self.cols)
         row = index // len(self.cols)
         colspan, rowspan = self.span[index]
-        effective_width = self.width-self.margins[1]-self.margins[3]
-        effective_height = self.height-self.margins[0]-self.margins[2]
-        x1 = effective_width*sum(self.cols[:col])+self.spacing
-        y1 = effective_height*sum(self.rows[:row])+self.spacing
-        x2 = effective_width*sum(self.cols[:col+colspan])-self.spacing
-        y2 = effective_height*sum(self.rows[:row+rowspan])-self.spacing
-        w = x2-x1
-        h = y2-y1
+        effective_width = self.width - self.margins[1] - self.margins[3]
+        effective_height = self.height - self.margins[0] - self.margins[2]
+        x1 = effective_width * sum(self.cols[:col]) + self.spacing
+        y1 = effective_height * sum(self.rows[:row]) + self.spacing
+        x2 = effective_width * sum(self.cols[: col + colspan]) - self.spacing
+        y2 = effective_height * sum(self.rows[: row + rowspan]) - self.spacing
+        w = x2 - x1
+        h = y2 - y1
         if w <= 0 or h <= 0:
-            raise InvalidFormGeometry('There is not enough space to show '
-                                       'some form widgets. Please modify the '
-                                       'form geometry!')
-        x = x1+self.margins[3]
-        y = y1+self.margins[0]
-        x -= self.width/2
-        y -= self.height/2
+            raise InvalidFormGeometry(
+                'There is not enough space to show '
+                'some form widgets. Please modify the '
+                'form geometry!'
+            )
+        x = x1 + self.margins[3]
+        y = y1 + self.margins[0]
+        x -= self.width / 2
+        y -= self.height / 2
         return x, y, w, h
 
     def set_widget(self, widget, pos, colspan=1, rowspan=1):
@@ -560,16 +588,17 @@ class Form:
         """
         index = self.cell_index(pos)
         if index >= len(self.widgets):
-            raise InvalidFormGeometry(
-                f'Widget position ({pos}) is outside of the form')
+            raise InvalidFormGeometry(f'Widget position ({pos}) is outside of the form')
         if not isinstance(colspan, int) or colspan < 1 or colspan > len(self.cols):
             raise InvalidFormGeometry(
                 f'Column span {colspan} is invalid (i.e. too large, too '
-                f'small, or not a number)')
+                f'small, or not a number)'
+            )
         if not isinstance(rowspan, int) or rowspan < 1 or rowspan > len(self.rows):
             raise InvalidFormGeometry(
                 f'Row span {rowspan} is invalid (i.e. too large, too '
-                f'small, or not a number)')
+                f'small, or not a number)'
+            )
         widget = self._widget_instance(widget)
         self.widgets[index] = widget
         self.span[index] = colspan, rowspan
@@ -591,7 +620,7 @@ class Form:
         """
         for index in range(len(self.widgets)):
             x, y, w, h = self.get_rect(index)
-            if x <= xy[0] and x+w >= xy[0] and y <= xy[1] and y+h >= xy[1]:
+            if x <= xy[0] and x + w >= xy[0] and y <= xy[1] and y + h >= xy[1]:
                 return index
         return None
 
@@ -601,9 +630,9 @@ class Form:
         if index is None:
             return None
         return self.widgets[index]
-        
+
     def _widget_instance(self, widget):
-        """Takes a Widget or WidgetFactory and returns a Widget. If a 
+        """Takes a Widget or WidgetFactory and returns a Widget. If a
         WidgetFactory has already been instantiated before, the Widget instance
         is retrieved and returned.
         """

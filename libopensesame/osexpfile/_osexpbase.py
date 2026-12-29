@@ -17,7 +17,6 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class OSExpBase:
-
     def __init__(self, exp):
 
         self._format = None
@@ -38,11 +37,8 @@ class OSExpBase:
         bool
         """
         return any(
-            path.lower().endswith(ext) for ext in [
-                '.opensesame',
-                '.opensesame.tar.gz',
-                '.osexp'
-            ]
+            path.lower().endswith(ext)
+            for ext in ['.opensesame', '.opensesame.tar.gz', '.osexp']
         )
 
     @property

@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import dataclasses
 import sys
 import unittest
@@ -53,7 +54,6 @@ EXPECTED_CORE = {
 
 
 class CheckSemantics(unittest.TestCase):
-
     """
     desc:
         Checks the auto_diagnostics semantics from the plan, section 3.
@@ -157,12 +157,19 @@ class CheckSemantics(unittest.TestCase):
         """A missing optional package is told apart from an unknown item
         type by the name of the missing module."""
         self.assertEqual(
-            missing_dependency(ModuleNotFoundError("No module named 'serial'",
-                                                   name='serial')),
-            'serial')
-        self.assertIsNone(missing_dependency(ModuleNotFoundError(
-            "No module named 'libopensesame.does_not_exist'",
-            name='libopensesame.does_not_exist')))
+            missing_dependency(
+                ModuleNotFoundError("No module named 'serial'", name='serial')
+            ),
+            'serial',
+        )
+        self.assertIsNone(
+            missing_dependency(
+                ModuleNotFoundError(
+                    "No module named 'libopensesame.does_not_exist'",
+                    name='libopensesame.does_not_exist',
+                )
+            )
+        )
         self.assertIsNone(missing_dependency(ModuleNotFoundError('x')))
 
     def test_backends_come_from_backend_info(self):
@@ -178,7 +185,6 @@ class CheckSemantics(unittest.TestCase):
 
 
 class CheckDiscovery(unittest.TestCase):
-
     """
     desc:
         Checks discovery on a real throw-away experiment.
@@ -205,30 +211,45 @@ class CheckDiscovery(unittest.TestCase):
         the inherited Python overrides are correct (verified to pass). It is
         listed explicitly so that a new inherited opt-in shows up in review.
         """
-        inherited = sorted(i['item_type'] for i in self.found['items']
-                           if i['inherited'])
-        self.assertEqual(inherited, ['inline_javascript'],
-                         msg='inherited auto_diagnostics')
+        inherited = sorted(
+            i['item_type'] for i in self.found['items'] if i['inherited']
+        )
+        self.assertEqual(
+            inherited, ['inline_javascript'], msg='inherited auto_diagnostics'
+        )
 
     def test_plugin_items_are_opted_in(self):
         """The plugin items from the plan are discovered through the plugin
         manager, with their notes."""
         found = {i['item_type']: i for i in self.found['items']}
-        for item_type in ('advanced_delay', 'notepad', 'repeat_cycle',
-                          'reset_feedback', 'quest_staircase_init',
-                          'form_consent', 'form_multiple_choice',
-                          'form_text_display', 'form_text_input', 'joystick',
-                          'srbox', 'touch_response'):
+        for item_type in (
+            'advanced_delay',
+            'notepad',
+            'repeat_cycle',
+            'reset_feedback',
+            'quest_staircase_init',
+            'form_consent',
+            'form_multiple_choice',
+            'form_text_display',
+            'form_text_input',
+            'joystick',
+            'srbox',
+            'touch_response',
+        ):
             self.assertIn(item_type, found, msg=item_type)
-        self.assertEqual(found['joystick']['variables'],
-                         {'_dummy': 'yes', 'timeout': 100})
+        self.assertEqual(
+            found['joystick']['variables'], {'_dummy': 'yes', 'timeout': 100}
+        )
         self.assertIn('joystick', found['joystick']['note'])
-        self.assertEqual(found['form_consent']['variables'], {
-            'timeout': 100,
-            'checkbox_text': 'ok',
-            'checkbox_status': 'ok',
-            'accept_status': 'yes',
-        })
+        self.assertEqual(
+            found['form_consent']['variables'],
+            {
+                'timeout': 100,
+                'checkbox_text': 'ok',
+                'checkbox_status': 'ok',
+                'accept_status': 'yes',
+            },
+        )
 
     def test_containers_and_fixture_items_are_excluded(self):
         """sequence, loop and form_base are not candidates, and the items
@@ -267,8 +288,11 @@ class CheckDiscovery(unittest.TestCase):
             '       if m in sys.modules])'
         )
         result = subprocess.run(
-            [sys.executable, '-c', code], capture_output=True, text=True,
-            timeout=120, check=False,
+            [sys.executable, '-c', code],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
         )
         self.assertEqual(result.returncode, 0, msg=result.stderr[-2000:])
         self.assertEqual(result.stdout.strip().splitlines()[-1], '[]')
@@ -278,17 +302,19 @@ class CheckDiscovery(unittest.TestCase):
         raised, and with the missing dependency when there is one."""
 
         class FakeItems:
-
-            built_in_types: ClassVar = ['notepad', 'keyboard_response',
-                                         'broken', 'no_attr']
+            built_in_types: ClassVar = [
+                'notepad',
+                'keyboard_response',
+                'broken',
+                'no_attr',
+            ]
 
             def __init__(self):
                 self.deleted = []
 
             def new(self, item_type, name, allow_rename):
                 if item_type == 'broken':
-                    raise ModuleNotFoundError("No module named 'nope'",
-                                              name='nope')
+                    raise ModuleNotFoundError("No module named 'nope'", name='nope')
                 if item_type == 'keyboard_response':
                     raise RuntimeError('boom')
                 if item_type == 'no_attr':
@@ -299,48 +325,56 @@ class CheckDiscovery(unittest.TestCase):
                 self.deleted.append(name)
 
         class _FakeItem:
-
             # The fake opts in, like a real item would
             auto_diagnostics: ClassVar = True
 
         class _NoAttrItem:
-
             # Does not opt in: not included, and still removed from the
             # experiment afterwards
             pass
 
         class FakePluginManager:
-
             def __iter__(self):
                 return iter(())
 
         class FakeExperiment:
-
             items = FakeItems()
             plugin_manager = FakePluginManager()
 
         specs, problems = discover_items(FakeExperiment())
         self.assertEqual([s.item_type for s in specs], ['notepad'])
-        self.assertEqual(problems, [
-            {'item_type': 'broken', 'type': 'missing_dependency',
-             'missing_dependency': 'nope',
-             'message': "No module named 'nope'"},
-            {'item_type': 'keyboard_response', 'type': 'exception',
-             'missing_dependency': None, 'message': 'RuntimeError: boom'},
-        ])
+        self.assertEqual(
+            problems,
+            [
+                {
+                    'item_type': 'broken',
+                    'type': 'missing_dependency',
+                    'missing_dependency': 'nope',
+                    'message': "No module named 'nope'",
+                },
+                {
+                    'item_type': 'keyboard_response',
+                    'type': 'exception',
+                    'missing_dependency': None,
+                    'message': 'RuntimeError: boom',
+                },
+            ],
+        )
         # Built items are removed from the experiment again, also the one
         # that did not opt in
-        self.assertEqual(sorted(FakeExperiment.items.deleted),
-                         ['discover_no_attr', 'discover_notepad'])
+        self.assertEqual(
+            sorted(FakeExperiment.items.deleted),
+            ['discover_no_attr', 'discover_notepad'],
+        )
 
     def test_discover_items_with_a_subset(self):
         """Only the requested item types are considered."""
         from libopensesame.experiment import experiment
 
-        specs, problems = discover_items(experiment(string=None),
-                                         ['notepad', 'sketchpad'])
-        self.assertEqual(sorted(s.item_type for s in specs),
-                         ['notepad', 'sketchpad'])
+        specs, problems = discover_items(
+            experiment(string=None), ['notepad', 'sketchpad']
+        )
+        self.assertEqual(sorted(s.item_type for s in specs), ['notepad', 'sketchpad'])
         self.assertEqual(problems, [])
 
     def test_spec_is_frozen(self):

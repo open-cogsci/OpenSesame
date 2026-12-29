@@ -14,12 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import InvalidValue, AbortCoroutines
 
 
 class BaseTask:
-
     """A task controls the coroutine for one item."""
+
     ALIVE = 0
     DEAD = 1
     ABORT = 2
@@ -37,12 +38,15 @@ class BaseTask:
             Indicates whether an ABORT signal should be given when the task
             ends.
         """
-        if not (isinstance(start_time, (int, float)) and start_time >= 0) or \
-                not (isinstance(end_time, (int, float)) and end_time >= start_time):
-            raise InvalidValue(f'Start (now: {start_time}) and end (now: '
-                               f'{end_time}) times need to be non-negative '
-                               f'numeric values and end time needs to be '
-                               f'equal to higher than start time')
+        if not (isinstance(start_time, (int, float)) and start_time >= 0) or not (
+            isinstance(end_time, (int, float)) and end_time >= start_time
+        ):
+            raise InvalidValue(
+                f'Start (now: {start_time}) and end (now: '
+                f'{end_time}) times need to be non-negative '
+                f'numeric values and end time needs to be '
+                f'equal to higher than start time'
+            )
         self.start_time = start_time
         self.end_time = end_time
         self.coroutines = coroutines

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.widgets.tree_overview import SequenceTree
 
 
@@ -21,7 +22,7 @@ class TreeOverviewAdapter(SequenceTree):
     """Extends the tree overview so that it treats coroutines as sequences,
     and supports start and end times.
     """
-    
+
     def __init__(self, coroutines, main_window):
         self.coroutines = coroutines
         super().__init__(main_window)
@@ -47,8 +48,7 @@ class TreeOverviewAdapter(SequenceTree):
         _time = treeitem.text(col).strip()
         if _time == '':
             _time = 0
-        item_name, start_time, end_time, cond, enabled = \
-            self.coroutines.schedule[index]
+        item_name, start_time, end_time, cond, enabled = self.coroutines.schedule[index]
         if col == 2:
             start_time = _time
         elif col == 3:
@@ -62,8 +62,7 @@ class TreeOverviewAdapter(SequenceTree):
                 end_time = _time
         else:
             raise TypeError('col should be in 0-3 range')
-        self.coroutines.schedule[index] = \
-            item_name, start_time, end_time, cond, enabled
+        self.coroutines.schedule[index] = item_name, start_time, end_time, cond, enabled
         self.itemChanged.disconnect()
         treeitem.setText(col, str(_time))
         self.itemChanged.connect(self.text_edited)

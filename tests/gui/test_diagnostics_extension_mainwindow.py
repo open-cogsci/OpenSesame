@@ -15,11 +15,11 @@ General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import unittest
 
 
 class CheckDiagnosticsExtensionInMainWindow(unittest.TestCase):
-
     """
     desc:
         Checks, against the real (offscreen) main window that is shared by
@@ -57,14 +57,16 @@ class CheckDiagnosticsExtensionInMainWindow(unittest.TestCase):
         # The new tab holds the diagnostics widget
         index = self.win.tabwidget.currentIndex()
         widget = self.win.tabwidget.widget(index)
-        from opensesame_extensions.core.system_diagnostics.system_diagnostics \
-            import DiagnosticsWidget
+        from opensesame_extensions.core.system_diagnostics.system_diagnostics import (
+            DiagnosticsWidget,
+        )
 
         self.assertIsInstance(widget, DiagnosticsWidget)
         # Activating again switches to the existing tab rather than adding
         # a second one
         actions['System diagnostics'].trigger()
         self.app.processEvents()
+
 
 if __name__ == '__main__':
     unittest.main()

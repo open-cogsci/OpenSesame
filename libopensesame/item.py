@@ -14,17 +14,21 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.var_store import VarStore
 from libopensesame.misc import snake_case
-from libopensesame.exceptions import InvalidOpenSesameScript, InvalidValue, \
-    IncompatibilityError
+from libopensesame.exceptions import (
+    InvalidOpenSesameScript,
+    InvalidValue,
+    IncompatibilityError,
+)
 from libopensesame.oslogging import oslogger
 
 
 class Item:
     """Abstract class that serves as the basis for all OpenSesame items.
-    
+
     Parameters
     ----------
     name: str
@@ -33,7 +37,7 @@ class Item:
     string: str or None, optional
         A definition string
     """
-    
+
     encoding = 'utf-8'
     var = None
     # Items are not included in the system diagnostics unless they opt in.
@@ -50,12 +54,12 @@ class Item:
         self._get_lock = None
         # Deduce item_type from class name. This takes into account that the
         # class name can be CamelCase and may prefixed by Qt (QtCamelCase),
-        # whereas the item_type should always be snake_case without the qt 
+        # whereas the item_type should always be snake_case without the qt
         # prefix.
         prefix = self.experiment.item_prefix()
         self.item_type = self.__class__.__name__
         if self.item_type.lower().startswith(prefix.lower()):
-            self.item_type = self.item_type[len(prefix):]
+            self.item_type = self.item_type[len(prefix) :]
         self.item_type = snake_case(self.item_type)
         if not hasattr(self, 'description'):
             self.var.description = self.default_description
@@ -86,7 +90,7 @@ class Item:
     @property
     def responses(self):
         return self.experiment._responses
-    
+
     @property
     def plugin_manager(self):
         return self.experiment._plugin_manager
@@ -130,7 +134,8 @@ class Item:
             return False
         if len(l) != 3:
             raise InvalidOpenSesameScript(
-                'Error parsing variable definition', line=line)
+                'Error parsing variable definition', line=line
+            )
         self.var.set(l[1], l[2])
         return True
 
@@ -145,7 +150,7 @@ class Item:
         pass
 
     def parse_comment(self, line):
-        """Parses comments from a single definition line, indicated by 
+        """Parses comments from a single definition line, indicated by
         # // or '.
 
         Parameters
@@ -217,15 +222,20 @@ class Item:
                 if textblock_var is None:
                     raise InvalidOpenSesameScript(
                         'It appears that a textblock has been closed without '
-                        'being opened')
-                self.var.set(textblock_var,
-                             textblock_val.replace('\\__end__', '__end__'))
+                        'being opened'
+                    )
+                self.var.set(
+                    textblock_var, textblock_val.replace('\\__end__', '__end__')
+                )
                 textblock_var = None
             # The beginning of a textblock. A new textblock is only started when
             # a textblock is not already ongoing, and only if the textblock
             # start is of the format __VARNAME__
-            elif line_stripped[:2] == '__' and line_stripped[-2:] == '__' \
-                    and textblock_var is None:
+            elif (
+                line_stripped[:2] == '__'
+                and line_stripped[-2:] == '__'
+                and textblock_var is None
+            ):
                 textblock_var = line_stripped[2:-2]
                 if textblock_var != '':
                     textblock_val = ''
@@ -246,7 +256,8 @@ class Item:
                 self.parse_line(line)
         if textblock_var is not None:
             raise InvalidOpenSesameScript(
-                'Missing __end__ block for multiline variable {textblock_var}')
+                'Missing __end__ block for multiline variable {textblock_var}'
+            )
 
     def to_string(self, item_type=None):
         """
@@ -319,18 +330,22 @@ class Item:
         list
             A list of (variable, description) tuples
         """
-        return [("time_%s" % self.name, "[Timestamp of last item call]"),
-                ("count_%s" % self.name, "[Number of item calls]")]
-        
+        return [
+            ('time_%s' % self.name, '[Timestamp of last item call]'),
+            ('count_%s' % self.name, '[Number of item calls]'),
+        ]
+
     def get(self, *args, **kwargs):
         raise IncompatibilityError(
             'Item.get() has been removed in OpenSesame 4. Please see '
-            'the section in the documentation on using variables.')
+            'the section in the documentation on using variables.'
+        )
 
     def set(self, *args, **kwargs):
         raise IncompatibilityError(
             'Item.set() has been removed in OpenSesame 4. Please see '
-            'the section in the documentation on using variables.')
+            'the section in the documentation on using variables.'
+        )
 
 
 # alias for backwards compatibility

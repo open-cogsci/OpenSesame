@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import json
 import os
 import tempfile
@@ -32,7 +33,6 @@ from libopensesame.diagnostics.model import (
 
 
 class CheckResultModel(unittest.TestCase):
-
     """
     desc:
         Checks the result model and its JSON Lines (de)serialization.
@@ -41,8 +41,12 @@ class CheckResultModel(unittest.TestCase):
     def test_status_semantics(self):
         """Failures are the statuses that make the CLI exit non-zero."""
         for status in Status:
-            expected = status in (Status.EXCEPTION, Status.CRASHED,
-                                  Status.TIMEOUT, Status.UNAVAILABLE)
+            expected = status in (
+                Status.EXCEPTION,
+                Status.CRASHED,
+                Status.TIMEOUT,
+                Status.UNAVAILABLE,
+            )
             self.assertEqual(status.is_failure, expected, msg=status.name)
         # Skips and aborts are not failures
         self.assertFalse(Status.SKIPPED.is_failure)
@@ -56,8 +60,7 @@ class CheckResultModel(unittest.TestCase):
         self.assertEqual(r.item, 'sampler')
         self.assertEqual(r.backend, 'legacy')
         self.assertEqual(r.duration_s, 0.1)
-        r = Result.backend_result('psycho', Status.UNAVAILABLE,
-                                  message='no display')
+        r = Result.backend_result('psycho', Status.UNAVAILABLE, message='no display')
         self.assertEqual(r.kind, Kind.BACKEND)
         self.assertIsNone(r.item)
         r = Result.display_result('legacy', Status.ABORTED, details={'a': 1})
@@ -104,13 +107,15 @@ class CheckResultModel(unittest.TestCase):
     def test_from_dict_tolerates_unknown_and_missing(self):
         """Unknown fields are ignored; missing fields take their defaults.
         Plain strings are accepted for the enums."""
-        r = Result.from_dict({
-            'schema': 99,
-            'kind': 'display',
-            'status': 'PASSED',
-            'backend': 'legacy',
-            'a_field_from_the_future': 42,
-        })
+        r = Result.from_dict(
+            {
+                'schema': 99,
+                'kind': 'display',
+                'status': 'PASSED',
+                'backend': 'legacy',
+                'a_field_from_the_future': 42,
+            }
+        )
         self.assertEqual(r.kind, Kind.DISPLAY)
         self.assertEqual(r.status, Status.PASSED)
         self.assertEqual(r.warnings, [])
@@ -118,9 +123,15 @@ class CheckResultModel(unittest.TestCase):
 
     def test_none_is_normalized(self):
         """JSON null for the list/dict fields becomes empty containers."""
-        r = Result.from_dict({'kind': 'item', 'status': 'skipped',
-                              'warnings': None, 'details': None,
-                              'message': None})
+        r = Result.from_dict(
+            {
+                'kind': 'item',
+                'status': 'skipped',
+                'warnings': None,
+                'details': None,
+                'message': None,
+            }
+        )
         self.assertEqual(r.warnings, [])
         self.assertEqual(r.details, {})
         self.assertEqual(r.message, '')

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame import metadata
 from libopensesame.encoding import safe_open
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
@@ -22,6 +23,7 @@ import os
 from libopensesame.oslogging import oslogger
 from qtpy.QtGui import QGuiApplication
 from qtpy.QtCore import Qt
+
 try:
     import markdown
     from markdown.extensions import attr_list, extra, toc
@@ -36,12 +38,13 @@ try:
 except ImportError:
     highlight = None
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('markdown', category='core')
 
 
 class MarkdownParser(BaseSubcomponent):
     """A Markdown parser with syntax highlighting."""
-    
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -57,27 +60,32 @@ class MarkdownParser(BaseSubcomponent):
                 mode = 'dark'
         except Exception as e:
             oslogger.error(f'failed to detect dark mode: {e}')
-        oslogger.info(f'using {mode} mode')        
-        
+        oslogger.info(f'using {mode} mode')
+
         self.css = '<style type="text/css">'
-        with safe_open(self.main_window.theme.resource(
-            f'markdown-{mode}.css')) as fd:
-            self.css += fd.read() % {'background_image':
-                                     os.path.abspath(self.main_window.theme.resource(
-                                         'background.png'))}
+        with safe_open(self.main_window.theme.resource(f'markdown-{mode}.css')) as fd:
+            self.css += fd.read() % {
+                'background_image': os.path.abspath(
+                    self.main_window.theme.resource('background.png')
+                )
+            }
         if highlight is not None:
             self.traceback_lexer = TracebackLexer()
             self.python_lexer = PythonLexer()
             self.html_formatter = HtmlFormatter()
             self.css += self.html_formatter.get_style_defs('.highlight')
             self.re_script = re.compile(
-                r'^~~~\s*.(?P<syntax>\w+)(?P<script>.*?)^~~~', re.S | re.M)
+                r'^~~~\s*.(?P<syntax>\w+)(?P<script>.*?)^~~~', re.S | re.M
+            )
         self.css += '</style><link href="https://fonts.googleapis.com/css?family=Roboto+Slab&display=swap" rel="stylesheet">'
         if markdown is not None:
-            self.ext = [attr_list.AttrListExtension(), extra.ExtraExtension(),
-                        toc.TocExtension(title='Overview'),
-                        'markdown.extensions.tables']
-        self.footer = '''
+            self.ext = [
+                attr_list.AttrListExtension(),
+                extra.ExtraExtension(),
+                toc.TocExtension(title='Overview'),
+                'markdown.extensions.tables',
+            ]
+        self.footer = """
 <p>
 <a class="dismiss-button" href="opensesame://action.close_current_tab">%s</a>
 </p>
@@ -86,7 +94,7 @@ class MarkdownParser(BaseSubcomponent):
 %s
 Copyright <a href="http://www.cogsci.nl/smathot">Sebastiaan Mathôt</a> 2010-2026
 </div>
-''' % (_('Dismiss this message'), metadata.identity)
+""" % (_('Dismiss this message'), metadata.identity)
 
     def highlight(self, md):
         """Replaces ~~~ blocks with syntax-highlighted HTML code.
@@ -137,8 +145,11 @@ Copyright <a href="http://www.cogsci.nl/smathot">Sebastiaan Mathôt</a> 2010-202
         md = self.highlight(md)
         if markdown is None:
             return '<pre>%s</pre>' % md
-        html = markdown.markdown(md, extensions=self.ext, errors='ignore') \
-            + self.css + self.footer
+        html = (
+            markdown.markdown(md, extensions=self.ext, errors='ignore')
+            + self.css
+            + self.footer
+        )
         if html.startswith('<p>title:'):
             title, body = tuple(html.split('\n', 1))
             html = '<h1>%s</h1>\n\n%s' % (title[9:-4], body)

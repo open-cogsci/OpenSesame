@@ -15,33 +15,39 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import unittest
 from openexp._color.color import color
 from libopensesame.exceptions import OSException
 from libopensesame.experiment import experiment
 
-class check_response(unittest.TestCase):
 
+class check_response(unittest.TestCase):
     """
     desc: |
         Checks whether response logging is sane
     """
-    def assertState(self, response, response_time, correct, total_responses,
-        total_response_time, total_correct):
+
+    def assertState(
+        self,
+        response,
+        response_time,
+        correct,
+        total_responses,
+        total_response_time,
+        total_correct,
+    ):
 
         self.assertEqual(self.exp.python_workspace['response'], response)
-        self.assertEqual(self.exp.python_workspace['response_time'],
-                         response_time)
+        self.assertEqual(self.exp.python_workspace['response_time'], response_time)
         self.assertEqual(self.exp.python_workspace['correct'], correct)
-        self.assertEqual(self.exp.python_workspace['total_responses'],
-                         total_responses)
-        self.assertEqual(self.exp.python_workspace['total_response_time'],
-                         total_response_time)
-        self.assertEqual(self.exp.python_workspace['total_correct'],
-                         total_correct)
+        self.assertEqual(self.exp.python_workspace['total_responses'], total_responses)
+        self.assertEqual(
+            self.exp.python_workspace['total_response_time'], total_response_time
+        )
+        self.assertEqual(self.exp.python_workspace['total_correct'], total_correct)
 
     def runTest(self):
-
         """
         desc:
             Runs the response test.
@@ -64,6 +70,7 @@ class check_response(unittest.TestCase):
             self.assertState('C', 1000, 1, 4, 2000, 1)
             self.exp._responses.add(response='D', response_time=1, correct=0)
             self.assertState('D', 1, 0, 5, 2001, 1)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore
 from libopensesame import metadata
 from libqtopensesame.misc.config import cfg
@@ -21,10 +22,11 @@ from libqtopensesame.widgets.webbrowser import WebView
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc import template_info
+
 _ = translation_context('analytics', category='extension')
 
 
-HTML = '''<!DOCTYPE html>
+HTML = """<!DOCTYPE html>
 <html>
 <head>
 <!-- Google tag (gtag.js) -->
@@ -41,24 +43,31 @@ HTML = '''<!DOCTYPE html>
 </head>
 </body>DUMMY BODY</body>
 </html>
-'''
+"""
 
 
 class Analytics(BaseExtension):
     """Sends a ping to Google Analytics when OpenSesame is started."""
-    
+
     def event_startup(self):
         wv = WebView(self.main_window)
         wv.setHtml(
-            HTML.format(mode=self.main_window.mode,
-                        version=metadata.__version__),
-            QtCore.QUrl(f'http://opensesame.app.cogsci.nl/{self.main_window.mode}/{metadata.__version__}'))
+            HTML.format(mode=self.main_window.mode, version=metadata.__version__),
+            QtCore.QUrl(
+                f'http://opensesame.app.cogsci.nl/{self.main_window.mode}/{metadata.__version__}'
+            ),
+        )
         wv.hide()
         if not cfg.analytics_show_notification:
             return
         self.extension_manager.fire(
             'notify',
-            message=_('Anonymous usage data is collected. You can disable '
-                      'this by disabling the <i>analytics</i> extension.'),
-            category='info', timeout=10000, buttontext=_('Got it!'))
+            message=_(
+                'Anonymous usage data is collected. You can disable '
+                'this by disabling the <i>analytics</i> extension.'
+            ),
+            category='info',
+            timeout=10000,
+            buttontext=_('Got it!'),
+        )
         cfg.analytics_show_notification = False

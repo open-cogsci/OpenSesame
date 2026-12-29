@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.widgets._image import ImageWidget
 
 
 class ImageButton(ImageWidget):
-
     """The image_button widget is a clickable image.
 
     __Example (OpenSesame
@@ -44,8 +44,10 @@ class ImageButton(ImageWidget):
 
     [TOC]
     """
-    def __init__(self, form, path=None, adjust=True, frame=False, image_id=None,
-                 var=None):
+
+    def __init__(
+        self, form, path=None, adjust=True, frame=False, image_id=None, var=None
+    ):
         """Constructor to create a new `ImageButton` object. You do not
         generally call this constructor directly, but use the
         `ImageButton()`

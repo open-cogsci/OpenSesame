@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from dataclasses import dataclass, field
 
 
@@ -37,8 +38,12 @@ class ChangeSet:
     @property
     def size(self):
         """The approximate memory usage of this entry in bytes."""
-        return len(self.before) + len(self.after) + len(self.label) + \
-            len(self.coalesce_key)
+        return (
+            len(self.before)
+            + len(self.after)
+            + len(self.label)
+            + len(self.coalesce_key)
+        )
 
 
 class UndoStack:
@@ -139,8 +144,11 @@ class UndoStack:
         if before == after:
             # Nothing changed, so there is nothing to undo.
             return False
-        coalesce = bool(coalesce_key) and self.can_undo() and \
-            self._entries[self._index].coalesce_key == coalesce_key
+        coalesce = (
+            bool(coalesce_key)
+            and self.can_undo()
+            and self._entries[self._index].coalesce_key == coalesce_key
+        )
         if coalesce:
             entry = self._entries[self._index]
             if entry.after == after:
@@ -149,17 +157,16 @@ class UndoStack:
                 before=entry.before,
                 after=after,
                 label=label or entry.label,
-                coalesce_key=coalesce_key
+                coalesce_key=coalesce_key,
             )
             return True
         # Any new entry invalidates the redo branch.
-        del self._entries[self._index + 1:]
-        self._entries.append(ChangeSet(
-            before=before,
-            after=after,
-            label=label,
-            coalesce_key=coalesce_key
-        ))
+        del self._entries[self._index + 1 :]
+        self._entries.append(
+            ChangeSet(
+                before=before, after=after, label=label, coalesce_key=coalesce_key
+            )
+        )
         self._index = len(self._entries) - 1
         self._trim()
         return False

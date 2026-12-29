@@ -14,12 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtGui, QtWidgets
 
 
 class PluginAction(QtWidgets.QAction):
-
     """Menu action for a plugin"""
+
     def __init__(self, main_window, menu, plugin):
         """
         Constructor
@@ -31,9 +32,10 @@ class PluginAction(QtWidgets.QAction):
         """
         self.main_window = main_window
         icon = QtGui.QIcon(
-            self.main_window.experiment.plugin_manager[plugin].icon_large)
+            self.main_window.experiment.plugin_manager[plugin].icon_large
+        )
         self.plugin = plugin
-        QtWidgets.QAction.__init__(self, icon, "Add %s" % plugin, menu)
+        QtWidgets.QAction.__init__(self, icon, 'Add %s' % plugin, menu)
         self.triggered.connect(self.add_plugin)
 
     def add_plugin(self, dummy=None):

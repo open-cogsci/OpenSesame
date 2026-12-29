@@ -14,19 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._ellipse.ellipse import Ellipse
 from openexp._canvas._element.xpyriment import XpyrimentElement
 from expyriment.stimuli import Ellipse as ExpyrimentEllipse
 
 
 class Xpyriment(XpyrimentElement, Ellipse):
-
     def prepare(self):
 
         self._stim = ExpyrimentEllipse(
-            radii=(self.w//2, self.h//2),
-            position=self.to_xy(self.x+self.w//2, self.y+self.h//2),
+            radii=(self.w // 2, self.h // 2),
+            position=self.to_xy(self.x + self.w // 2, self.y + self.h // 2),
             colour=self.color.backend_color,
-            line_width=0 if self.fill else self.penwidth
+            line_width=0 if self.fill else self.penwidth,
         )
         self._stim.preload()

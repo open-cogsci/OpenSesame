@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from pygame.locals import *
 from openexp._mouse.mouse import Mouse
 from openexp._mouse.legacy import Legacy
@@ -23,10 +24,10 @@ from openexp._coordinates.xpyriment import Xpyriment as XpyrimentCoordinates
 
 
 class Xpyriment(XpyrimentCoordinates, Legacy):
-
     """This is a mouse backend built on top of PyGame, adapted for Expyriment.
     For function specifications and docstrings, see `openexp._mouse.mouse`.
     """
+
     settings = {}
 
     def __init__(self, experiment, **resp_args):

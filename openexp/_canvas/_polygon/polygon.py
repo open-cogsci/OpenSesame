@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._element.element import Element
 
 
 class Polygon(Element):
-
     def __init__(self, canvas, vertices, **properties):
 
         properties = properties.copy()
@@ -33,7 +33,7 @@ class Polygon(Element):
         right = max(x for x, y in self.vertices)
         top = min(y for x, y in self.vertices)
         bottom = max(y for x, y in self.vertices)
-        return left, top, right-left, bottom-top
+        return left, top, right - left, bottom - top
 
     def __contains__(self, xy):
 

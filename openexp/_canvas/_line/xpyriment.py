@@ -14,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._line.line import Line
 from openexp._canvas._element.xpyriment import XpyrimentElement
 from expyriment.stimuli import Line as ExpyrimentLine
 
 
 class Xpyriment(XpyrimentElement, Line):
-
     def prepare(self):
 
         self._stim = ExpyrimentLine(
@@ -28,6 +28,6 @@ class Xpyriment(XpyrimentElement, Line):
             end_point=self.to_xy(self.ex, self.ey),
             line_width=self.penwidth,
             colour=self.color.backend_color,
-            anti_aliasing=self.ANTI_ALIAS
+            anti_aliasing=self.ANTI_ALIAS,
         )
         self._stim.preload()

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp.canvas import Canvas
 from ..form_base.form_base import FormBase
 
@@ -44,8 +45,7 @@ widget 1 3 1 1 button text={decline_text}
 
 
 class FormConsent(FormBase):
-
-    reference_doc = '''# Reference for form_consent (unindented item body, without `define`).
+    reference_doc = """# Reference for form_consent (unindented item body, without `define`).
 # Repeats until the consent checkbox is checked and the accept button is clicked.
 set description "A simple consent form"
 set form_title "Consent form"
@@ -68,7 +68,7 @@ widget 1 3 1 1 button text="{decline_text}"
 # Acceptance requires checkbox_status == checkbox_text and accept_status == yes.
 # The form inherits the grid, spacing, margins, theme, and timeout settings of
 # form_base; a timeout alone does not bypass the consent loop.
-'''
+"""
 
     initial_view = 'controls'
     # Included in the system diagnostics. A timeout alone is not enough: the
@@ -90,9 +90,10 @@ widget 1 3 1 1 button text="{decline_text}"
     def run(self):
         while True:
             super().run()
-            if self.var.get('checkbox_status') == \
-                    self.var.get('checkbox_text') and \
-                    self.var.get('accept_status') == 'yes':
+            if (
+                self.var.get('checkbox_status') == self.var.get('checkbox_text')
+                and self.var.get('accept_status') == 'yes'
+            ):
                 break
             c = Canvas(self.experiment)
             c.text(self.var.get('decline_message'))

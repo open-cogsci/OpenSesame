@@ -14,10 +14,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._circle.circle import Circle
 from openexp._canvas._ellipse.psycho import Psycho as PsychoEllipse
 
 
 class Psycho(PsychoEllipse, Circle):
-
     pass

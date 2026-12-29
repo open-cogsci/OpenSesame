@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from collections import OrderedDict
 from libopensesame.oslogging import oslogger
@@ -21,18 +22,20 @@ from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.widgets.toolbar_items_label import ToolbarItemsLabel
 from libqtopensesame.widgets.toolbar_items_item import ToolbarItemsItem
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('toolbar_items', category='core')
 
 
 class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
     """The item toolbar, which allows you to insert items into the experiment
     through drag and drop.
-    
+
     Parameters
     ----------
     parent : QWidget
         The parent.
     """
+
     def __init__(self, parent):
         super().__init__(parent)
         self.setup(parent)
@@ -87,10 +90,10 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
         # During startup, build() can be called before the extension manager
         # exists. The startup event triggers a complete filtered rebuild.
         available = self.experiment.items.available_item_types(
-            check_supported=hasattr(self.main_window, 'extension_manager'))
+            check_supported=hasattr(self.main_window, 'extension_manager')
+        )
         # Add the core items
-        core_items = [item for item in self.experiment.core_items
-                      if item in available]
+        core_items = [item for item in self.experiment.core_items if item in available]
         self.add_content([ToolbarItemsItem(self, item) for item in core_items])
         # Create a dictionary of plugins by category. We also maintain a list
         # to preserve the order of the categories.
@@ -119,15 +122,20 @@ class ToolbarItems(BaseSubcomponent, QtWidgets.QToolBar):
         """Collapses the item toolbar if is was expanded."""
         if self._expand_button.isChecked():
             self._expand_button.click()
-            
+
     def _refresh_enabled(self):
         # Availability can change with the experiment, so rebuild rather than
         # only changing the enabled state of the existing buttons.
         self.build()
 
-    def event_change_experiment(self): self._refresh_enabled()
-    def event_open_experiment(self, path): self._refresh_enabled()
-    def event_startup(self): self._refresh_enabled()
+    def event_change_experiment(self):
+        self._refresh_enabled()
+
+    def event_open_experiment(self, path):
+        self._refresh_enabled()
+
+    def event_startup(self):
+        self._refresh_enabled()
 
 
 # Alias for backwards compatibility

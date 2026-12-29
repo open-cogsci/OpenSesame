@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._noise_patch.noise_patch import NoisePatch
 from openexp._canvas._element.psycho import RotatingElement, PsychoElement
 from psychopy import visual
@@ -21,16 +22,15 @@ import numpy as np
 
 
 class Psycho(RotatingElement, PsychoElement, NoisePatch):
-
     def prepare(self):
 
         env, size = self._mask(self.env, self.size, self.stdev)
-        tex = 2*(np.random.random([size, size])-0.5)
+        tex = 2 * (np.random.random([size, size]) - 0.5)
         self._stim = visual.GratingStim(
             win=self.win,
             pos=self.to_xy(self.x, self.y),
             tex=tex,
             mask=env,
             size=size,
-            color=self.col1.backend_color
+            color=self.col1.backend_color,
         )

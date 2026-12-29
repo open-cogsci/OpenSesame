@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from openexp._canvas._image.image import Image
 from openexp._canvas._element.xpyriment import XpyrimentElement
@@ -21,7 +22,6 @@ from expyriment.stimuli import Picture
 
 
 class Xpyriment(XpyrimentElement, Image):
-
     def prepare(self):
 
         self._stim = Picture(filename=safe_decode(self.fname))
@@ -29,8 +29,8 @@ class Xpyriment(XpyrimentElement, Image):
             w1, h1 = self._stim.surface_size
             self._stim.rotate(-self.rotation)
             w2, h2 = self._stim.surface_size
-            dx = (w2-w1)/2
-            dy = (h2-h1)/2
+            dx = (w2 - w1) / 2
+            dy = (h2 - h1) / 2
         else:
             dx = dy = 0
         if self.scale is not None:
@@ -40,7 +40,7 @@ class Xpyriment(XpyrimentElement, Image):
         x, y = self.to_xy(self.x, self.y)
         if not self.center:
             w, h = self._stim.surface_size
-            x += w//2-dx
-            y -= h//2-dy
+            x += w // 2 - dx
+            y -= h // 2 - dy
         self._stim.reposition((x, y))
         self._stim.preload()

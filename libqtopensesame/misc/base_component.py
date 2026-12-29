@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_open
 import os
 from qtpy import QtCore, QtWidgets, uic
@@ -22,8 +23,8 @@ from libopensesame.oslogging import oslogger
 
 
 class BaseComponent:
-
     """A base class for all components, notably dialogs and widgets."""
+
     enc = 'utf-8'
 
     def setup(self, main_window, ui=None):
@@ -87,6 +88,7 @@ class BaseComponent:
             The main window.
         """
         from libqtopensesame.qtopensesame import QtOpenSesame
+
         while not isinstance(main_window, QtOpenSesame):
             if hasattr(main_window, 'main_window'):
                 _parent = main_window.main_window
