@@ -56,6 +56,10 @@ test = [
 # gevent and tables block PsychoPy on some Python versions, and are not
 # necessary. pygame-ce is used as a drop-in replacement for pygame.
 exclude-dependencies = ["pygame", "gevent", "tables"]
+# The test group includes the display backend dependencies (pygame-ce,
+# psychopy, expyriment), which are required to run experiments and the
+# item diagnostics, not only the test suite.
+default-groups = ["test"]
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14"]
