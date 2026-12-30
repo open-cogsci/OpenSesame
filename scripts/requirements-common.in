@@ -32,6 +32,7 @@ opensesame-plugin-psychopy
 opensesame-plugin-media_player_mpy
 
 # Third-party plugins and extensions
-opensesame-plugin-titta-eyetracking ; python_version == "3.10"
+opensesame-plugin-titta-eyetracking
 opensesame-plugin-eyelink
 opensesame-plugin-parallel-port-trigger
+opensesame-plugin-audio-direct

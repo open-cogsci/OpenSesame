@@ -78,6 +78,11 @@ install() {
         opensesame-extension-osweb \
         opensesame-plugin-psychopy \
         opensesame-plugin-media_player_mpy \
+        opensesame-plugin-psychopy \
+        opensesame-plugin-titta-eyetracking \
+        opensesame-plugin-eyelink \
+        opensesame-plugin-audio-direct \
+        opensesame-plugin-parallel-port-trigger \
         pygame-ce \
         expyriment \
         psychopy \

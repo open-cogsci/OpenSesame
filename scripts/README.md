@@ -16,7 +16,7 @@ Shared files:
 
 ```txt
 scripts/excludes.txt                   # packages intentionally not bundled
-scripts/versions.env                   # exact Python and uv versions
+scripts/versions.env                   # exact Python, uv, and macOS target versions
 scripts/compile-lockfiles.sh           # regenerate all lockfiles
 scripts/update-versions.sh             # selective version updates
 ```
@@ -45,8 +45,9 @@ opensesame_<version>-py<tag>-<platform>-<arch>-1.<ext>
 
 The Python payload, uv, runners, and GitHub Actions are pinned exactly:
 
-- `scripts/versions.env` pins the uv version and the exact CPython maintenance
-  releases used for the Python 3.10 and 3.14 builds.
+- `scripts/versions.env` pins the uv version, the exact CPython maintenance
+  releases used for the Python 3.10 and 3.14 builds, and the macOS deployment
+  target used by uv (currently 15.0, matching the app bundle's minimum).
 - `.github/workflows/build.yaml` pins exact runner labels (currently
   `windows-2025`, `macos-26-intel`, and `macos-26`, rather than floating
   `*-latest` labels) and pins GitHub Actions by commit SHA.

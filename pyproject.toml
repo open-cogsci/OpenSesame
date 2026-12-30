@@ -1,6 +1,6 @@
 [project]
 name = "opensesame-core"
-version = "5.0.0a2"
+version = "5.0.0a3"
 description = "A graphical experiment builder for the social sciences"
 authors = [
     {name = "Sebastiaan Mathôt", email = "s.mathot@cogsci.nl"},
@@ -50,6 +50,11 @@ test = [
     "opensesame-extension-osweb",
     "opensesame-plugin-psychopy",
     "opensesame-extension-updater",
+    # Third party plugins
+    "opensesame-plugin-titta-eyetracking",
+    "opensesame-plugin-eyelink",
+    "opensesame-plugin-parallel-port-trigger",
+    "opensesame-plugin-audio-direct"
 ]
 
 [tool.uv]

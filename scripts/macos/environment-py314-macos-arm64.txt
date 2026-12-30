@@ -88,6 +88,10 @@ h11==0.16.0
     #   httpcore
     #   httpcore2
     #   uvicorn
+h5py==3.16.0
+    # via
+    #   opensesame-plugin-titta-eyetracking
+    #   titta
 httpcore==1.0.9
     # via httpx
 httpcore2==2.18.2
@@ -200,6 +204,7 @@ numpy==2.5.5
     #   contourpy
     #   datamatrix
     #   expyriment
+    #   h5py
     #   imageio
     #   matplotlib
     #   mediadecoder
@@ -215,6 +220,8 @@ numpy==2.5.5
     #   questplus
     #   scipy
     #   soundfile
+    #   titta
+    #   tittapy
     #   xarray
 opencv-python==5.1.0.95
     # via psychopy
@@ -230,6 +237,8 @@ opensesame-extension-updater==0.3.1
     # via -r scripts/macos/../requirements-common.in
 opensesame-eyelink-coregraphics==2.2.592.0
     # via opensesame-plugin-eyelink
+opensesame-plugin-audio-direct==1.0.0
+    # via -r scripts/macos/../requirements-common.in
 opensesame-plugin-eyelink==2.2.592.0
     # via -r scripts/macos/../requirements-common.in
 opensesame-plugin-media-player-mpy==0.2.3
@@ -237,6 +246,8 @@ opensesame-plugin-media-player-mpy==0.2.3
 opensesame-plugin-parallel-port-trigger==5.1.3
     # via -r scripts/macos/../requirements-common.in
 opensesame-plugin-psychopy==0.8.1
+    # via -r scripts/macos/../requirements-common.in
+opensesame-plugin-titta-eyetracking==7.1.5
     # via -r scripts/macos/../requirements-common.in
 opentelemetry-api==1.46.2
     # via
@@ -259,7 +270,9 @@ packaging==26.4
     #   xarray
 pandas==3.1.2
     # via
+    #   opensesame-plugin-titta-eyetracking
     #   psychopy
+    #   titta
     #   xarray
 parso==0.8.8
     # via jedi
@@ -273,6 +286,7 @@ pillow==13.0.0
     #   imageio
     #   matplotlib
     #   opensesame-core
+    #   opensesame-plugin-titta-eyetracking
     #   psychopy
 pip==26.3.1
     # via
@@ -499,7 +513,7 @@ pyopengl==3.1.10
     # via expyriment
 pyparsing==3.3.4
     # via matplotlib
-pyqt-code-editor==2.0.0
+pyqt-code-editor==2.1.0
     # via
     #   -r scripts/macos/../requirements-common.in
     #   opensesame-core
@@ -617,6 +631,7 @@ six==1.17.0
     # via astunparse
 sounddevice==0.5.6
     # via
+    #   opensesame-plugin-audio-direct
     #   psychopy
     #   psychopy-sounddevice
 soundfile==0.14.0
@@ -638,6 +653,10 @@ starlette==1.11.2
     #   fastapi
     #   mcp
     #   sse-starlette
+titta==2.2.2
+    # via opensesame-plugin-titta-eyetracking
+tittapy==2.1.0
+    # via titta
 tomlkit==0.15.3
     # via datamatrix
 tornado==6.6.2
@@ -657,6 +676,8 @@ traitlets==5.16.1
     #   matplotlib-inline
     #   qtconsole
 tree-sitter==0.27.0
+    # via pyqt-code-editor
+tree-sitter-bash==0.25.1
     # via pyqt-code-editor
 tree-sitter-html==0.23.2
     # via pyqt-code-editor
@@ -716,6 +737,8 @@ webcolors==25.10.0
     # via
     #   -r scripts/macos/../requirements-common.in
     #   opensesame-core
+websocket-client==1.9.2
+    # via titta
 websockets==17.4
     # via
     #   opensesame-extension-sigmund
