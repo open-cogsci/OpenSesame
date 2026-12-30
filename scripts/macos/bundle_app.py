@@ -17,10 +17,10 @@ import dmgbuild
 
 # Improved logging setup
 logging.basicConfig(
-    format='%(asctime)s - %(levelname)s - %(message)s',
-    level=logging.INFO
+    format='%(asctime)s - %(levelname)s - %(message)s', level=logging.INFO
 )
 logger = logging.getLogger(__name__)
+
 
 class MacAppBuilder:
     """Class to encapsulate Mac app building functionality"""
@@ -44,27 +44,38 @@ class MacAppBuilder:
             # Use a safer approach to load config
             self.config_globals = {}
             with open(self.config_file_path, 'r', encoding=encoding) as fp:
-                exec(compile(fp.read(), self.config_file_path, 'exec'), self.config_globals)
+                exec(
+                    compile(fp.read(), self.config_file_path, 'exec'),
+                    self.config_globals,
+                )
             config_globals = self.config_globals
 
             # Extract configuration variables
-            self.config = {k: v for k, v in config_globals.items()
-                          if not k.startswith('__')}
+            self.config = {
+                k: v for k, v in config_globals.items() if not k.startswith('__')
+            }
 
         except IOError as e:
-            logger.error(f"Could not read app config file: {e}")
+            logger.error(f'Could not read app config file: {e}')
             sys.exit(1)
 
     def validate_config(self):
         """Validate required configuration variables"""
         required_vars = [
-            'APP_NAME', 'OUTPUT_FOLDER', 'VERSION',
-            'AUTHOR', 'ENV_PATH', 'ENTRY_SCRIPT', 'IDENTIFIER'
+            'APP_NAME',
+            'OUTPUT_FOLDER',
+            'VERSION',
+            'AUTHOR',
+            'ENV_PATH',
+            'ENTRY_SCRIPT',
+            'IDENTIFIER',
         ]
 
         missing = [var for var in required_vars if var not in self.config]
         if missing:
-            logger.error(f"Missing required configuration variables: {', '.join(missing)}")
+            logger.error(
+                f'Missing required configuration variables: {", ".join(missing)}'
+            )
             sys.exit(1)
 
         # Expand paths
@@ -73,12 +84,13 @@ class MacAppBuilder:
 
         # Validate environment exists
         if not os.path.exists(self.config['ENV_PATH']):
-            logger.error(f"Environment not found at: {self.config['ENV_PATH']}")
+            logger.error(f'Environment not found at: {self.config["ENV_PATH"]}')
             sys.exit(1)
 
         # Set up derived paths
-        self.app_file = os.path.join(self.config['OUTPUT_FOLDER'],
-                                    self.config['APP_NAME'] + '.app')
+        self.app_file = os.path.join(
+            self.config['OUTPUT_FOLDER'], self.config['APP_NAME'] + '.app'
+        )
         self.macos_dir = os.path.join(self.app_file, 'Contents/MacOS')
         self.resource_dir = os.path.join(self.app_file, 'Contents/Resources')
         self.app_script = os.path.join(self.macos_dir, self.config['APP_NAME'])
@@ -90,12 +102,12 @@ class MacAppBuilder:
         """Main method to create the app bundle"""
         if os.path.exists(self.app_file):
             if not clear:
-                logger.info("Skipping app creation")
+                logger.info('Skipping app creation')
                 return False
-            logger.info("Removing previous app")
+            logger.info('Removing previous app')
             shutil.rmtree(self.app_file)
 
-        logger.info("Creating app bundle...")
+        logger.info('Creating app bundle...')
         start_time = time.time()
 
         try:
@@ -110,26 +122,26 @@ class MacAppBuilder:
             self.cleanup_bundle()
             self.code_sign()
         except Exception:
-            logger.exception("App creation failed")
+            logger.exception('App creation failed')
             if os.path.exists(self.app_file):
                 shutil.rmtree(self.app_file)
             raise
 
         elapsed = time.time() - start_time
-        logger.info(f"App creation completed in {elapsed:.1f} seconds")
+        logger.info(f'App creation completed in {elapsed:.1f} seconds')
         return True
 
     def create_app_structure(self):
         """Create the basic app bundle structure"""
-        logger.info("Creating app structure")
+        logger.info('Creating app structure')
         os.makedirs(self.macos_dir, exist_ok=True)
         os.makedirs(self.resource_dir, exist_ok=True)
 
     def create_launcher_script(self):
         """Create improved launcher script"""
-        logger.info("Creating launcher script")
+        logger.info('Creating launcher script')
 
-        launcher_content = '''#!/usr/bin/env bash
+        launcher_content = """#!/usr/bin/env bash
 # Get the directory of this script
 DIR="$( cd "$( dirname "${{BASH_SOURCE[0]}}" )" && pwd )"
 CONTENTS_DIR="$(dirname "$DIR")"
@@ -143,7 +155,7 @@ export PYTHONDONTWRITEBYTECODE=1
 
 # Launch the application
 exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
-'''.format(entry_script=self.config['ENTRY_SCRIPT'])
+""".format(entry_script=self.config['ENTRY_SCRIPT'])
 
         with open(self.app_script, 'w') as f:
             f.write(launcher_content)
@@ -153,7 +165,7 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
 
     def copy_env(self):
         """Copy environment with progress indication"""
-        logger.info("Copying environment (this may take a while)...")
+        logger.info('Copying environment (this may take a while)...')
 
         # If specific folders are defined, copy only those
         if 'FOLDERS' in self.config:
@@ -164,12 +176,16 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
                     shutil.copytree(src, dst, symlinks=True)
         else:
             # Copy entire environment
-            shutil.copytree(self.config['ENV_PATH'], self.resource_dir,
-                            symlinks=True, dirs_exist_ok=True)
+            shutil.copytree(
+                self.config['ENV_PATH'],
+                self.resource_dir,
+                symlinks=True,
+                dirs_exist_ok=True,
+            )
 
     def cleanup_bundle(self):
         """Remove unnecessary files from bundle"""
-        logger.info("Cleaning up bundle...")
+        logger.info('Cleaning up bundle...')
 
         # Default exclusions
         default_exclusions = [
@@ -190,9 +206,9 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
                         shutil.rmtree(path)
                     else:
                         path.unlink()
-                    logger.debug(f"Removed: {path}")
+                    logger.debug(f'Removed: {path}')
                 except Exception as e:
-                    logger.warning(f"Could not remove {path}: {e}")
+                    logger.warning(f'Could not remove {path}: {e}')
 
     def fix_paths(self):
         """Make console scripts relocatable inside the app bundle.
@@ -201,7 +217,7 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
         machine's environment. Replace those shebangs with the same shell/Python
         polyglot trampoline used by uv's relocatable virtual environments.
         """
-        logger.info("Making console-script shebangs relocatable")
+        logger.info('Making console-script shebangs relocatable')
         trampoline = b"""#!/bin/sh
 '''exec' "$(dirname -- "$(realpath -- "$0")")"/'python' "$0" "$@"
 ' '''
@@ -222,7 +238,7 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
             with open(path, 'wb') as fp:
                 fp.write(trampoline + script_body)
             rewritten += 1
-        logger.info(f"Rewrote {rewritten} console-script shebangs")
+        logger.info(f'Rewrote {rewritten} console-script shebangs')
 
     def copy_icon(self):
         """Copy icon file if specified"""
@@ -231,16 +247,16 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
 
         icon_path = os.path.expanduser(self.config['ICON_PATH'])
         if not os.path.exists(icon_path):
-            logger.warning(f"Icon file not found: {icon_path}")
+            logger.warning(f'Icon file not found: {icon_path}')
             return
 
-        logger.info("Copying icon file")
+        logger.info('Copying icon file')
         icon_filename = os.path.basename(icon_path)
         shutil.copy(icon_path, os.path.join(self.resource_dir, icon_filename))
 
     def create_plist(self):
         """Create Info.plist with improved structure"""
-        logger.info("Creating Info.plist")
+        logger.info('Creating Info.plist')
 
         info_plist = {
             'CFBundleDevelopmentRegion': 'en',
@@ -281,13 +297,14 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
         if not self.config.get('CODE_SIGN', False):
             return
 
-        logger.info("Code signing app...")
+        logger.info('Code signing app...')
         identity = self.config.get('SIGNING_IDENTITY', '-')  # '-' for ad-hoc signing
 
-        subprocess.run([
-            'codesign', '--force', '--deep', '--sign', identity, self.app_file
-        ], check=True)
-        logger.info("Code signing successful")
+        subprocess.run(
+            ['codesign', '--force', '--deep', '--sign', identity, self.app_file],
+            check=True,
+        )
+        logger.info('Code signing successful')
 
     def create_dmg(self, clear=True):
         """Create DMG with improved error handling"""
@@ -297,7 +314,7 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
         if clear and os.path.exists(dmg_path):
             os.remove(dmg_path)
 
-        logger.info("Creating DMG...")
+        logger.info('Creating DMG...')
 
         # Calculate size
         app_size_bytes = sum(f.stat().st_size for f in Path(self.app_file).rglob('*'))
@@ -313,14 +330,20 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
         }
 
         # Add optional DMG configuration
-        for key in ['badge_icon', 'background', 'icon_size', 'icon_locations', 'window_rect']:
+        for key in [
+            'badge_icon',
+            'background',
+            'icon_size',
+            'icon_locations',
+            'window_rect',
+        ]:
             config_key = 'DMG_' + key.upper()
             if config_key in self.config:
                 dmg_config[key] = self.config[config_key]
 
         # Create temporary settings file
         with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False) as f:
-            f.write("# -*- coding: utf-8 -*-\n")
+            f.write('# -*- coding: utf-8 -*-\n')
             for key, value in dmg_config.items():
                 if isinstance(value, str):
                     f.write(f'{key} = "{value}"\n')
@@ -329,9 +352,10 @@ exec "$RESOURCES_DIR/bin/python" "$RESOURCES_DIR/bin/{entry_script}" "$@"
             temp_settings = f.name
 
         try:
-            dmgbuild.build_dmg(dmg_path, self.config['APP_NAME'],
-                             settings_file=temp_settings)
-            logger.info(f"DMG created: {dmg_path}")
+            dmgbuild.build_dmg(
+                dmg_path, self.config['APP_NAME'], settings_file=temp_settings
+            )
+            logger.info(f'DMG created: {dmg_path}')
         finally:
             os.unlink(temp_settings)
 
@@ -342,14 +366,20 @@ def main():
         description='Build macOS app bundles from environments'
     )
     parser.add_argument('config', help='Path to settings.py configuration file')
-    parser.add_argument('--clear', action='store_true',
-                        help='Clear current source folder and DMG if they exists')
-    parser.add_argument('--build', action='store_true',
-                        help='Builds the source folder for the dmg')
-    parser.add_argument('--dmg', action='store_true',
-                       help='Also create a DMG disk image')
-    parser.add_argument('--verbose', '-v', action='store_true',
-                       help='Enable verbose logging')
+    parser.add_argument(
+        '--clear',
+        action='store_true',
+        help='Clear current source folder and DMG if they exists',
+    )
+    parser.add_argument(
+        '--build', action='store_true', help='Builds the source folder for the dmg'
+    )
+    parser.add_argument(
+        '--dmg', action='store_true', help='Also create a DMG disk image'
+    )
+    parser.add_argument(
+        '--verbose', '-v', action='store_true', help='Enable verbose logging'
+    )
 
     args = parser.parse_args()
 
@@ -361,12 +391,13 @@ def main():
 
     if args.build:
         if builder.create_app(args.clear):
-            logger.info("App bundle created successfully!")
+            logger.info('App bundle created successfully!')
 
     if args.dmg:
         builder.create_dmg(args.clear)
 
-    logger.info("Done!")
+    logger.info('Done!')
 
-if __name__ == "__main__":
+
+if __name__ == '__main__':
     main()

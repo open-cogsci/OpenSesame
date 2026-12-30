@@ -14,16 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import functools
-from qtpy.QtWidgets import (QCheckBox,
-                            QSpinBox,
-                            QDoubleSpinBox,
-                            QKeySequenceEdit,
-                            QLineEdit,
-                            QComboBox,
-                            QFontComboBox,
-                            QPlainTextEdit)
+from qtpy.QtWidgets import (
+    QCheckBox,
+    QSpinBox,
+    QDoubleSpinBox,
+    QKeySequenceEdit,
+    QLineEdit,
+    QComboBox,
+    QFontComboBox,
+    QPlainTextEdit,
+)
 from qtpy.QtGui import QKeySequence, QFont
 from libopensesame.oslogging import oslogger
 from libqtopensesame.widgets.base_widget import BaseWidget
@@ -31,7 +34,6 @@ from libqtopensesame.misc.config import cfg
 
 
 class BasePreferencesWidget(BaseWidget):
-
     def __init__(self, main_window, ui):
         """Constructor.
 
@@ -85,18 +87,16 @@ class BasePreferencesWidget(BaseWidget):
                 cfg[setting] = value
                 self._its_me = True
                 self.extension_manager.fire(
-                    'setting_changed',
-                    setting=setting,
-                    value=value
+                    'setting_changed', setting=setting, value=value
                 )
                 self._its_me = False
+
             # The setting needs to be bound to the function because it is not
             # passed by the signal
             change_setting = functools.partial(change_setting, setting)
             # For QPlainTextEdit widgets, the widget itself also needs to be
             # bound, because the signal doesn't pass the widget
-            change_plaintext_setting = functools.partial(change_setting,
-                                                         widget)
+            change_plaintext_setting = functools.partial(change_setting, widget)
 
             try:
                 if isinstance(widget, QCheckBox):
@@ -105,7 +105,8 @@ class BasePreferencesWidget(BaseWidget):
                 elif isinstance(widget, QLineEdit):
                     widget.setText(safe_decode(cfg[setting]))
                     widget.editingFinished.connect(
-                        functools.partial(change_setting, widget))
+                        functools.partial(change_setting, widget)
+                    )
                 elif isinstance(widget, (QSpinBox, QDoubleSpinBox)):
                     widget.setValue(cfg[setting])
                     widget.valueChanged.connect(change_setting)
@@ -122,11 +123,11 @@ class BasePreferencesWidget(BaseWidget):
                     widget.setPlainText(cfg[setting])
                     widget.textChanged.connect(change_plaintext_setting)
                 else:
-                    oslogger.warning(
-                        'invalid QWidget with name {}'.format(name))
+                    oslogger.warning('invalid QWidget with name {}'.format(name))
             except TypeError:
                 oslogger.warning(
-                    'invalid value {} for {}'.format(cfg[setting], setting))
+                    'invalid value {} for {}'.format(cfg[setting], setting)
+                )
 
     def event_setting_changed(self, setting, value):
         """Update the controls if settings have been changed by someone else.
@@ -164,5 +165,5 @@ class BasePreferencesWidget(BaseWidget):
                 oslogger.warn('invalid QWidget with name {}'.format(name))
         except TypeError:
             oslogger.warning('invalid value {} for {}', format(value, setting))
-                
+
         self._its_me = False

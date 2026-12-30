@@ -14,19 +14,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from pathlib import Path
 
 
 class Resources:
     """A central object where resources (package data) can be stored."""
-    
+
     def __init__(self):
         self._folders = [Path(__file__).parent / 'resources']
         self._resources = {}
-    
+
     def add_resource_folder(self, path):
         self._folders.append(Path(path))
-    
+
     def __getitem__(self, key):
         key = key
         if key in self._resources:
@@ -35,13 +36,13 @@ class Resources:
             if (folder / key).exists():
                 return str(folder / key)
         raise FileNotFoundError(f'failed to find resource {key}')
-        
+
     def get(self, key, default=None):
         try:
             return self[key]
         except FileNotFoundError:
             return default
-        
+
     def __setitem__(self, key, path):
         self._resources[key] = path
 

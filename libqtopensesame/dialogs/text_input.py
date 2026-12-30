@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.dialogs.base_dialog import BaseDialog
 
 
 class TextInput(BaseDialog):
-
     """A simple text-input dialog."""
+
     def __init__(self, main_window, msg=None, content='', validator=None):
         """Constructor.
 

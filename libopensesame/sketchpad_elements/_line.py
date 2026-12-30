@@ -14,12 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Line(BaseElement):
-
     """A line element for the sketchpad."""
+
     def __init__(self, sketchpad, string):
         """Constructor.
 
@@ -43,10 +44,14 @@ class Line(BaseElement):
     def draw(self):
         """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.line(properties['x1'], properties['y1'],
-                                properties['x2'], properties['y2'],
-                                color=properties['color'],
-                                penwidth=properties['penwidth'])
+        return self.canvas.line(
+            properties['x1'],
+            properties['y1'],
+            properties['x2'],
+            properties['y2'],
+            color=properties['color'],
+            penwidth=properties['penwidth'],
+        )
 
 
 # Alias for backwards compatibility

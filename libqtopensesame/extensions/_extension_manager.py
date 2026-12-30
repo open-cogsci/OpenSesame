@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets
 import traceback
 import opensesame_extensions
@@ -22,6 +23,7 @@ from libopensesame.oslogging import oslogger
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc.config import cfg
+
 _ = translation_context('extension_manager', category='core')
 
 
@@ -29,6 +31,7 @@ def suspend_events(fnc):
     """A decorator that causes all the extension manager to be suspended while
     the function is executed.
     """
+
     def inner(self, *args, **kwdict):
 
         self.extension_manager.suspend()
@@ -40,10 +43,10 @@ def suspend_events(fnc):
 
 
 class ExtensionManager(BaseSubcomponent):
-
     """Initializes GUI extensions, and distributes signals (fires) to the
     relevant extensions.
     """
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -61,9 +64,13 @@ class ExtensionManager(BaseSubcomponent):
         self._suspended = False
         self._suspended_until = None
         self._suspend_depth = 0
-        def extension_filter(ext_name): return False
+
+        def extension_filter(ext_name):
+            return False
+
         for ulext in self.unloaded_extension_manager.filter(
-                modes=self.main_window.mode):
+            modes=self.main_window.mode
+        ):
             # Ignoring disabled extensions
             cfg_key = f'plugin_enabled_{ulext.name}'
             if cfg_key in cfg and not cfg[cfg_key]:
@@ -92,8 +99,7 @@ class ExtensionManager(BaseSubcomponent):
             self.events[event].append(ext)
         for provide in ext.supported_provides():
             if provide in self.provides:
-                oslogger.warning(
-                    f'multiple extensions provide {provide}')
+                oslogger.warning(f'multiple extensions provide {provide}')
                 continue
             self.provides[provide] = ext
 
@@ -133,7 +139,7 @@ class ExtensionManager(BaseSubcomponent):
         **kwdict : dict
             A dictionary with keywords that are applicable to a particular
             event.
-            
+
         Returns
         -------
         dict
@@ -157,10 +163,12 @@ class ExtensionManager(BaseSubcomponent):
                 self.notify(
                     f'Extension {ext.name()} misbehaved on event {event} '
                     f'(see debug window for stack trace)',
-                    category='warning')
+                    category='warning',
+                )
                 traceback.print_exc()
-                oslogger.error(f'Extension {ext.name()} misbehaved on event '
-                               f'{event}: {e}')
+                oslogger.error(
+                    f'Extension {ext.name()} misbehaved on event {event}: {e}'
+                )
             else:
                 if return_value is not None:
                     return_values[ext.name()] = return_value
@@ -179,10 +187,12 @@ class ExtensionManager(BaseSubcomponent):
             self.notify(
                 f'Extension {ext.name} misbehaved on providing {provide} '
                 f'(see debug window for stack trace)',
-                category='warning')
+                category='warning',
+            )
             traceback.print_exc()
-            oslogger.error(f'Extension {ext.name} misbehaved on providing '
-                           f'{provide}: {e}')
+            oslogger.error(
+                f'Extension {ext.name} misbehaved on providing {provide}: {e}'
+            )
 
     def activate(self, ext_name):
 

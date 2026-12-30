@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._keyboard.keyboard import Keyboard
 
 
 class AutoResponse(Keyboard):
-
     """A keyboard backend that emulates key presses instead of waiting for
     them. It is used for test runs of an experiment, where nobody is sitting
     behind the keyboard, and where every response item must finish on its
@@ -138,6 +138,7 @@ class AutoResponse(Keyboard):
         if timeout is None:
             return False
         return random.random() < cls.TIMEOUT_PROBABILITY
+
     def get_key(self, **resp_args):
 
         timeout = resp_args.get('timeout', self.timeout)

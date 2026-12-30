@@ -39,6 +39,7 @@ desc:
       - [...]
 ---
 """
+
 import json
 from qtpy import QtCore, QtGui
 from libopensesame.oslogging import oslogger
@@ -46,9 +47,7 @@ from libopensesame.encoding import safe_decode
 
 
 # For unknown mimetypes
-INVALID_DATA = {
-    'type': 'invalid'
-}
+INVALID_DATA = {'type': 'invalid'}
 
 
 def matches(data, types):
@@ -105,10 +104,7 @@ def receive(drop_event):
         if not url.isLocalFile():
             return INVALID_DATA
         path = str(url.toLocalFile())
-        data = {
-            'type': 'url-local',
-            'url': path
-        }
+        data = {'type': 'url-local', 'url': path}
         return data
     # Process JSON text data
     text = str(mimedata.text())
@@ -139,8 +135,9 @@ def send(drag_src, data):
     QDrag
         A drag object. The start function is called automatically.
     """
-    text = safe_decode(json.dumps(data) if isinstance(data, dict) else data,
-                       enc='utf-8')
+    text = safe_decode(
+        json.dumps(data) if isinstance(data, dict) else data, enc='utf-8'
+    )
     mimedata = QtCore.QMimeData()
     mimedata.setText(text)
     drag = QtGui.QDrag(drag_src)

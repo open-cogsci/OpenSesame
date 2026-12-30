@@ -14,10 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.dialogs.text_input import TextInput
+
 _ = translation_context('logger', category='item')
 
 
@@ -29,15 +31,14 @@ class LoggerWidget(BaseWidget):
     logger: logger
         A logger object.
     """
-    
+
     def __init__(self, logger):
         super().__init__(logger.main_window, ui='widgets.logger')
         self.logger = logger
 
     def update(self):
         self.ui.textedit_include.setPlainText('\n'.join(self.logger.logvars))
-        self.ui.textedit_exclude.setPlainText(
-            '\n'.join(self.logger.exclude_patterns))
+        self.ui.textedit_exclude.setPlainText('\n'.join(self.logger.exclude_patterns))
 
 
 # Alias for backwards compatibility

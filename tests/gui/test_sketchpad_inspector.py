@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import unittest
 
@@ -57,8 +58,7 @@ class check_schema(unittest.TestCase):
         from libqtopensesame import sketchpad_elements
 
         for cls in sketchpad_elements.elements:
-            self.assertGreater(len(cls.EDITABLE_PROPERTIES), 0,
-                               cls.__name__)
+            self.assertGreater(len(cls.EDITABLE_PROPERTIES), 0, cls.__name__)
 
     def test_schema_names_are_valid_keywords(self):
         """Every schema property must be a keyword of the element's runtime
@@ -68,29 +68,30 @@ class check_schema(unittest.TestCase):
         for cls in sketchpad_elements.elements:
             element = cls._type if hasattr(cls, '_type') else None
             # Build a default instance to inspect the accepted keywords
-            defaults = [var for var, _ in cls.__mro__[-4].__init__.__defaults__
-                        ] if False else None
+            defaults = (
+                [var for var, _ in cls.__mro__[-4].__init__.__defaults__]
+                if False
+                else None
+            )
             for prop in cls.EDITABLE_PROPERTIES:
                 self.assertIsInstance(prop.name, str)
 
     def test_widget_kind_deduction(self):
         m = self._module()
         self.assertEqual(m.Property('x', 'X', int).widget_kind(), 'int')
-        self.assertEqual(m.Property('x', 'X', float).widget_kind(),
-                         'float')
+        self.assertEqual(m.Property('x', 'X', float).widget_kind(), 'float')
         self.assertEqual(m.Property('x', 'X', bool).widget_kind(), 'bool')
         self.assertEqual(m.Property('x', 'X', str).widget_kind(), 'str')
         # An explicit widget overrides the type
         self.assertEqual(
-            m.Property('x', 'X', str, widget='color').widget_kind(),
-            'color')
+            m.Property('x', 'X', str, widget='color').widget_kind(), 'color'
+        )
 
     def test_common_schema_intersection(self):
         from libqtopensesame import sketchpad_elements
 
         m = self._module()
-        common = m.common_schema(
-            [sketchpad_elements.rect, sketchpad_elements.gabor])
+        common = m.common_schema([sketchpad_elements.rect, sketchpad_elements.gabor])
         names = set(prop.name for prop in common)
         # Both have name, show_if, x and y; w/h/penwidth are rect-only
         self.assertIn('name', names)
@@ -109,7 +110,6 @@ class check_schema(unittest.TestCase):
         generated from its requires_*() methods, so extensions keep working."""
 
         class FakeElement:
-
             @staticmethod
             def requires_color():
                 return True
@@ -146,7 +146,8 @@ class check_inspector(unittest.TestCase):
 
         self.app.processEvents()
         self.win.open_experiment(
-            Experiment(self.win, 'experiment', SCRIPT), add_to_recent=False)
+            Experiment(self.win, 'experiment', SCRIPT), add_to_recent=False
+        )
         self.app.processEvents()
         self.sp = self.win.experiment.items['sp']
         self.sp.open_tab()
@@ -157,7 +158,8 @@ class check_inspector(unittest.TestCase):
         self.editor.cancel()
         self.editor.set_tool(None)
         self.sp.from_string(
-            'set duration "0"\n' + SCRIPT.split('define sketchpad sp\n')[1])
+            'set duration "0"\n' + SCRIPT.split('define sketchpad sp\n')[1]
+        )
         self.sp.draw()
         self.app.processEvents()
         self.editor.select([])
@@ -202,21 +204,38 @@ class check_inspector(unittest.TestCase):
 
     def test_rect_fields(self):
         self._select('rect')
-        for name in ('x', 'y', 'w', 'h', 'color', 'penwidth', 'fill',
-                     'name', 'show_if'):
+        for name in (
+            'x',
+            'y',
+            'w',
+            'h',
+            'color',
+            'penwidth',
+            'fill',
+            'name',
+            'show_if',
+        ):
             self.assertIn(name, self._fields())
 
     def test_gabor_fields_are_inline(self):
         """Gabor parameters appear in the inspector, not in a dialog."""
         self._select('gabor')
-        for name in ('orient', 'freq', 'env', 'size', 'stdev', 'phase',
-                     'color1', 'color2', 'bgmode'):
+        for name in (
+            'orient',
+            'freq',
+            'env',
+            'size',
+            'stdev',
+            'phase',
+            'color1',
+            'color2',
+            'bgmode',
+        ):
             self.assertIn(name, self._fields(), name)
 
     def test_noise_fields_are_inline(self):
         self._select('noise')
-        for name in ('env', 'size', 'stdev', 'color1', 'color2',
-                     'bgmode'):
+        for name in ('env', 'size', 'stdev', 'color1', 'color2', 'bgmode'):
             self.assertIn(name, self._fields(), name)
 
     def test_line_fields_use_endpoints(self):
@@ -233,8 +252,8 @@ class check_inspector(unittest.TestCase):
 
     def test_property_round_trip_gabor(self):
         element = self._select('gabor')
-        self.widget.apply_property('freq', .2)
-        self.assertEqual(element.properties['freq'], .2)
+        self.widget.apply_property('freq', 0.2)
+        self.assertEqual(element.properties['freq'], 0.2)
         self.widget.apply_property('env', 'linear')
         self.assertEqual(element.properties['env'], 'linear')
 
@@ -281,12 +300,11 @@ class check_inspector(unittest.TestCase):
         # Draw a rect with the tool
         from qtpy import QtCore
 
-        self.editor.mouse_press((300, 300), QtCore.Qt.NoModifier,
-                                QtCore.Qt.LeftButton)
-        self.editor.mouse_move((400, 360), QtCore.Qt.NoModifier,
-                               QtCore.Qt.LeftButton)
-        self.editor.mouse_release((400, 360), QtCore.Qt.NoModifier,
-                                  QtCore.Qt.LeftButton)
+        self.editor.mouse_press((300, 300), QtCore.Qt.NoModifier, QtCore.Qt.LeftButton)
+        self.editor.mouse_move((400, 360), QtCore.Qt.NoModifier, QtCore.Qt.LeftButton)
+        self.editor.mouse_release(
+            (400, 360), QtCore.Qt.NoModifier, QtCore.Qt.LeftButton
+        )
         self.app.processEvents()
         element = self.sp.elements[-1]
         self.assertEqual(element._type, 'rect')
@@ -329,7 +347,8 @@ class check_inspector(unittest.TestCase):
         appeared empty even though its fields existed."""
         self._select('rect')
         self.assertTrue(
-            self._descends_from(self.inspector._scroll_area, self.inspector))
+            self._descends_from(self.inspector._scroll_area, self.inspector)
+        )
         for name, field in self._fields().items():
             self.assertTrue(self._descends_from(field, self.inspector), name)
 
@@ -339,10 +358,8 @@ class check_inspector(unittest.TestCase):
         from qtpy import QtWidgets
 
         policy = self.widget.sizePolicy()
-        self.assertEqual(policy.verticalPolicy(),
-                         QtWidgets.QSizePolicy.Expanding)
-        self.assertEqual(policy.horizontalPolicy(),
-                         QtWidgets.QSizePolicy.Expanding)
+        self.assertEqual(policy.verticalPolicy(), QtWidgets.QSizePolicy.Expanding)
+        self.assertEqual(policy.horizontalPolicy(), QtWidgets.QSizePolicy.Expanding)
 
     def test_variable_badge_is_shown(self):
         element = self._select('rect')

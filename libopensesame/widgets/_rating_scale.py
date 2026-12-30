@@ -14,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import InvalidValue
 from libopensesame.widgets._widget import Widget
 from openexp.canvas_elements import RichText
 
 
 class RatingScale(Widget):
-
     """The rating_scale widget is a horizontally aligned series of checkable
     boxes (nodes), optionally with a label attached to each node.
 
@@ -52,8 +52,16 @@ class RatingScale(Widget):
 
     [TOC]
     """
-    def __init__(self, form, nodes=5, click_accepts=False,
-                 orientation='horizontal', var=None, default=None):
+
+    def __init__(
+        self,
+        form,
+        nodes=5,
+        click_accepts=False,
+        orientation='horizontal',
+        var=None,
+        default=None,
+    ):
         """Constructor to create a new `RatingScale` object. You do not
         generally call this constructor directly, but use the
         `RatingScale()`
@@ -96,7 +104,7 @@ class RatingScale(Widget):
         self.var = var
         self.orientation = orientation
         if type(nodes) == int:
-            self.nodes = ['']*nodes
+            self.nodes = [''] * nodes
         elif isinstance(nodes, str):
             self.nodes = nodes.split(';')
         else:
@@ -124,45 +132,42 @@ class RatingScale(Widget):
     def _init_canvas_elements(self):
         """Initializes all canvas elements."""
         x, y, w, h = self.rect
-        cx = x+w/2
-        cy = y+h/2
+        cx = x + w / 2
+        cy = y + h / 2
         bs = self.form.theme_engine.box_size()
         # The outline
         if self.orientation == 'horizontal':
-            box_rect = x, cy-.5*bs, w, 2*bs
+            box_rect = x, cy - 0.5 * bs, w, 2 * bs
         elif self.orientation == 'vertical':
-            box_rect = cx-.5*bs, y, 2*bs, h
+            box_rect = cx - 0.5 * bs, y, 2 * bs, h
         else:
-            raise InvalidValue(f'rating_scale orientation must be '
-                               f'"horizontal" or "vertical", not '
-                               f'{self.orientation}')
-        self.canvas.add_element(
-            self.form.theme_engine.frame(*box_rect, style='light')
-        )
+            raise InvalidValue(
+                f'rating_scale orientation must be '
+                f'"horizontal" or "vertical", not '
+                f'{self.orientation}'
+            )
+        self.canvas.add_element(self.form.theme_engine.frame(*box_rect, style='light'))
         self._checked_boxes = []
         self._unchecked_boxes = []
         # The distances between nodes
-        dx = (1*w-3*bs)/(len(self.nodes)-1)
-        dy = (1*h-3*bs)/(len(self.nodes)-1)
+        dx = (1 * w - 3 * bs) / (len(self.nodes) - 1)
+        dy = (1 * h - 3 * bs) / (len(self.nodes) - 1)
         for i, node in enumerate(self.nodes):
-            text_width, text_height = RichText(
-                node).construct(self.canvas).size
+            text_width, text_height = RichText(node).construct(self.canvas).size
             if self.orientation == 'horizontal':
                 node_x = x + bs + i * dx
                 node_y = cy
                 text_x = node_x + self.box_size / 2
-                text_y = cy - bs - .5 * text_height
+                text_y = cy - bs - 0.5 * text_height
                 center = True
             elif self.orientation == 'vertical':
                 node_x = cx
                 node_y = y + bs + i * dy
                 text_x = cx + 2 * bs
-                text_y = node_y - .5 * text_height + .5 * bs
+                text_y = node_y - 0.5 * text_height + 0.5 * bs
                 center = False
             self.pos_list.append((node_x, node_y))
-            self.canvas.add_element(
-                RichText(node, center=center, x=text_x, y=text_y)
-            )
+            self.canvas.add_element(RichText(node, center=center, x=text_x, y=text_y))
             cb = self.form.theme_engine.box(node_x, node_y, checked=True)
             ub = self.form.theme_engine.box(node_x, node_y, checked=False)
             self._checked_boxes.append(cb)
@@ -172,8 +177,7 @@ class RatingScale(Widget):
 
     def _update(self):
         """Draws the widget."""
-        for i, (cb, ub) in enumerate(
-                zip(self._checked_boxes, self._unchecked_boxes)):
+        for i, (cb, ub) in enumerate(zip(self._checked_boxes, self._unchecked_boxes)):
             cb.visible = i == self.value
             ub.visible = i != self.value
 
@@ -186,8 +190,10 @@ class RatingScale(Widget):
             The value.
         """
         if val is not None and (val >= len(self.nodes) or val < 0):
-            raise InvalidValue(f'Trying to select a non-existing node ({val}).'
-                               f'Did you specify an incorrect default value?')
+            raise InvalidValue(
+                f'Trying to select a non-existing node ({val}).'
+                f'Did you specify an incorrect default value?'
+            )
         self.value = val
         self.set_var(val)
 

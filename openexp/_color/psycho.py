@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._color.color import Color
 
 
 class Psycho(Color):
-
     def to_backend_color(self, hexcolor):
 
         return hexcolor

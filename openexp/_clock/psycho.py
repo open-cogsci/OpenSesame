@@ -14,20 +14,21 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._clock.clock import Clock
 from psychopy import core
 
 
 class Psycho(Clock):
-
     """For docstrings, see openexp._clock.clock."""
+
     def time(self):
 
-        return 1000.*core.getTime()
+        return 1000.0 * core.getTime()
 
     def sleep(self, ms):
 
-        core.wait(.001*ms)
+        core.wait(0.001 * ms)
 
 
 # Non PEP-8 alias for backwards compatibility

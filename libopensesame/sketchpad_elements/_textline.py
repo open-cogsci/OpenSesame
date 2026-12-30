@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.misc import yes_no_to_bool
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Textline(BaseElement):
-
     """A text element for the sketchpad."""
+
     def __init__(self, sketchpad, string):
         """Constructor.
 
@@ -48,15 +49,18 @@ class Textline(BaseElement):
     def draw(self):
         """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.text(properties['text'],
-                                center=properties['center'] == 1,
-                                x=properties['x'], y=properties['y'],
-                                color=properties['color'],
-                                html=properties['html'] == 'yes',
-                                font_family=properties['font_family'],
-                                font_size=properties['font_size'],
-                                font_italic=yes_no_to_bool(properties['font_italic']),
-                                font_bold=yes_no_to_bool(properties['font_bold']))
+        return self.canvas.text(
+            properties['text'],
+            center=properties['center'] == 1,
+            x=properties['x'],
+            y=properties['y'],
+            color=properties['color'],
+            html=properties['html'] == 'yes',
+            font_family=properties['font_family'],
+            font_size=properties['font_size'],
+            font_italic=yes_no_to_bool(properties['font_italic']),
+            font_bold=yes_no_to_bool(properties['font_bold']),
+        )
 
 
 # Alias for backwards compatibility

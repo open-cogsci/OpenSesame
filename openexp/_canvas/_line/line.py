@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._element.element import Element
 
 
 class Line(Element):
-
     CONTAINS_MAX_DIST = 10
 
     def __init__(self, canvas, sx, sy, ex, ey, **properties):
@@ -31,7 +31,7 @@ class Line(Element):
     @property
     def rect(self):
 
-        return self._rect(self.sx, self.sy, self.ex-self.sx, self.ey-self.sy)
+        return self._rect(self.sx, self.sy, self.ex - self.sx, self.ey - self.sy)
 
     def __contains__(self, xy):
 
@@ -44,10 +44,7 @@ class Line(Element):
         except ImportError:
             return Element.__contains__(self, xy)
         if self._shapely_line is None:
-            self._shapely_line = LineString([
-                (self.sx, self.sy),
-                (self.ex, self.ey)
-            ])
+            self._shapely_line = LineString([(self.sx, self.sy), (self.ex, self.ey)])
         return Point(*xy).distance(self._shapely_line) < self.CONTAINS_MAX_DIST
 
     def _on_attribute_change(self, **kwargs):

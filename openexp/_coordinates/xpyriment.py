@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._coordinates.coordinates import Coordinates
 
 
@@ -21,12 +22,12 @@ class Xpyriment(Coordinates):
     """For function specifications and docstrings, see
     `openexp._coordinates.coordinates`.
     """
-    
+
     def __init__(self):
 
         Coordinates.__init__(self)
-        self._xwcenter = self.experiment.expyriment.screen.window_size[0]/2
-        self._ywcenter = self.experiment.expyriment.screen.window_size[1]/2
+        self._xwcenter = self.experiment.expyriment.screen.window_size[0] / 2
+        self._ywcenter = self.experiment.expyriment.screen.window_size[1] / 2
 
     def to_xy(self, x, y=None):
 

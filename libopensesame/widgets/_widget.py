@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.widgets._form import Form
 from openexp.canvas_elements import Rect
 
 
 class Widget:
-
     """The base class for all other widgets."""
+
     def __init__(self, form):
         """Constructor.
 
@@ -37,8 +38,10 @@ class Widget:
         self.var = None
         # Check if the form parameter is valid
         if not isinstance(form, Form):
-            raise TypeError(f'The first parameter passed to the constructor '
-                            f'of a form widget should be a form, not {form}')
+            raise TypeError(
+                f'The first parameter passed to the constructor '
+                f'of a form widget should be a form, not {form}'
+            )
 
     @property
     def focus(self):
@@ -67,7 +70,7 @@ class Widget:
 
         x1, y1 = pos
         x2, y2, w, h = rect
-        return not (x1 < x2 or y1 < y2 or x1 > x2+w or y1 > y2+h)
+        return not (x1 < x2 or y1 < y2 or x1 > x2 + w or y1 > y2 + h)
 
     def _init_canvas_elements(self):
         """Initializes all canvas elements."""
@@ -125,8 +128,7 @@ class Widget:
             return
         if isinstance(val, bool):
             val = 'yes' if val else 'no'
-        self.form.experiment.var.set(
-            self.form.experiment.syntax.eval_text(var), val)
+        self.form.experiment.var.set(self.form.experiment.syntax.eval_text(var), val)
 
     def on_key_press(self, key):
         """Is called whenever the widget is focused and the users enters a

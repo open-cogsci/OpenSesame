@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import itertools
 import unittest
 
@@ -22,28 +23,39 @@ from openexp.synth import key_to_freq
 
 
 class CheckSynth(unittest.TestCase):
-
     """
     desc: |
         Checks whether synth note-to-frequency conversions are sane.
     """
-    def runTest(self):
 
+    def runTest(self):
         """
         desc:
             Checks chromatic semitones, enharmonic equivalents, octaves,
             numeric passthrough, and invalid notes.
         """
         chromatic = [
-            'a1', 'a#1', 'b1', 'c1', 'c#1', 'd1',
-            'd#1', 'e1', 'f1', 'f#1', 'g1', 'g#1',
+            'a1',
+            'a#1',
+            'b1',
+            'c1',
+            'c#1',
+            'd1',
+            'd#1',
+            'e1',
+            'f1',
+            'f#1',
+            'g1',
+            'g#1',
         ]
         freqs = [key_to_freq(note) for note in chromatic]
         for i, (note, freq) in enumerate(zip(chromatic, freqs)):
             expected = 440.0 * (2 ** (i / 12))
             self.assertAlmostEqual(
-                freq, expected, delta=0.5,
-                msg=f'{note} should be near {expected:.2f} Hz, got {freq:.2f} Hz'
+                freq,
+                expected,
+                delta=0.5,
+                msg=f'{note} should be near {expected:.2f} Hz, got {freq:.2f} Hz',
             )
         for low, high in itertools.pairwise(freqs):
             self.assertLess(low, high)

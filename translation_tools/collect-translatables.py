@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import yaml
 import re
@@ -29,16 +30,15 @@ EXCLUDE_FOLDERS = ['build', 'dist', 'deb_dist', 'pgs4a-0.9.4', 'doc']
 LUPDATE = ['pylupdate5']
 TRANSLATABLES_PY = Path('translatables.py')
 TRANSLATE_PRO = Path('translate.pro')
-pro_tmpl = '''FORMS = {ui_list}
+pro_tmpl = """FORMS = {ui_list}
 SOURCES = {sources}
 TRANSLATIONS = {translatables}
 CODECFORTR = UTF-8
 CODECFORSRC = UTF-8
-'''
+"""
 
 
 class Translatables(object):
-
     def __init__(self):
 
         self._translatables = {}
@@ -63,7 +63,7 @@ class Translatables(object):
                 # Escape all unescapted single quotes
                 s = re.sub(r"(?<!\\)'", "\\'", s)
                 s = s.replace('\n', '\\n')
-                ls.append('\t\tself.tr(\'%s\')' % s)
+                ls.append("\t\tself.tr('%s')" % s)
         return safe_decode('\n'.join(ls) + '\n')
 
 
@@ -85,7 +85,7 @@ def parse_py(path, t):
             print('\ttranslatable: %s' % s)
             t.add(context, s)
         print('\t%d translatables' % len(m))
-        
+
 
 def parse_init(path, t):
     print(f'parsing init file {path}')
@@ -110,10 +110,11 @@ def parse_folder(path, t, ui_list):
 
     for fpath in path.iterdir():
         if fpath.suffix == '.py':
-            if (fpath.name == '__init__.py'
-                    and len(fpath.parts) >= 4
-                    and fpath.parts[-4] in ('opensesame_plugins',
-                                            'opensesame_extensions')):
+            if (
+                fpath.name == '__init__.py'
+                and len(fpath.parts) >= 4
+                and fpath.parts[-4] in ('opensesame_plugins', 'opensesame_extensions')
+            ):
                 parse_init(fpath, t)
             else:
                 parse_py(fpath, t)
@@ -121,7 +122,7 @@ def parse_folder(path, t, ui_list):
         if fpath.suffix == '.ui':
             ui_list.append(fpath)
             continue
-        if (fpath.is_dir() and fpath.name not in EXCLUDE_FOLDERS):
+        if fpath.is_dir() and fpath.name not in EXCLUDE_FOLDERS:
             parse_folder(fpath, t, ui_list)
 
 
@@ -134,7 +135,8 @@ def compile_ts(t, ui_list, ts_folder, fname=TRANSLATE_PRO):
     pro = pro_tmpl.format(
         ui_list=' \\\n\t'.join([str(p) for p in ui_list]),
         sources=TRANSLATABLES_PY,
-        translatables=TRANSLATABLES)
+        translatables=TRANSLATABLES,
+    )
     with open(fname, 'w') as fd:
         fd.write(pro)
     cmd = LUPDATE + [fname]

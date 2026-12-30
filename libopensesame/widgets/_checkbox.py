@@ -14,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.exceptions import InvalidFormScript
 from libopensesame.widgets._button import Button
 
 
 class Checkbox(Button):
-
     """The `Checkbox` widget is a checkable box accompanied by a string of
     text.
 
@@ -46,8 +46,17 @@ class Checkbox(Button):
 
     [TOC]
     """
-    def __init__(self, form, text='checkbox', frame=False, group=None,
-                 checked=False, click_accepts=False, var=None):
+
+    def __init__(
+        self,
+        form,
+        text='checkbox',
+        frame=False,
+        group=None,
+        checked=False,
+        click_accepts=False,
+        var=None,
+    ):
         """Constructor to create a new `Checkbox` object. You do not generally
         call this constructor directly, but use the `Checkbox()` factory
         function, which is described here: [/python/common/]().
@@ -107,8 +116,12 @@ class Checkbox(Button):
             # If the checkbox is part of a group than checking it will uncheck
             # all other checkboxes in the group, and check the current one
             for widget in self.form.widgets:
-                if widget is not None and widget.type == 'checkbox' and \
-                        widget.group == self.group and self.group is not None:
+                if (
+                    widget is not None
+                    and widget.type == 'checkbox'
+                    and widget.group == self.group
+                    and self.group is not None
+                ):
                     widget.set_checked(False)
             self.set_checked(True)
         else:
@@ -121,10 +134,12 @@ class Checkbox(Button):
     def _init_canvas_elements(self):
 
         x, y, w, h = self.rect
-        self._checked_element = self.form.theme_engine.box(x+self.box_pad,
-                                                           y+self.y_pad, checked=True)
-        self._unchecked_element = self.form.theme_engine.box(x+self.box_pad,
-                                                             y+self.y_pad, checked=False)
+        self._checked_element = self.form.theme_engine.box(
+            x + self.box_pad, y + self.y_pad, checked=True
+        )
+        self._unchecked_element = self.form.theme_engine.box(
+            x + self.box_pad, y + self.y_pad, checked=False
+        )
         self.canvas.add_element(self._checked_element)
         self.canvas.add_element(self._unchecked_element)
         Button._init_canvas_elements(self)
@@ -168,16 +183,14 @@ class Checkbox(Button):
         for widget in widget_list:
             # Only consider checkbox widgets that use the same variable as
             # the current checkbox
-            if (
-                    widget is None or
-                    widget.type != 'checkbox' or
-                    widget.var != self.var
-            ):
+            if widget is None or widget.type != 'checkbox' or widget.var != self.var:
                 continue
             if widget.group != self.group and self.group is not None:
-                raise InvalidFormScript('All checkbox widgets without a '
-                                        'group or within the same group '
-                                        'should have the same variable.')
+                raise InvalidFormScript(
+                    'All checkbox widgets without a '
+                    'group or within the same group '
+                    'should have the same variable.'
+                )
             # Ignore the checkbox if it isn't checked
             if not widget.checked and widget.checked != 'yes':
                 continue

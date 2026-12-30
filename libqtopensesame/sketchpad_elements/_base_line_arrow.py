@@ -14,16 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class BaseLineArrow(BaseElement):
-
     """A base class for line and arrow elements.
     See base_element for
     docstrings and function descriptions.
     """
+
     pos_start = None
     preview = None
 
@@ -33,8 +34,8 @@ class BaseLineArrow(BaseElement):
         dy = self.properties['y2'] - self.properties['y1']
         self.properties['x1'] = x
         self.properties['y1'] = y
-        self.properties['x2'] = x+dx
-        self.properties['y2'] = y+dy
+        self.properties['x2'] = x + dx
+        self.properties['y2'] = y + dy
 
     @classmethod
     def mouse_press(cls, sketchpad, pos):
@@ -42,9 +43,14 @@ class BaseLineArrow(BaseElement):
         if cls.pos_start is not None:
             return
         cls.pos_start = pos
-        cls.preview = sketchpad.canvas.line(pos[0], pos[1], pos[0], pos[1],
-                                            color=cfg.sketchpad_preview_color,
-                                            penwidth=cfg.sketchpad_preview_penwidth)
+        cls.preview = sketchpad.canvas.line(
+            pos[0],
+            pos[1],
+            pos[0],
+            pos[1],
+            color=cfg.sketchpad_preview_color,
+            penwidth=cfg.sketchpad_preview_penwidth,
+        )
 
     @classmethod
     def mouse_move(cls, sketchpad, pos):

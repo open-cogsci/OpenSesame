@@ -14,9 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy import QtWidgets, QtGui
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tree_append_menu', category='core')
 
 
@@ -24,7 +26,7 @@ class AppendExistingAction(BaseSubcomponent, QtWidgets.QAction):
     """An action for appending existing items, either as linked or unlinked
     copies.
     """
-    
+
     def __init__(self, append_menu, menu, item_name):
         """Constructor.
 
@@ -41,8 +43,7 @@ class AppendExistingAction(BaseSubcomponent, QtWidgets.QAction):
         self.setup(append_menu)
         self.setText(item_name)
         self.item_name = item_name
-        self.setIcon(
-            self.theme.qicon(self.experiment.items[item_name].item_icon()))
+        self.setIcon(self.theme.qicon(self.experiment.items[item_name].item_icon()))
 
     def append_item(self, target_item_name):
         """Performs the append operation.
@@ -60,7 +61,7 @@ class AppendExistingAction(BaseSubcomponent, QtWidgets.QAction):
 
 class AppendNewAction(BaseSubcomponent, QtWidgets.QAction):
     """An action for appending a new item.
-    
+
     Parameters
     ----------
     append_menu : tree_append_menu
@@ -70,7 +71,7 @@ class AppendNewAction(BaseSubcomponent, QtWidgets.QAction):
     item_type : unicode
         The type of item to be created and appended.
     """
-    
+
     def __init__(self, append_menu, menu, item_type):
         super().__init__(menu)
         self.setup(append_menu)
@@ -99,7 +100,7 @@ class AppendNewAction(BaseSubcomponent, QtWidgets.QAction):
 
 class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
     """An append item menu.
-    
+
     Parameters
     ----------
     tree_overview : tree_overview
@@ -109,18 +110,19 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
         append operation should be applied. If `None`, the top-level item
         from the tree_overview is used.
     """
-    
+
     def __init__(self, tree_overview, target_treeitem=None):
         super().__init__(tree_overview)
         self.setup(tree_overview)
         self.target_treeitem = target_treeitem
         self.tree_overview = tree_overview
         self.action_new_items = QtWidgets.QAction(
-            self.theme.qicon('list-add'), _('Append new item'), self)
+            self.theme.qicon('list-add'), _('Append new item'), self
+        )
         self.addAction(self.action_new_items)
         self.action_linked_copy = QtWidgets.QAction(
-            self.theme.qicon('edit-copy'),
-            _('Append existing item (linked)'), self)
+            self.theme.qicon('edit-copy'), _('Append existing item (linked)'), self
+        )
         self.addAction(self.action_linked_copy)
         self.aboutToShow.connect(self.refresh)
         self.triggered.connect(self.append_item)
@@ -169,9 +171,10 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
         self._items = []
         target_item_name = self.target_treeitem.item.name
         for item_name in self.experiment.items:
-            if target_item_name in \
-                    self.experiment.items[item_name].children() or \
-                    item_name == target_item_name:
+            if (
+                target_item_name in self.experiment.items[item_name].children()
+                or item_name == target_item_name
+            ):
                 continue
             self._items.append(item_name)
         self._items.sort()
@@ -196,12 +199,18 @@ class TreeAppendMenu(BaseSubcomponent, QtWidgets.QMenu):
             if i == n_core and 0 < i < len(item_types):
                 self._new_items_menu.addSeparator()
             self._new_items_menu.addAction(
-                AppendNewAction(self, self._new_items_menu, item_type))
+                AppendNewAction(self, self._new_items_menu, item_type)
+            )
         return self._new_items_menu
 
-    def event_change_experiment(self): self._new_items_menu = None
-    def event_open_experiment(self, path): self._new_items_menu = None
-    def event_startup(self): self._new_items_menu = None
+    def event_change_experiment(self):
+        self._new_items_menu = None
+
+    def event_open_experiment(self, path):
+        self._new_items_menu = None
+
+    def event_startup(self):
+        self._new_items_menu = None
 
 
 # Alias for backwards compatibility

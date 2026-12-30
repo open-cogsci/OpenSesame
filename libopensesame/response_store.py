@@ -14,22 +14,30 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import InvalidValue
 
 
 class ResponseInfo:
-
     """A single response."""
-    def __init__(self, response_store, response=None, correct=None,
-                 response_time=None, item=None, feedback=True):
+
+    def __init__(
+        self,
+        response_store,
+        response=None,
+        correct=None,
+        response_time=None,
+        item=None,
+        feedback=True,
+    ):
 
         self._response_store = response_store
 
         # Sanity checks
-        if not isinstance(response_time, (int, float)) and \
-                response_time is not None:
-            raise InvalidValue(f'response_time should be a numeric value or '
-                               f'None, not {response_time}')
+        if not isinstance(response_time, (int, float)) and response_time is not None:
+            raise InvalidValue(
+                f'response_time should be a numeric value or None, not {response_time}'
+            )
         if response_time is None:
             self.response_time = None
         else:
@@ -39,7 +47,8 @@ class ResponseInfo:
         self.feedback = feedback
         if correct not in (0, 1, True, False, None):
             raise InvalidValue(
-                f'correct should be 0, 1, True, False, or None, not {correct}')
+                f'correct should be 0, 1, True, False, or None, not {correct}'
+            )
         if correct is None:
             self.correct = None
         else:
@@ -61,9 +70,16 @@ class ResponseInfo:
 
     def __str__(self):
 
-        return 'response(response=%s,response_time=%s,correct=%s,item=%s,feedback=%s)' \
-            % (self.response, self.response_time, self.correct, self.item,
-               self.feedback)
+        return (
+            'response(response=%s,response_time=%s,correct=%s,item=%s,feedback=%s)'
+            % (
+                self.response,
+                self.response_time,
+                self.correct,
+                self.item,
+                self.feedback,
+            )
+        )
 
 
 class ResponseStore:
@@ -90,6 +106,7 @@ class ResponseStore:
 
     [TOC]
     """
+
     def __init__(self, experiment):
         """Constructor.
 
@@ -127,8 +144,7 @@ class ResponseStore:
         --------
         >>> print('The average RT was %s ms' % responses.avg_rt)
         """
-        l = self._select(feedback=True)._selectnot(response_time=None) \
-                .response_time
+        l = self._select(feedback=True)._selectnot(response_time=None).response_time
         if not l:
             return 'undefined'
         return int(sum(l) / len(l))
@@ -196,8 +212,9 @@ class ResponseStore:
 
         return self._experiment.var
 
-    def add(self, response=None, correct=None, response_time=None, item=None,
-            feedback=True):
+    def add(
+        self, response=None, correct=None, response_time=None, item=None, feedback=True
+    ):
         """Adds a response.
 
         Parameters
@@ -218,8 +235,14 @@ class ResponseStore:
         --------
         >>> responses.add(response_time=500, correct=1, response='left')
         """
-        r = ResponseInfo(self, response=response, correct=correct,
-                         response_time=response_time, item=item, feedback=feedback)
+        r = ResponseInfo(
+            self,
+            response=response,
+            correct=correct,
+            response_time=response_time,
+            item=item,
+            feedback=feedback,
+        )
         if correct is None:
             correct = 'undefined'
         else:
@@ -228,12 +251,14 @@ class ResponseStore:
         self.var.response = self._experiment.syntax.auto_type(
             self._experiment.syntax.sanitize(r.response),
             allow_none=True,
-            allow_bool=True)
+            allow_bool=True,
+        )
         self.var.response_time = r.response_time
         self.var.correct = correct
         if item is not None:
-            self.var.set('response_%s' % item,
-                         self._experiment.syntax.sanitize(r.response))
+            self.var.set(
+                'response_%s' % item, self._experiment.syntax.sanitize(r.response)
+            )
             self.var.set('response_time_%s' % item, r.response_time)
             self.var.set('correct_%s' % item, correct)
         self.var.acc = self.var.accuracy = self.acc
@@ -241,7 +266,8 @@ class ResponseStore:
         # Old variables, mostly for backwards compatibility
         rs = self._select(feedback=True)
         self.var.total_response_time = sum(
-            rs._selectnot(response_time=None).response_time)
+            rs._selectnot(response_time=None).response_time
+        )
         self.var.total_responses = len(rs)
         self.var.total_correct = len(rs._select(correct=1))
 

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import platform
 import pygame
@@ -26,7 +27,7 @@ from openexp.backend import configurable
 # These should be converted to descriptions, e.g. '\t' to 'tab'
 invalid_unicode = ['', '\x08', '\x7f'] + list(whitespace)
 # On mac arrow keys are not accepted as valid input either. Add them to this list
-if platform.system() == "Darwin":
+if platform.system() == 'Darwin':
     invalid_unicode += [
         '\uf702',  # left
         '\uf703',  # right
@@ -42,7 +43,6 @@ if platform.system() == "Darwin":
 
 
 class Legacy(Keyboard):
-
     """This is a keyboard backend built on top of PyGame. For function
     specifications and docstrings, see `openexp._keyboard.keyboard`.
     """
@@ -59,7 +59,7 @@ class Legacy(Keyboard):
         cls._key_code_to_name = {}
         cls._key_name_to_code = {}
         for i in dir(pygame):
-            if i[:2] == "K_":
+            if i[:2] == 'K_':
                 code = getattr(pygame, i)
                 name1 = cls.key_name(code).lower()
                 name2 = name1.upper()
@@ -132,13 +132,13 @@ class Legacy(Keyboard):
         l = []
         mods = pygame.key.get_mods()
         if mods & KMOD_LSHIFT or mods & KMOD_RSHIFT or mods & KMOD_SHIFT:
-            l.append("shift")
+            l.append('shift')
         if mods & KMOD_LCTRL or mods & KMOD_RCTRL or mods & KMOD_CTRL:
-            l.append("ctrl")
+            l.append('ctrl')
         if mods & KMOD_LALT or mods & KMOD_RALT or mods & KMOD_ALT:
-            l.append("alt")
+            l.append('alt')
         if mods & KMOD_LMETA or mods & KMOD_RMETA or mods & KMOD_META:
-            l.append("meta")
+            l.append('meta')
         return l
 
     def valid_keys(self):
@@ -171,8 +171,12 @@ class Legacy(Keyboard):
 
     def _keycode_to_str(self, keycode):
 
-        return (safedecode(pygame.key.name(keycode))
-                .replace('[', '').replace(']', '').lower())
+        return (
+            safedecode(pygame.key.name(keycode))
+            .replace('[', '')
+            .replace(']', '')
+            .lower()
+        )
 
 
 # Non PEP-8 alias for backwards compatibility

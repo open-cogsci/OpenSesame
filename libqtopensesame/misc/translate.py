@@ -29,6 +29,7 @@ Translation logic:
   and translated when automatic controls are defined
 - UI files are extracted, and translated fully automatically
 """
+
 from qtpy.QtCore import QCoreApplication
 
 

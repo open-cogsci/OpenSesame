@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.misc import snake_case
 from libopensesame.cistr import CIStr
 from libopensesame.oslogging import oslogger
@@ -54,9 +55,19 @@ class ItemStore:
 
     [TOC]
     """
-    built_in_types = ['sequence', 'loop', 'sketchpad', 'feedback',
-                      'keyboard_response', 'mouse_response', 'sampler',
-                      'synth', 'inline_script', 'logger']
+
+    built_in_types = [
+        'sequence',
+        'loop',
+        'sketchpad',
+        'feedback',
+        'keyboard_response',
+        'mouse_response',
+        'sampler',
+        'synth',
+        'inline_script',
+        'logger',
+    ]
 
     def __init__(self, experiment):
         """Constructor.
@@ -171,12 +182,15 @@ class ItemStore:
             name = CIStr(name)
         if _type in self.experiment.plugin_manager:
             item = self.experiment.plugin_manager[_type].build(
-                name, self.experiment, script)
+                name, self.experiment, script
+            )
             self.__items__[name] = item
             return item
         # Load one of the core items
-        oslogger.debug("loading core item '%s' from '%s'" % (
-            _type, self.experiment.module_container()))
+        oslogger.debug(
+            "loading core item '%s' from '%s'"
+            % (_type, self.experiment.module_container())
+        )
         item_module = __import__(self.item_module(_type), fromlist=['dummy'])
         item_class = getattr(item_module, _type)
         item = item_class(name, self.experiment, script)
@@ -207,8 +221,9 @@ class ItemStore:
         if suggestion is None:
             name = f'new_{item_type}'
         else:
-            name = self.experiment.syntax.sanitize(suggestion, strict=True,
-                                                   allow_vars=False)
+            name = self.experiment.syntax.sanitize(
+                suggestion, strict=True, allow_vars=False
+            )
             # Empty names are not allowed, and we fall back to the item type
             if not name:
                 name = item_type
@@ -244,11 +259,11 @@ class ItemStore:
         if name not in self:
             return None
         return self[name].item_type
-    
+
     def item_module(self, item_type):
-        
+
         return f'{self.experiment.module_container()}.{snake_case(item_type)}'
-        
+
     # The properties below emulate a dict interface.
 
     @property

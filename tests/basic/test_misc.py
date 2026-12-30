@@ -15,20 +15,20 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import unittest
 from libopensesame.misc import yes_no_to_bool
 
 
 class CheckYesNoToBool(unittest.TestCase):
-
     """
     desc: |
         Checks whether yes/no experiment variables are correctly converted
         to booleans, including legacy Python booleans (True/False) that were
         incorrectly saved by the General tab.
     """
-    def runTest(self):
 
+    def runTest(self):
         """
         desc:
             Checks various yes/no variable values.
@@ -52,5 +52,5 @@ class CheckYesNoToBool(unittest.TestCase):
             self.assertEqual(
                 yes_no_to_bool(val),
                 expected,
-                msg='%r should convert to %s' % (val, expected)
+                msg='%r should convert to %s' % (val, expected),
             )

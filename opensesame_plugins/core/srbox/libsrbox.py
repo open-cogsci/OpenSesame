@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import DeviceError
 from libopensesame.oslogging import oslogger
 import serial
@@ -21,7 +22,6 @@ import os
 
 
 class LibSrbox:
-
     """If you insert the srbox plugin at the start of your experiment, an
     instance of SRBOX automatically becomes part of the experiment
     object and
@@ -54,6 +54,7 @@ class LibSrbox:
     ~~~
     [TOC]
     """
+
     # The PST sr box only supports five buttons, but some of the VU boxes use
     # higher button numbers
     BUTTON1 = int('11111110', 2)
@@ -64,16 +65,7 @@ class LibSrbox:
     BUTTON6 = int('11011111', 2)
     BUTTON7 = int('10111111', 2)
     BUTTON8 = int('01111111', 2)
-    BYTEMASKS = [
-        BUTTON1,
-        BUTTON2,
-        BUTTON3,
-        BUTTON4,
-        BUTTON5,
-        BUTTON6,
-        BUTTON7,
-        BUTTON8
-    ]
+    BYTEMASKS = [BUTTON1, BUTTON2, BUTTON3, BUTTON4, BUTTON5, BUTTON6, BUTTON7, BUTTON8]
 
     def __init__(self, experiment, dev=None):
         """Constructor. An SRBOX object is created automatically by the SRBOX
@@ -90,57 +82,47 @@ class LibSrbox:
         self._started = False
 
         # If a device has been specified, use it
-        if dev not in (None, "", "autodetect"):
+        if dev not in (None, '', 'autodetect'):
             try:
                 self._srbox = serial.Serial(dev, timeout=0, baudrate=19200)
             except Exception as e:
                 raise DeviceError(
-                    "Failed to open device port '%s' in libsrbox: '%s'"
-                    % (dev, e)
+                    "Failed to open device port '%s' in libsrbox: '%s'" % (dev, e)
                 )
 
         else:
             # Else determine the common name of the serial devices on the
             # platform and find the first accessible device. On Windows,
             # devices are labeled COM[X], on Linux there are labeled /dev/tty[X]
-            if os.name == "nt":
+            if os.name == 'nt':
                 for i in range(1, 256):
                     try:
-                        dev = "COM%d" % i
-                        self._srbox = serial.Serial(
-                            dev,
-                            timeout=0,
-                            baudrate=19200
-                        )
+                        dev = 'COM%d' % i
+                        self._srbox = serial.Serial(dev, timeout=0, baudrate=19200)
                         break
                     except Exception as e:
                         self._srbox = None
                         pass
-            elif os.name == "posix":
-                for path in os.listdir("/dev"):
-                    if path[:3] == "tty":
+            elif os.name == 'posix':
+                for path in os.listdir('/dev'):
+                    if path[:3] == 'tty':
                         try:
-                            dev = "/dev/%s" % path
-                            self._srbox = serial.Serial(
-                                dev,
-                                timeout=0,
-                                baudrate=19200
-                            )
+                            dev = '/dev/%s' % path
+                            self._srbox = serial.Serial(dev, timeout=0, baudrate=19200)
                             break
                         except Exception as e:
                             self._srbox = None
                             pass
             else:
                 raise DeviceError(
-                    "libsrbox does not know how to auto-detect the SR Box on "
-                    "your platform. Please specify a device."
+                    'libsrbox does not know how to auto-detect the SR Box on '
+                    'your platform. Please specify a device.'
                 )
         if self._srbox is None:
             raise DeviceError(
-                "libsrbox failed to auto-detect an SR Box. Please specify a "
-                "device."
+                'libsrbox failed to auto-detect an SR Box. Please specify a device.'
             )
-        oslogger.debug("using device %s" % dev)
+        oslogger.debug('using device %s' % dev)
         # Turn off all lights
         if self._srbox is not None:
             self._srbox.write(b'\x60')
@@ -170,7 +152,7 @@ class LibSrbox:
         # Write the start byte
         self._srbox.flushOutput()
         self._srbox.flushInput()
-        self._srbox.write(b'\xA0')
+        self._srbox.write(b'\xa0')
         self._started = True
 
     def stop(self):
@@ -183,8 +165,9 @@ class LibSrbox:
         self._srbox.write(b'\x20')
         self._started = False
 
-    def get_button_press(self, allowed_buttons=None, timeout=None,
-                         require_state_change=False):
+    def get_button_press(
+        self, allowed_buttons=None, timeout=None, require_state_change=False
+    ):
         """Collects a button press from the SR box.
 
         Parameters
@@ -201,12 +184,13 @@ class LibSrbox:
         Returns
         -------
         tuple
-            A `(button_list, timestamp)` tuple. `button_list` is `None` if no 
+            A `(button_list, timestamp)` tuple. `button_list` is `None` if no
             button was pressed (i.e. a timeout occurred).
         """
         if not self._started:
             raise DeviceError(
-                'Please call srbox.start() before srbox.get_button_press()')
+                'Please call srbox.start() before srbox.get_button_press()'
+            )
         t0 = self.experiment.clock.time()
         # Create a list of buttonr, bytemask tuples.
         bytemasks = []
@@ -238,10 +222,7 @@ class LibSrbox:
                 # but not before. Because there is only one state change at a
                 # time, we can return right away.
                 for buttonnr, bytemask in bytemasks:
-                    if (
-                            inputbyte1 | bytemask == 255 and
-                            inputbyte0 | bytemask != 255
-                    ):
+                    if inputbyte1 | bytemask == 255 and inputbyte0 | bytemask != 255:
                         return [buttonnr], t1
             else:
                 # If no state change is required, only consider the last input

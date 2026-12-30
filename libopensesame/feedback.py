@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.sketchpad import Sketchpad
 
 
 class Feedback(Sketchpad):
-
     description = 'Provides feedback to the participant'
     # Set explicitly (not inherited from Sketchpad), so that a change to
     # Sketchpad's diagnostics does not silently change Feedback's. See

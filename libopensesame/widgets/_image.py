@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame import misc
 from libopensesame.widgets._widget import Widget
@@ -25,7 +26,6 @@ import sys
 
 
 class ImageWidget(Widget):
-
     """The `Image` widget is used to display a non-interactive image.
     __Example (OpenSesame script):__
 
@@ -49,6 +49,7 @@ class ImageWidget(Widget):
 
     [TOC]
     """
+
     def __init__(self, form, path=None, adjust=True, frame=False):
         """Constructor to create a new `ImageWidget` object. You do not
         generally call this constructor directly, but use the
@@ -86,11 +87,12 @@ class ImageWidget(Widget):
         if not os.path.exists(_path):
             raise ImageDoesNotExist(_path)
         x, y, w, h = self.rect
-        x += w/2
-        y += h/2
+        x += w / 2
+        y += h / 2
         self.canvas.add_element(
-            ImageElement(_path, x=x, y=y, scale=self.scale, center=True)
-            .construct(self.canvas)
+            ImageElement(_path, x=x, y=y, scale=self.scale, center=True).construct(
+                self.canvas
+            )
         )
         Widget._init_canvas_elements(self)
         if self.frame:
@@ -116,12 +118,13 @@ class ImageWidget(Widget):
             except:
                 try:
                     import pygame
+
                     img = pygame.image.load(_path)
                 except:
                     raise UnsupportedImageFormat(_path)
                 img_w, img_h = img.get_size()
-            scale_x = 1.*w/img_w
-            scale_y = 1.*h/img_h
+            scale_x = 1.0 * w / img_w
+            scale_y = 1.0 * h / img_h
             self.scale = min(scale_x, scale_y)
         else:
             self.scale = 1

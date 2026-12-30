@@ -14,12 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Ellipse(BaseElement):
-
     """An ellipse element for the sketchpad."""
+
     def __init__(self, sketchpad, string):
         """Constructor.
 
@@ -44,11 +45,15 @@ class Ellipse(BaseElement):
     def draw(self):
         """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.ellipse(properties['x'], properties['y'],
-                                   properties['w'], properties['h'],
-                                   fill=properties['fill'],
-                                   color=properties['color'],
-                                   penwidth=properties['penwidth'])
+        return self.canvas.ellipse(
+            properties['x'],
+            properties['y'],
+            properties['w'],
+            properties['h'],
+            fill=properties['fill'],
+            color=properties['color'],
+            penwidth=properties['penwidth'],
+        )
 
 
 # Alias for backwards compatibility

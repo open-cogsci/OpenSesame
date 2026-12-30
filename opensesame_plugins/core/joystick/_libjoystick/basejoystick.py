@@ -28,6 +28,7 @@ class BaseJoystick:
 
     [TOC]
     """
+
     def __init__(self, experiment, device=0, joybuttonlist=None, timeout=None):
         """Initializes the joystick object.
 

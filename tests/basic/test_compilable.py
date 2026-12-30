@@ -15,18 +15,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import unittest
 import os
 
-class check_compilable(unittest.TestCase):
 
+class check_compilable(unittest.TestCase):
     """
     desc: |
         Checks whether all `.py` files can be compiled.
     """
-    def checkFile(self, path):
 
+    def checkFile(self, path):
         """
         desc:
             Checks the syntax of a single `.py` source file.
@@ -44,7 +45,6 @@ class check_compilable(unittest.TestCase):
         compile(src, '<string>', 'exec')
 
     def checkFolder(self, root):
-
         """
         desc:
             Checks the syntax of all `.py` source files within a folder.
@@ -65,7 +65,6 @@ class check_compilable(unittest.TestCase):
                 self.checkFile(path)
 
     def runTest(self):
-
         """
         desc:
             Checks the syntax of all `.py` source files.
@@ -77,9 +76,10 @@ class check_compilable(unittest.TestCase):
             'opensesame_extensions',
             'libqtopensesame',
             'libopensesame',
-            'openexp'
-            ]:
+            'openexp',
+        ]:
             self.checkFolder(folder)
+
 
 if __name__ == '__main__':
     unittest.main()

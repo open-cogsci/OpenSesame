@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets, QtGui
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('color_edit', category='core')
 
 
 class ColorEdit(BaseWidget):
-
     """A colorpicker widget that emulates a QLineEdit."""
+
     textChanged = QtCore.Signal('QString')
     textEdited = QtCore.Signal('QString')
 
@@ -38,8 +40,9 @@ class ColorEdit(BaseWidget):
         super().__init__(parent)
         self.edit = QtWidgets.QLineEdit()
         self._parent = None
-        self.edit.setSizePolicy(QtWidgets.QSizePolicy.Minimum,
-                                QtWidgets.QSizePolicy.Minimum)
+        self.edit.setSizePolicy(
+            QtWidgets.QSizePolicy.Minimum, QtWidgets.QSizePolicy.Minimum
+        )
         self.edit.editingFinished.connect(self.apply)
         self.editingFinished = self.edit.editingFinished
         self.button = QtWidgets.QPushButton()
@@ -53,8 +56,9 @@ class ColorEdit(BaseWidget):
 
     def colorpicker(self):
         """Picks a color with the colorpicker dialog."""
-        _color = QtWidgets.QColorDialog.getColor(QtGui.QColor('white'),
-                                                 self._parent, _('Pick a color'))
+        _color = QtWidgets.QColorDialog.getColor(
+            QtGui.QColor('white'), self._parent, _('Pick a color')
+        )
         if not _color.isValid():
             return
         self.setText(_color.name())

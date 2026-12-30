@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import OSException
 from ._base_task import BaseTask
 from libopensesame.item_stack import item_stack_singleton
@@ -22,8 +23,7 @@ from libopensesame.item_stack import item_stack_singleton
 class ItemTask(BaseTask):
     """A task controls the coroutine for one item."""
 
-    def __init__(self, coroutines, _item, start_time, end_time,
-                 abort_on_end=False):
+    def __init__(self, coroutines, _item, start_time, end_time, abort_on_end=False):
         if not hasattr(_item, 'coroutine'):
             raise OSException(f'{_item.item_type} not supported by coroutines')
         self._item = _item

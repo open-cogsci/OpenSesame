@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import time
 from libopensesame.oslogging import oslogger
@@ -22,10 +23,10 @@ from libqtopensesame.misc.base_component import BaseComponent
 
 
 class BaseSubcomponent(BaseComponent):
-
     """A base class for all components that require an experiment and theme
     property.
     """
+
     def name(self):
         """
         returns:
@@ -44,7 +45,7 @@ class BaseSubcomponent(BaseComponent):
             name]`.
         **kwdict : dict
             A keyword dictionary with event-specific keywords.
-            
+
         Returns
         -------
         The return value of the event function, or None if no event function
@@ -97,9 +98,7 @@ class BaseSubcomponent(BaseComponent):
         for event in dir(self):
             if event.startswith('event_'):
                 events.append(event[6:])
-                oslogger.debug(
-                    'extension %s supports %s' % (self.name(), event)
-                )
+                oslogger.debug('extension %s supports %s' % (self.name(), event))
         return events
 
     def supported_provides(self):
@@ -115,21 +114,18 @@ class BaseSubcomponent(BaseComponent):
         for provide in dir(self):
             if provide.startswith('provide_'):
                 provides.append(provide[8:])
-                oslogger.debug(
-                    'extension %s provides %s' % (self.name(), provide)
-                )
+                oslogger.debug('extension %s provides %s' % (self.name(), provide))
         return provides
-    
+
     def report_exception(self, e):
         """Prints an exception to the console and shows a markdown tab.
-        
+
         Parameters
         ----------
         e : Exception
         """
         oslogger.error(e)
-        self.tabwidget.open_markdown(e.markdown(), 'os-finished-error',
-                                     e.title())
+        self.tabwidget.open_markdown(e.markdown(), 'os-finished-error', e.title())
 
     # These properties allow for cleaner programming, without dot references.
 
@@ -160,11 +156,11 @@ class BaseSubcomponent(BaseComponent):
     @property
     def extension_manager(self):
         return self.main_window.extension_manager
-    
+
     @property
     def unloaded_extension_manager(self):
         return self.main_window._unloaded_extension_manager
-    
+
     @property
     def plugin_manager(self):
         return self.main_window.experiment._plugin_manager

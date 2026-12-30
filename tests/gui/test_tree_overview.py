@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import unittest
 from unittest import mock
@@ -48,7 +49,8 @@ class check_tree_overview(unittest.TestCase):
         self.win.tabwidget.close_all()
         self.win.open_experiment(
             Experiment(self.win, 'experiment', self._default_script),
-            add_to_recent=False)
+            add_to_recent=False,
+        )
         self.app.processEvents()
         self.tree = self.win.ui.itemtree
 
@@ -77,11 +79,13 @@ class check_tree_overview(unittest.TestCase):
         from libqtopensesame.items.qtstructure_item import QtStructureItem
 
         target_treeitem = (
-            self._unused_bin() if target_name == '__unused__'
+            self._unused_bin()
+            if target_name == '__unused__'
             else self._tree_item(target_name)
         )
         self.tree.drop_event_item_existing(
-            self._drag_data(source_name), target_treeitem=target_treeitem)
+            self._drag_data(source_name), target_treeitem=target_treeitem
+        )
 
     def _drag_data(self, source_name):
         """Returns drop data for a move of source_name, as it would be
@@ -117,13 +121,15 @@ class check_tree_overview(unittest.TestCase):
     def _tree_items(self, name):
         """Returns all tree items that correspond to an item name. Linked
         copies of an item share a name, so there may be more than one."""
-        return [item for item in self._walk_all()
-                if getattr(item, 'name', None) == name]
+        return [
+            item for item in self._walk_all() if getattr(item, 'name', None) == name
+        ]
 
     def _tree_item(self, name):
         """Returns the tree_item_item widget for an experiment item. The
         items() method only returns top-level items and their direct
         children, so the tree is walked recursively."""
+
         def walk(item):
             if getattr(item, 'name', None) == name:
                 return item
@@ -132,6 +138,7 @@ class check_tree_overview(unittest.TestCase):
                 if found is not None:
                     return found
             return None
+
         for item in self.tree.items():
             found = walk(item)
             if found is not None:
@@ -191,8 +198,7 @@ class check_tree_overview(unittest.TestCase):
         self.win.experiment.build_item_tree()
         tree_item = self._tree_item('experiment')
         self.assertFalse(tree_item.isExpanded())
-        self.assertEqual(self.tree.topLevelItem(1).isExpanded(),
-                         unused_expanded)
+        self.assertEqual(self.tree.topLevelItem(1).isExpanded(), unused_expanded)
 
     def test_rebuild_preserves_deep_fold_state(self):
         """Fold state should be captured for items at any depth, not only for
@@ -200,7 +206,9 @@ class check_tree_overview(unittest.TestCase):
         """
         exp = self.win.experiment.items['experiment']
         # Create a nested structure: experiment -> block_sequence -> nested
-        exp.insert_child_item(self.win.experiment.items.new('sequence', 'block_sequence').name)
+        exp.insert_child_item(
+            self.win.experiment.items.new('sequence', 'block_sequence').name
+        )
         block = self.win.experiment.items['block_sequence']
         block.insert_child_item('welcome')
         self.win.experiment.build_item_tree()
@@ -289,11 +297,11 @@ class check_tree_overview(unittest.TestCase):
             self.app.processEvents()
             self.assertFalse(send.called)
             QtTest.QTest.mousePress(viewport, QtCore.Qt.LeftButton, pos=pos)
-            QtTest.QTest.mouseMove(
-                viewport, pos + QtCore.QPoint(40, 40))
+            QtTest.QTest.mouseMove(viewport, pos + QtCore.QPoint(40, 40))
             self.app.processEvents()
             QtTest.QTest.mouseRelease(
-                viewport, QtCore.Qt.LeftButton, pos=pos + QtCore.QPoint(40, 40))
+                viewport, QtCore.Qt.LeftButton, pos=pos + QtCore.QPoint(40, 40)
+            )
             self.app.processEvents()
             self.assertTrue(send.called)
             data = send.call_args[0][1]
@@ -303,10 +311,12 @@ class check_tree_overview(unittest.TestCase):
 
     def _walk_all(self):
         """Yields all tree items, depth-first."""
+
         def walk(item):
             yield item
             for i in range(item.childCount()):
                 yield from walk(item.child(i))
+
         for i in range(self.tree.topLevelItemCount()):
             yield from walk(self.tree.topLevelItem(i))
 
@@ -335,8 +345,7 @@ class check_tree_overview(unittest.TestCase):
         self.assertEqual(self._children(), ['A', 'B', 'A'])
         # Drag the first copy of A onto the bin
         data = self._drag_data('A')
-        self.tree.drop_event_item_existing(
-            data, target_treeitem=self._unused_bin())
+        self.tree.drop_event_item_existing(data, target_treeitem=self._unused_bin())
         self.app.processEvents()
         self.assertEqual(self._children(), ['B', 'A'])
         self.assertNotIn('A', self.win.experiment.items.unused())
@@ -381,7 +390,8 @@ class check_tree_overview(unittest.TestCase):
         data = self._drag_data('A')
         data['move'] = False
         ok = self.tree.drop_event_item_existing(
-            data, target_treeitem=self._unused_bin())
+            data, target_treeitem=self._unused_bin()
+        )
         self.assertFalse(ok)
         self.assertEqual(self._children(), ['A', 'B'])
 
@@ -394,12 +404,14 @@ class check_tree_overview(unittest.TestCase):
         self.assertIn('A', self._bin_children())
         # Drag A out of the bin again, onto B
         bin_item = self._unused_bin()
-        a_item = [bin_item.child(i) for i in range(bin_item.childCount())
-                  if bin_item.child(i).name == 'A'][0]
+        a_item = [
+            bin_item.child(i)
+            for i in range(bin_item.childCount())
+            if bin_item.child(i).name == 'A'
+        ][0]
         data = self._drag_data('A')
         data['ancestry'] = a_item.ancestry()[1]
-        self.tree.drop_event_item_existing(
-            data, target_treeitem=self._tree_item('B'))
+        self.tree.drop_event_item_existing(data, target_treeitem=self._tree_item('B'))
         self.app.processEvents()
         self.assertEqual(self._children(), ['B', 'A'])
         self.assertNotIn('A', self.win.experiment.items.unused())
@@ -443,8 +455,7 @@ class check_tree_overview(unittest.TestCase):
         # rendered in the overview).
         self._move('A', 'getting_started')
         self.assertEqual(self._children(), ['B', 'block_sequence'])
-        self.assertEqual(
-            self._children('block_sequence'), ['getting_started', 'A'])
+        self.assertEqual(self._children('block_sequence'), ['getting_started', 'A'])
 
     def test_move_cancelled_restores_item(self):
         """Cancelling the insert-into/after popup must leave the structure
@@ -461,8 +472,7 @@ class check_tree_overview(unittest.TestCase):
         before = self._children()
         # Dropping onto a structure item (block_sequence) shows a popup menu,
         # which blocks for user input. It is mocked to simulate a cancel.
-        with mock.patch('libqtopensesame.widgets.tree_overview.PopupMenu') \
-                as popup:
+        with mock.patch('libqtopensesame.widgets.tree_overview.PopupMenu') as popup:
             popup.return_value.show.return_value = None
             self._move('A', 'block_sequence')
         self.assertEqual(self._children(), before)
@@ -480,16 +490,19 @@ class check_tree_overview(unittest.TestCase):
         data = {
             'type': 'item-snippet',
             'main-item-name': 'new_sketchpad',
-            'items': [{
-                'item-type': 'sketchpad',
-                'item-name': 'new_sketchpad',
-                'script': '',
-            }],
+            'items': [
+                {
+                    'item-type': 'sketchpad',
+                    'item-name': 'new_sketchpad',
+                    'script': '',
+                }
+            ],
         }
-        with mock.patch('libqtopensesame.widgets.tree_overview.PopupMenu')                 as popup:
+        with mock.patch('libqtopensesame.widgets.tree_overview.PopupMenu') as popup:
             popup.return_value.show.return_value = None
             ok = self.tree.drop_event_item_new(
-                data, target_treeitem=self._tree_item('block_sequence'))
+                data, target_treeitem=self._tree_item('block_sequence')
+            )
         self.assertFalse(ok)
         self.assertNotIn('new_sketchpad', self.win.experiment.items)
 
@@ -510,13 +523,16 @@ class check_tree_overview(unittest.TestCase):
         self.assertEqual(len(new_items), 1)
         copy_name = new_items.pop()
         # The copy should be linked into the target sequence.
-        self.assertIn('run %s' % copy_name,
-                      self.win.experiment.items['experiment'].to_string())
+        self.assertIn(
+            'run %s' % copy_name, self.win.experiment.items['experiment'].to_string()
+        )
         # Clean up: permanently delete the copy, confirming the dialog.
         from qtpy import QtWidgets
+
         copy_item = self._tree_item(copy_name)
-        with mock.patch.object(QtWidgets.QMessageBox, 'question',
-                               return_value=QtWidgets.QMessageBox.Yes):
+        with mock.patch.object(
+            QtWidgets.QMessageBox, 'question', return_value=QtWidgets.QMessageBox.Yes
+        ):
             copy_item.permanently_delete()
         self.app.processEvents()
         self.assertNotIn(copy_name, self.win.experiment.items)
@@ -532,8 +548,9 @@ class check_tree_overview(unittest.TestCase):
         tree_item.delete()
         self.app.processEvents()
         # The item is no longer part of the experiment sequence.
-        self.assertNotIn('run getting_started',
-                         self.win.experiment.items['experiment'].to_string())
+        self.assertNotIn(
+            'run getting_started', self.win.experiment.items['experiment'].to_string()
+        )
         # But it still exists as an unused item.
         self.assertIn('getting_started', self.win.experiment.items)
         self.assertIn('getting_started', self.tree.unused_items())

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import os
 import re
@@ -28,16 +29,17 @@ def change_working_dir():
     """A horrifyingly ugly hack to change the working directory under Windows"""
     import libqtopensesame.qtopensesame
 
-    if os.name == "nt":
+    if os.name == 'nt':
         try:
             # Extract the part of the description containing the path
             s = str(libqtopensesame.qtopensesame)
-            i = s.find('from \'') + 6
-            j = s.find('\'>\'') - 1
+            i = s.find("from '") + 6
+            j = s.find("'>'") - 1
             s = s[i:j]
             # Go up the tree until the path of the current script
-            while not os.path.exists(os.path.join(s, 'opensesame')) and \
-                    not os.path.exists(os.path.join(s, 'opensesame.exe')):
+            while not os.path.exists(
+                os.path.join(s, 'opensesame')
+            ) and not os.path.exists(os.path.join(s, 'opensesame.exe')):
                 s = os.path.dirname(s)
             os.chdir(s)
             if s not in sys.path:
@@ -55,12 +57,14 @@ def messagebox(title, msg):
     msg -- the message
     """
     import tkinter as Tkinter
+
     root = Tkinter.Tk()
     root.title(title)
-    l = Tkinter.Label(root, text=msg, justify=Tkinter.LEFT, padx=8, pady=8,
-                      wraplength=300)
+    l = Tkinter.Label(
+        root, text=msg, justify=Tkinter.LEFT, padx=8, pady=8, wraplength=300
+    )
     l.pack()
-    b = Tkinter.Button(root, text="Ok", command=root.quit)
+    b = Tkinter.Button(root, text='Ok', command=root.quit)
     b.pack(side=Tkinter.RIGHT)
     root.mainloop()
 
@@ -76,8 +80,10 @@ def strip_tags(s):
     The stripped string
     """
     import re
+
     return re.compile(r'<.*?>').sub(
-        '', str(s).replace("<br />","\n").replace("<br>", "\n"))
+        '', str(s).replace('<br />', '\n').replace('<br>', '\n')
+    )
 
 
 def home_folder():
@@ -88,14 +94,15 @@ def home_folder():
     A path to the home folder.
     """
     import platform
-    if platform.system() == "Windows":
-        home_folder = os.environ["APPDATA"]
-    elif platform.system() == "Darwin":
-        home_folder = os.environ["HOME"]
-    elif platform.system() == "Linux":
-        home_folder = os.environ["HOME"]
+
+    if platform.system() == 'Windows':
+        home_folder = os.environ['APPDATA']
+    elif platform.system() == 'Darwin':
+        home_folder = os.environ['HOME']
+    elif platform.system() == 'Linux':
+        home_folder = os.environ['HOME']
     else:
-        home_folder = os.environ["HOME"]
+        home_folder = os.environ['HOME']
     return safe_decode(home_folder, enc=sys.getfilesystemencoding())
 
 
@@ -120,10 +127,7 @@ def opensesame_folder():
         return os.getcwd()
     if platform.system() == 'Windows':
         # To get the opensesame folder, simply jump to levels up
-        path = safe_decode(
-            os.path.dirname(__file__),
-            enc=sys.getfilesystemencoding()
-        )
+        path = safe_decode(os.path.dirname(__file__), enc=sys.getfilesystemencoding())
         # The current should not be the site-packages folder, which
         # happens on Anaconda if launched in multiprocess mode.
         path = os.path.normpath(os.path.join(path, '..'))
@@ -143,15 +147,17 @@ def open_url(url):
     oslogger.info('opening %s' % url)
     if url.startswith('http://') or url.startswith('https://'):
         import webbrowser
+
         webbrowser.open(url)
         return
     import platform
     import subprocess
-    if platform.system() == "Linux":
-        pid = subprocess.Popen(["xdg-open", url]).pid
-    elif platform.system() == "Darwin":
-        pid = subprocess.Popen(["open", url]).pid
-    elif platform.system() == "Windows":
+
+    if platform.system() == 'Linux':
+        pid = subprocess.Popen(['xdg-open', url]).pid
+    elif platform.system() == 'Darwin':
+        pid = subprocess.Popen(['open', url]).pid
+    elif platform.system() == 'Windows':
         try:
             os.startfile(url)
         except:
@@ -190,9 +196,13 @@ def escape_html(s):
     """
     # Note that we need to replace the '&' first, otherwise we'll start escaping
     # the escaped characters.
-    l = [('&', '&amp;'), (' ', '&nbsp;'),
-         ('\t', '&nbsp;&nbsp;&nbsp;&nbsp;'), ('<', '&lt;'),
-         ('>', '&gt;')]
+    l = [
+        ('&', '&amp;'),
+        (' ', '&nbsp;'),
+        ('\t', '&nbsp;&nbsp;&nbsp;&nbsp;'),
+        ('<', '&lt;'),
+        ('>', '&gt;'),
+    ]
     for orig, new in l:
         s = s.replace(orig, new)
     return s
@@ -204,8 +214,8 @@ snake_case_pattern = re.compile(r'(?<!^)(?=[A-Z])')
 def snake_case(s):
     """Turns CamelCase to snake_case"""
     return snake_case_pattern.sub('_', s).lower()
-    
-    
+
+
 def camel_case(s):
     """Turns snake_case to CamelCase"""
     return ''.join(x.capitalize() or '_' for x in s.split('_'))
@@ -220,54 +230,52 @@ def camel_case(s):
 # - The folder that contains libopensesame (parent_folder)
 # - The share folder within an Anaconda/ Miniconda environment
 # - The userbase folder:
-#		- ~/.local (on Ubuntu 16.04)
+# 		- ~/.local (on Ubuntu 16.04)
 # - The user site-packages folder:
-#		- ~/.local/lib/python[X]/site-packages (on Ubuntu 16.04)
+# 		- ~/.local/lib/python[X]/site-packages (on Ubuntu 16.04)
 # - The global site-packages folders (on Ubuntu 16.04):
-#		- /usr/local/lib/python3.5/dist-packages
-#		- /usr/lib/python3/dist-packages
-#		- /usr/lib/python3.5/dist-packages
+# 		- /usr/local/lib/python3.5/dist-packages
+# 		- /usr/lib/python3/dist-packages
+# 		- /usr/lib/python3.5/dist-packages
 # - /usr/local/share
 # - /usr/share
 
 cwd = os.getcwd()
 parent_folder = safe_decode(
-    os.path.dirname(os.path.dirname(__file__)),
-    enc=sys.getfilesystemencoding()
+    os.path.dirname(os.path.dirname(__file__)), enc=sys.getfilesystemencoding()
 )
 base_folders = [cwd, parent_folder]
 # Locate Anaconda/Miniconda share
-base_folders.append(os.path.join(
-    safe_decode(
-        os.path.dirname(os.path.dirname(sys.executable)),
-        enc=sys.getfilesystemencoding()
-    ),
-    "share"
-))
+base_folders.append(
+    os.path.join(
+        safe_decode(
+            os.path.dirname(os.path.dirname(sys.executable)),
+            enc=sys.getfilesystemencoding(),
+        ),
+        'share',
+    )
+)
 if hasattr(site, 'getuserbase'):
-    base_folders.append(os.path.join(
-        safe_decode(site.getuserbase(), enc=sys.getfilesystemencoding()),
-        'share'
-    ))
+    base_folders.append(
+        os.path.join(
+            safe_decode(site.getuserbase(), enc=sys.getfilesystemencoding()), 'share'
+        )
+    )
 if hasattr(site, 'getusersitepackages'):
-    base_folders.append(os.path.join(
-        safe_decode(site.getusersitepackages(), enc=sys.getfilesystemencoding()),
-        'share'
-    ))
+    base_folders.append(
+        os.path.join(
+            safe_decode(site.getusersitepackages(), enc=sys.getfilesystemencoding()),
+            'share',
+        )
+    )
 if hasattr(site, 'getsitepackages'):
     base_folders += [
-        os.path.join(
-            safe_decode(folder, enc=sys.getfilesystemencoding()),
-            'share'
-        )
+        os.path.join(safe_decode(folder, enc=sys.getfilesystemencoding()), 'share')
         for folder in site.getsitepackages()
     ]
 base_folders += ['/usr/local/share', '/usr/share']
 base_folders = list(filter(os.path.exists, base_folders))
-resource_folders = [
-    os.path.join(path, 'opensesame_resources')
-    for path in base_folders
-]
+resource_folders = [os.path.join(path, 'opensesame_resources') for path in base_folders]
 if 'OPENSESAME_RESOURCES_PATH' in os.environ:
     resource_folders.append(os.environ['OPENSESAME_RESOURCES_PATH'])
 

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.oslogging import oslogger
 from libopensesame.base_response_item import BaseResponseItem
@@ -22,8 +23,7 @@ from .libsrbox import LibSrbox
 
 
 class Srbox(BaseResponseItem):
-
-    reference_doc = '''# Reference for srbox (unindented item body, without `define`).
+    reference_doc = """# Reference for srbox (unindented item body, without `define`).
 # Collects buttons from a serial response box or compatible device.
 set description "Collects input from a serial response box"
 # Milliseconds or infinite.
@@ -43,16 +43,14 @@ set lights "1;3"
 set _dummy no
 # The first srbox item determines the shared device and dummy mode for
 # subsequent srbox items.
-'''
+"""
 
     process_feedback = True
     # Included in the system diagnostics in dummy mode, which uses the
     # keyboard backend and therefore needs a timeout. No serial-port
     # hardware is exercised. See libopensesame.diagnostics.discovery.
     auto_diagnostics = {'_dummy': 'yes', 'timeout': 100}
-    auto_diagnostics_note = (
-        'Dummy mode: no serial response box was exercised.'
-    )
+    auto_diagnostics_note = 'Dummy mode: no serial response box was exercised.'
 
     def reset(self):
         self.var.timeout = 'infinite'
@@ -79,33 +77,33 @@ set _dummy no
         return self.experiment.srbox.get_button_press(
             allowed_buttons=self._allowed_responses,
             timeout=self._timeout,
-            require_state_change=self._require_state_change
+            require_state_change=self._require_state_change,
         )
 
     def prepare_response_func(self):
-        self._keyboard = Keyboard(self.experiment,
-                                  keylist=self._allowed_responses,
-                                  timeout=self._timeout)
+        self._keyboard = Keyboard(
+            self.experiment, keylist=self._allowed_responses, timeout=self._timeout
+        )
         if self.var._dummy == 'yes':
             return self._keyboard.get_key
         # Prepare the device string
         dev = self.var.dev
-        if dev == "autodetect":
+        if dev == 'autodetect':
             dev = None
         # Dynamically create an srbox instance
-        if not hasattr(self.experiment, "srbox"):
+        if not hasattr(self.experiment, 'srbox'):
             self.experiment.srbox = LibSrbox(self.experiment, dev)
             self.experiment.cleanup_functions.append(self.close)
             self.python_workspace['srbox'] = self.experiment.srbox
         # Prepare the light byte
-        s = "010"  # Control string
+        s = '010'  # Control string
         for i in range(5):
             if str(5 - i) in str(self.var.lights):
-                s += "1"
+                s += '1'
             else:
-                s += "0"
+                s += '0'
         self._lights = chr(int(s, 2))
-        oslogger.debug("lights string set to %s (%s)" % (s, self.var.lights))
+        oslogger.debug('lights string set to %s (%s)' % (s, self.var.lights))
         if self._allowed_responses is not None:
             self._allowed_responses = [int(r) for r in self._allowed_responses]
         self._require_state_change = self.var.require_state_change == 'yes'
@@ -122,15 +120,12 @@ set _dummy no
 
     def close(self):
         """Neatly close the connection to the srbox."""
-        if (
-                not hasattr(self.experiment, "srbox") or
-                self.experiment.srbox is None
-        ):
-            oslogger.debug("no active srbox")
+        if not hasattr(self.experiment, 'srbox') or self.experiment.srbox is None:
+            oslogger.debug('no active srbox')
             return
         try:
             self.experiment.srbox.close()
             self.experiment.srbox = None
-            oslogger.debug("srbox closed")
+            oslogger.debug('srbox closed')
         except Exception as e:
-            oslogger.error("failed to close srbox")
+            oslogger.error('failed to close srbox')

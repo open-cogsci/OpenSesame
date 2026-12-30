@@ -39,9 +39,9 @@ SCHEMA_VERSION = 1
 class Kind(str, enum.Enum):
     """What a result refers to."""
 
-    ITEM = 'item'          # one item on one backend
-    BACKEND = 'backend'    # a backend as a whole (initialization, shutdown)
-    DISPLAY = 'display'    # the display check on one backend
+    ITEM = 'item'  # one item on one backend
+    BACKEND = 'backend'  # a backend as a whole (initialization, shutdown)
+    DISPLAY = 'display'  # the display check on one backend
 
 
 class Status(str, enum.Enum):
@@ -66,15 +66,29 @@ class Status(str, enum.Enum):
         an optional package is not broken. `ABORTED` is not a failure either,
         because the user asked for it.
         """
-        return self in (Status.EXCEPTION, Status.CRASHED, Status.TIMEOUT,
-                        Status.UNAVAILABLE)
+        return self in (
+            Status.EXCEPTION,
+            Status.CRASHED,
+            Status.TIMEOUT,
+            Status.UNAVAILABLE,
+        )
 
 
 # The keys that every result has, in the order they are written. Keeping the
 # order stable makes JSONL files diff-able.
 FIELDS = (
-    'schema', 'kind', 'backend', 'item', 'status', 'message', 'traceback',
-    'duration_s', 'warnings', 'note', 'details', 'exception',
+    'schema',
+    'kind',
+    'backend',
+    'item',
+    'status',
+    'message',
+    'traceback',
+    'duration_s',
+    'warnings',
+    'note',
+    'details',
+    'exception',
 )
 
 
@@ -206,22 +220,18 @@ class Result:
     # Convenience constructors for the common shapes.
 
     @classmethod
-    def item_result(cls, item: str, status: Status, backend: str,
-                    **kwargs: Any) -> Result:
-        return cls(kind=Kind.ITEM, item=item, status=status, backend=backend,
-                   **kwargs)
+    def item_result(
+        cls, item: str, status: Status, backend: str, **kwargs: Any
+    ) -> Result:
+        return cls(kind=Kind.ITEM, item=item, status=status, backend=backend, **kwargs)
 
     @classmethod
-    def backend_result(cls, backend: str, status: Status,
-                       **kwargs: Any) -> Result:
-        return cls(kind=Kind.BACKEND, backend=backend, status=status,
-                   **kwargs)
+    def backend_result(cls, backend: str, status: Status, **kwargs: Any) -> Result:
+        return cls(kind=Kind.BACKEND, backend=backend, status=status, **kwargs)
 
     @classmethod
-    def display_result(cls, backend: str, status: Status,
-                       **kwargs: Any) -> Result:
-        return cls(kind=Kind.DISPLAY, backend=backend, status=status,
-                   **kwargs)
+    def display_result(cls, backend: str, status: Status, **kwargs: Any) -> Result:
+        return cls(kind=Kind.DISPLAY, backend=backend, status=status, **kwargs)
 
 
 def _enum_value(cls, value):

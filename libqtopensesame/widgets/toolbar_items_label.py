@@ -14,15 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('item_category', category='core')
 
 
 class ToolbarItemsLabel(BaseSubcomponent, QtWidgets.QFrame):
     """A label for the item toolbar.
-    
+
     Parameters
     ----------
     parent : QWidget
@@ -30,6 +32,7 @@ class ToolbarItemsLabel(BaseSubcomponent, QtWidgets.QFrame):
     label : unicode
         Label text.
     """
+
     def __init__(self, parent, label):
         super().__init__(parent)
         self.setup(parent)

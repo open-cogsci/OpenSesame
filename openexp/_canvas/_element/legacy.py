@@ -17,10 +17,10 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 
 
 class LegacyElement:
-
     """Together with Element, LegacyElement is the base object for all legacy
     sketchpad elements.
     """
+
     @property
     def surface(self):
         return self._canvas.surface

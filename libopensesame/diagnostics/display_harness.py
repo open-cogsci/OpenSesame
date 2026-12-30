@@ -129,8 +129,7 @@ def _show_text(exp, text, timeout=None):
     canvas = _new_canvas(exp)
     canvas.text(text, x=0, y=0, color='white')
     canvas.show()
-    kb = Keyboard(exp, timeout=int(timeout * 1000) if timeout else None,
-                  keylist=None)
+    kb = Keyboard(exp, timeout=int(timeout * 1000) if timeout else None, keylist=None)
     key, _ = kb.get_key()
     return key
 
@@ -170,16 +169,14 @@ def _probe_display(exp, backend: str) -> dict:
             import pygame
 
             probe['driver'] = pygame.display.get_driver()
-            probe['sdl_version'] = '.'.join(str(n) for n in
-                                            pygame.get_sdl_version())
+            probe['sdl_version'] = '.'.join(str(n) for n in pygame.get_sdl_version())
             try:
                 rate = pygame.display.get_current_refresh_rate()
                 if rate:
                     probe['reported_refresh_hz'] = rate
             except Exception:  # noqa: BLE001
                 pass
-            for var in ('pygame_hwsurface', 'pygame_doublebuf',
-                        'pygame_window_frame'):
+            for var in ('pygame_hwsurface', 'pygame_doublebuf', 'pygame_window_frame'):
                 if var in exp.var:
                     probe[var] = exp.var.get(var, _eval=False)
         elif backend == 'psycho':
@@ -191,7 +188,8 @@ def _probe_display(exp, backend: str) -> dict:
                     probe['win_' + attr] = getattr(win, attr)
             if 'psychopy_waitblanking' in exp.var:
                 probe['psychopy_waitblanking'] = exp.var.get(
-                    'psychopy_waitblanking', _eval=False)
+                    'psychopy_waitblanking', _eval=False
+                )
         elif backend == 'xpyriment':
             import expyriment
 
@@ -210,14 +208,19 @@ def _build_frames(exp, width: int, height: int, n_positions: int):
     step = width / n_positions
     for i in range(n_positions):
         canvas = _new_canvas(exp)
-        canvas.rect(-width / 2 + i * step, -height/2, BAR_WIDTH_PX, height,
-                    color='white', fill=True)
+        canvas.rect(
+            -width / 2 + i * step,
+            -height / 2,
+            BAR_WIDTH_PX,
+            height,
+            color='white',
+            fill=True,
+        )
         canvases.append(canvas)
     return canvases
 
 
-def _measure(exp, interactive: bool, results_path: str, backend: str,
-             log_fd) -> dict:
+def _measure(exp, interactive: bool, results_path: str, backend: str, log_fd) -> dict:
     """The timing loop. Returns the raw timestamps and the poll indices.
 
     Parameters
@@ -244,10 +247,8 @@ def _measure(exp, interactive: bool, results_path: str, backend: str,
     frames = _build_frames(exp, width, height, N_POSITIONS)
     kb = Keyboard(exp, timeout=0) if interactive else None
     t_before, t_after, excluded = [], [], []
-    _emit_event(results_path, event='item_start', backend=backend,
-                item='display')
-    faulthandler.dump_traceback_later(INTRO_TIMEOUT_S + 30, file=log_fd,
-                                      exit=False)
+    _emit_event(results_path, event='item_start', backend=backend, item='display')
+    faulthandler.dump_traceback_later(INTRO_TIMEOUT_S + 30, file=log_fd, exit=False)
     gc.collect()
     gc.disable()
     try:
@@ -264,8 +265,9 @@ def _measure(exp, interactive: bool, results_path: str, backend: str,
                 # The time floor starts after the warm-up
                 t_measure0 = time.perf_counter()
             if i > WARMUP_FRAMES and (
-                    i - WARMUP_FRAMES >= N_FRAMES
-                    and time.perf_counter() - t_measure0 >= MAX_MEASUREMENT_S):
+                i - WARMUP_FRAMES >= N_FRAMES
+                and time.perf_counter() - t_measure0 >= MAX_MEASUREMENT_S
+            ):
                 break
             if kb is not None and i % POLL_EVERY == 0:
                 if _key(kb, 0) == 'escape':
@@ -287,15 +289,18 @@ def _analyze(measurement: dict, probe: dict) -> dict:
     """Runs the timing analysis on the measurement."""
     t_after = measurement['t_after'][WARMUP_FRAMES:]
     t_before = measurement['t_before'][WARMUP_FRAMES:]
-    excluded = [i - WARMUP_FRAMES for i in measurement['excluded_after']
-                if i >= WARMUP_FRAMES]
+    excluded = [
+        i - WARMUP_FRAMES for i in measurement['excluded_after'] if i >= WARMUP_FRAMES
+    ]
     return analyze_flip_timing(
-        t_before, t_after, exclude_after=excluded,
-        reported_refresh_hz=probe.get('reported_refresh_hz'))
+        t_before,
+        t_after,
+        exclude_after=excluded,
+        reported_refresh_hz=probe.get('reported_refresh_hz'),
+    )
 
 
-def run(backend: str, results_path: str, workdir: str,
-        interactive: bool = True) -> int:
+def run(backend: str, results_path: str, workdir: str, interactive: bool = True) -> int:
     """Runs the display diagnostics on `backend`.
 
     Parameters
@@ -333,8 +338,7 @@ def run(backend: str, results_path: str, workdir: str,
                 experiment_path=str(workdir),
                 fullscreen=True,
             )
-            _emit_event(results_path, event='plan', backend=backend,
-                        items=['display'])
+            _emit_event(results_path, event='plan', backend=backend, items=['display'])
             exp.var.canvas_backend = backend
             exp.init_random()
             exp.init_display()
@@ -343,14 +347,23 @@ def run(backend: str, results_path: str, workdir: str,
             exp.python_workspace.init_globals()
             _patch_pause(exp)
         except Exception as e:  # noqa: BLE001
-            _emit(results_path, Result.backend_result(
-                backend, Status.UNAVAILABLE,
-                message=f'{type(e).__name__}: {e}',
-                traceback=traceback.format_exc(),
-                duration_s=time.perf_counter() - t0))
+            _emit(
+                results_path,
+                Result.backend_result(
+                    backend,
+                    Status.UNAVAILABLE,
+                    message=f'{type(e).__name__}: {e}',
+                    traceback=traceback.format_exc(),
+                    duration_s=time.perf_counter() - t0,
+                ),
+            )
             return 1
-        _emit_event(results_path, event='backend_ready', backend=backend,
-                    duration_s=time.perf_counter() - t0)
+        _emit_event(
+            results_path,
+            event='backend_ready',
+            backend=backend,
+            duration_s=time.perf_counter() - t0,
+        )
         status = Status.PASSED
         message = ''
         details = {}
@@ -365,11 +378,18 @@ def run(backend: str, results_path: str, workdir: str,
                     'The next screen shows a bar moving fast. It may '
                     'flicker.\nPress Escape at any time to stop.\n\n'
                     'Press any key to start.',
-                    timeout=INTRO_TIMEOUT_S)
+                    timeout=INTRO_TIMEOUT_S,
+                )
                 if key is None:
-                    _finish(results_path, backend, Status.TIMEOUT,
-                            'No key was pressed on the intro screen.',
-                            details, answer, t0)
+                    _finish(
+                        results_path,
+                        backend,
+                        Status.TIMEOUT,
+                        'No key was pressed on the intro screen.',
+                        details,
+                        answer,
+                        t0,
+                    )
                     return 0
                 if key == 'escape':
                     raise DisplayAborted('Aborted with Escape')
@@ -380,18 +400,18 @@ def run(backend: str, results_path: str, workdir: str,
                 canvas.text(
                     f'Requested: {w} x {h}\n'
                     f'Surface: {probe.get("surface_size", probe.get("screen_size", "?"))}',
-                    x=0, y=0)
+                    x=0,
+                    y=0,
+                )
                 canvas.show()
                 exp.clock.sleep(int(GEOMETRY_S * 1000))
-            measurement = _measure(exp, interactive, results_path,
-                                   backend, log_fd)
+            measurement = _measure(exp, interactive, results_path, backend, log_fd)
             details.update(_analyze(measurement, probe))
             if interactive:
                 answer = _ask(exp)
                 if answer == 'escape':
                     raise DisplayAborted('Aborted with Escape')
-            level, text = verdict(
-                _flip(details.get('flip')), answer)
+            level, text = verdict(_flip(details.get('flip')), answer)
             details['verdict'] = level
             message = text
             if answer == 4:
@@ -430,10 +450,15 @@ def _ask(exp) -> int | None | str:
         '2  No, the bar broke into horizontal slices.\n'
         '3  No, the motion stuttered or the bar skipped positions.\n'
         '4  No, something else was wrong (e.g. nothing appeared at all).\n',
-        x=0, y=0)
+        x=0,
+        y=0,
+    )
     canvas.show()
-    kb = Keyboard(exp, timeout=int(QUESTION_TIMEOUT_S * 1000),
-                  keylist=['1', '2', '3', '4', 'escape'])
+    kb = Keyboard(
+        exp,
+        timeout=int(QUESTION_TIMEOUT_S * 1000),
+        keylist=['1', '2', '3', '4', 'escape'],
+    )
     key, _ = kb.get_key()
     if key in ('1', '2', '3', '4'):
         return int(key)
@@ -448,33 +473,52 @@ def _patch_pause(exp) -> None:
     exp.pause = pause
 
 
-def _finish(results_path: str, backend: str, status: Status, message: str,
-            details: dict, answer, t0: float) -> None:
+def _finish(
+    results_path: str,
+    backend: str,
+    status: Status,
+    message: str,
+    details: dict,
+    answer,
+    t0: float,
+) -> None:
     details = dict(details)
     details['tearing_answer'] = answer
-    _emit(results_path, Result.display_result(
-        backend, status, message=message, details=details,
-        duration_s=time.perf_counter() - t0))
+    _emit(
+        results_path,
+        Result.display_result(
+            backend,
+            status,
+            message=message,
+            details=details,
+            duration_s=time.perf_counter() - t0,
+        ),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog='libopensesame.diagnostics.display_harness',
         description='Runs the display diagnostics on one backend. Started by '
-                    'the orchestrator; not meant to be run directly.')
+        'the orchestrator; not meant to be run directly.',
+    )
     parser.add_argument('--backend', required=True)
     parser.add_argument('--results', required=True)
     parser.add_argument('--workdir', required=True)
-    parser.add_argument('--no-interactive', action='store_true',
-                        help='Measure timing only; skip the prompts')
+    parser.add_argument(
+        '--no-interactive',
+        action='store_true',
+        help='Measure timing only; skip the prompts',
+    )
     # The orchestrator uses one spawn command for both harnesses; these
     # arguments mean nothing here and are accepted so that it does not fail.
     parser.add_argument('--item-types', default='')
     parser.add_argument('--plugin-path', default='')
     parser.add_argument('--item-timeout', type=float, default=20.0)
     args = parser.parse_args(argv)
-    return run(args.backend, args.results, args.workdir,
-               interactive=not args.no_interactive)
+    return run(
+        args.backend, args.results, args.workdir, interactive=not args.no_interactive
+    )
 
 
 if __name__ == '__main__':

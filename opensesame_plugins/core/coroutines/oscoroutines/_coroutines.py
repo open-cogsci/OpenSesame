@@ -14,12 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.item import Item
 from . import ItemTask, InlineTask
 
 
 class Coroutines(Item):
-
     def reset(self):
         """See item."""
         self.var.duration = 5000
@@ -75,15 +75,24 @@ class Coroutines(Item):
             # from the schedule. This happens during loading, if the
             # coroutines script is parsed before the scripts of the items that
             # are in it.
-            if (item_name in self.experiment.items and 
-                    self.is_oneshot_coroutine(item_name)):
+            if item_name in self.experiment.items and self.is_oneshot_coroutine(
+                item_name
+            ):
                 end_time = start_time
-            s += '\t' + self.syntax.create_cmd('run', [item_name], {
-                'start': start_time,
-                'end': end_time,
-                'runif': cond,
-                'enabled': 'yes' if enabled else 'no'
-            }) + '\n'
+            s += (
+                '\t'
+                + self.syntax.create_cmd(
+                    'run',
+                    [item_name],
+                    {
+                        'start': start_time,
+                        'end': end_time,
+                        'runif': cond,
+                        'enabled': 'yes' if enabled else 'no',
+                    },
+                )
+                + '\n'
+            )
         return s
 
     def prepare(self):
@@ -96,14 +105,21 @@ class Coroutines(Item):
             if not self.python_workspace._eval(self.syntax.compile_cond(cond)):
                 continue
             t = ItemTask(
-                self, self.experiment.items[item_name],
+                self,
+                self.experiment.items[item_name],
                 self.syntax.auto_type(self.syntax.eval_text(start_time)),
                 self.syntax.auto_type(self.syntax.eval_text(end_time)),
-                abort_on_end=item_name == self.var.end_after_item)
+                abort_on_end=item_name == self.var.end_after_item,
+            )
             self._schedule.append(t)
-        if self.var.function_name != "":
-            t = InlineTask(self, self.var.function_name, self.python_workspace,
-                           0, self.var.duration)
+        if self.var.function_name != '':
+            t = InlineTask(
+                self,
+                self.var.function_name,
+                self.python_workspace,
+                0,
+                self.var.duration,
+            )
             self._schedule.append(t)
 
     def run(self):
@@ -141,27 +157,27 @@ class Coroutines(Item):
             # De-activate coroutines by end time
             while active and active[0].stopped(dt):
                 active.pop(0)
-            dt = self.clock.time()-t0
+            dt = self.clock.time() - t0
             i += 1
-        self.event('killed after %d ms' % (self.clock.time()-t0))
+        self.event('killed after %d ms' % (self.clock.time() - t0))
         # Kill pending coroutines
         for task in active:
             task.kill()
-        self.event('trampoline took %d ms' % (self.clock.time()-t0))
+        self.event('trampoline took %d ms' % (self.clock.time() - t0))
         self.experiment.var.coroutines_cycles = i
         self.experiment.var.coroutines_duration = dt
-        self.experiment.var.coroutines_mean_cycle_duration = 1.*dt/i
-        self.event('%d cycles with an average duration of %.4f ms' %
-                   (
-                       self.experiment.var.coroutines_cycles,
-                       self.experiment.var.coroutines_mean_cycle_duration
-                   )
-                   )
+        self.experiment.var.coroutines_mean_cycle_duration = 1.0 * dt / i
+        self.event(
+            '%d cycles with an average duration of %.4f ms'
+            % (
+                self.experiment.var.coroutines_cycles,
+                self.experiment.var.coroutines_mean_cycle_duration,
+            )
+        )
 
     def var_info(self):
         l = []
-        l.append(("coroutines_cycles", "[Determined at runtime]"))
-        l.append(("coroutines_duration", "[Determined at runtime]"))
-        l.append(("coroutines_mean_cycle_duration",
-                 "[Determined at runtime]"))
+        l.append(('coroutines_cycles', '[Determined at runtime]'))
+        l.append(('coroutines_duration', '[Determined at runtime]'))
+        l.append(('coroutines_mean_cycle_duration', '[Determined at runtime]'))
         return l

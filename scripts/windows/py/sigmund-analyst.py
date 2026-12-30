@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
+# -*- coding:utf-8 -*-
 
 """
 This file is part of OpenSesame.
@@ -22,11 +22,11 @@ along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 def sigmund_analyst():
 
     from pyqt_code_editor import app
+
     app.launch_app()
 
 
 # checking if __name__ is __main__ is required to let multiprocessing correctly
 # work on Windows (or any other platform that is not able to use os.fork)
-if __name__ == "__main__":
-
+if __name__ == '__main__':
     sigmund_analyst()

@@ -14,32 +14,28 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import math
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Circle as CircleRuntime
 from libqtopensesame.widgets.sketchpad_inspector import Property
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('sketchpad', category='item')
 
 
 class Circle(BaseElement, CircleRuntime):
-
     EDITABLE_PROPERTIES = [
         Property('name', _('Name'), str),
-        Property('show_if', _('Show if'), str,
-                 widget='condition'),
+        Property('show_if', _('Show if'), str, widget='condition'),
         Property('x', _('X'), int, suffix=' px'),
         Property('y', _('Y'), int, suffix=' px'),
-        Property('r', _('Radius'), int, min=1,
-                 suffix=' px'),
-        Property('color', _('Color'), str,
-                 widget='color'),
-        Property('penwidth', _('Penwidth'), int, min=1,
-                 suffix=' px'),
+        Property('r', _('Radius'), int, min=1, suffix=' px'),
+        Property('color', _('Color'), str, widget='color'),
+        Property('penwidth', _('Penwidth'), int, min=1, suffix=' px'),
         Property('fill', _('Fill'), bool),
     ]
-
 
     pos_start = None
     preview = None
@@ -52,9 +48,13 @@ class Circle(BaseElement, CircleRuntime):
         cls.pos_start = pos
         xc = sketchpad.canvas.xcenter()
         yc = sketchpad.canvas.ycenter()
-        cls.preview = sketchpad.canvas.circle(pos[0], pos[1], 0,
+        cls.preview = sketchpad.canvas.circle(
+            pos[0],
+            pos[1],
+            0,
             color=cfg.sketchpad_preview_color,
-            penwidth=cfg.sketchpad_preview_penwidth)
+            penwidth=cfg.sketchpad_preview_penwidth,
+        )
 
     @classmethod
     def mouse_release(cls, sketchpad, pos):
@@ -67,13 +67,13 @@ class Circle(BaseElement, CircleRuntime):
             sketchpad.canvas.removeItem(cls.preview)
             return
         properties = {
-            'x':		cls.pos_start[0],
-            'y':		cls.pos_start[1],
-            'r':		cls.radius(pos),
-            'color': 	sketchpad.current_color(),
+            'x': cls.pos_start[0],
+            'y': cls.pos_start[1],
+            'r': cls.radius(pos),
+            'color': sketchpad.current_color(),
             'penwidth': sketchpad.current_penwidth(),
             'fill': sketchpad.current_fill(),
-            'show_if': sketchpad.current_show_if()
+            'show_if': sketchpad.current_show_if(),
         }
         e = Circle(sketchpad, properties=properties)
         cls.pos_start = None
@@ -88,15 +88,16 @@ class Circle(BaseElement, CircleRuntime):
         xc = sketchpad.canvas.xcenter()
         yc = sketchpad.canvas.ycenter()
         r = cls.radius(pos)
-        x = cls.pos_start[0]-r
-        y = cls.pos_start[1]-r
-        cls.preview.setRect(x, y, 2*r, 2*r)
+        x = cls.pos_start[0] - r
+        y = cls.pos_start[1] - r
+        cls.preview.setRect(x, y, 2 * r, 2 * r)
 
     @classmethod
     def radius(cls, pos):
 
-        return math.sqrt((pos[0]-cls.pos_start[0])**2 +
-                         (pos[1]-cls.pos_start[1])**2)
+        return math.sqrt(
+            (pos[0] - cls.pos_start[0]) ** 2 + (pos[1] - cls.pos_start[1]) ** 2
+        )
 
     @classmethod
     def reset(cls):
@@ -111,13 +112,13 @@ class Circle(BaseElement, CircleRuntime):
             return None
         r = cls.radius(pos)
         properties = {
-            'x':		cls.pos_start[0],
-            'y':		cls.pos_start[1],
-            'r':		r,
-            'color': 	sketchpad.current_color(),
+            'x': cls.pos_start[0],
+            'y': cls.pos_start[1],
+            'r': r,
+            'color': sketchpad.current_color(),
             'penwidth': sketchpad.current_penwidth(),
             'fill': sketchpad.current_fill(),
-            'show_if': sketchpad.current_show_if()
+            'show_if': sketchpad.current_show_if(),
         }
         e = circle(sketchpad, properties=properties)
         cls.pos_start = None

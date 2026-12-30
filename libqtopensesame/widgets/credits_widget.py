@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame import misc, metadata
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.widgets.base_widget import BaseWidget
@@ -21,8 +22,8 @@ from qtpy import QtWidgets, QtCore
 
 
 class CreditsWidget(BaseWidget):
-
     """A credits window, embedded in the start-new widget."""
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -32,12 +33,15 @@ class CreditsWidget(BaseWidget):
             A qtopensesame object.
         """
         super().__init__(main_window, ui='widgets.credits_widget')
-        self.ui.label_opensesame.setText(self.ui.label_opensesame.text() % {
-            'version': metadata.__version__,
-            'codename': metadata.codename,
-            'channel': metadata.channel,
-            'python_version': metadata.python_version
-        })
+        self.ui.label_opensesame.setText(
+            self.ui.label_opensesame.text()
+            % {
+                'version': metadata.__version__,
+                'codename': metadata.codename,
+                'channel': metadata.channel,
+                'python_version': metadata.python_version,
+            }
+        )
         self.ui.label_website.mousePressEvent = self.open_website
         self.ui.label_facebook.mousePressEvent = self.open_facebook
         self.ui.label_twitter.mousePressEvent = self.open_twitter

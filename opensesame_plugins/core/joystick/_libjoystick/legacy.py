@@ -19,12 +19,12 @@ You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 
 """
+
 import pygame
 from .basejoystick import BaseJoystick
 
 
 class Legacy(BaseJoystick):
-
     def __init__(self, experiment, device=0, joybuttonlist=None, timeout=None):
         """See _libjoystick.basejoystick"""
         self.js = pygame.joystick.Joystick(device)
@@ -51,10 +51,7 @@ class Legacy(BaseJoystick):
                     if event.key == pygame.K_ESCAPE:
                         self.experiment.pause()
                 if event.type == pygame.JOYBUTTONDOWN:
-                    if (
-                            joybuttonlist is None or
-                            event.button + 1 in joybuttonlist
-                    ):
+                    if joybuttonlist is None or event.button + 1 in joybuttonlist:
                         bpress = event.button + 1
                         return bpress, time
         return None, time
@@ -147,10 +144,7 @@ class Legacy(BaseJoystick):
                     if event.key == pygame.K_ESCAPE:
                         self.experiment.pause()
                 if event.type == pygame.JOYBUTTONDOWN:
-                    if (
-                            joybuttonlist is None or
-                            event.button + 1 in joybuttonlist
-                    ):
+                    if joybuttonlist is None or event.button + 1 in joybuttonlist:
                         eventtype = 'joybuttonpress'
                         bpress = event.button + 1
                         pygame.event.set_blocked(pygame.JOYHATMOTION)
@@ -192,7 +186,7 @@ class Legacy(BaseJoystick):
             self.js.get_numbuttons(),
             self.js.get_numaxes(),
             self.js.get_numballs(),
-            self.js.get_numhats()
+            self.js.get_numhats(),
         ]
         return ninputs
 
@@ -203,10 +197,10 @@ class Legacy(BaseJoystick):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 self.experiment.pause()
             if event.type in (
-                    pygame.JOYBUTTONDOWN,
-                    pygame.JOYAXISMOTION,
-                    pygame.JOYBALLMOTION,
-                    pygame.JOYHATMOTION
+                pygame.JOYBUTTONDOWN,
+                pygame.JOYAXISMOTION,
+                pygame.JOYBALLMOTION,
+                pygame.JOYHATMOTION,
             ):
                 joyinput = True
         return joyinput

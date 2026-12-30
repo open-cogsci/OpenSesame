@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame import metadata
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('opensesame_4_notifications', category='extension')
 
 
 class opensesame_4_notifications(BaseExtension):
-
     """Provides tips for new users of OpenSesame 4."""
+
     def event_os4n_dismiss_old_experiment(self):
         """Permanently disables the old-experiment tab."""
         cfg.os4n_old_experiment_notification = False
@@ -41,14 +43,15 @@ class opensesame_4_notifications(BaseExtension):
         exp_api = self.experiment.front_matter['API']
         # If the major API of the experiment is the same, and the minor API is
         # the same or older
-        if exp_api.version[0] == metadata.api.version[0] and \
-                exp_api.version[1] <= metadata.api.version[1]:
+        if (
+            exp_api.version[0] == metadata.api.version[0]
+            and exp_api.version[1] <= metadata.api.version[1]
+        ):
             return
         self.main_window.current_path = None
         self.main_window.window_message('New experiment')
         self.main_window.set_unsaved(True)
         if not cfg.os4n_old_experiment_notification:
             return
-        src = 'old-experiment.md' if exp_api < metadata.api \
-            else 'new-experiment.md'
+        src = 'old-experiment.md' if exp_api < metadata.api else 'new-experiment.md'
         self.tabwidget.open_markdown(self.ext_resource(src))

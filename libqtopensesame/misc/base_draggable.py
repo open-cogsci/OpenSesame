@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc import drag_and_drop
 from libqtopensesame.misc.base_component import BaseComponent
 
 
 class BaseDraggable:
-
     """A base class for components that support drag and drop."""
+
     def set_supported_drop_types(self, types=None):
 
         if not hasattr(self, 'setAcceptDrops'):

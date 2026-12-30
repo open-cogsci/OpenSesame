@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import textwrap
 from libopensesame.widgets._widget import Widget
@@ -21,7 +22,6 @@ from openexp.canvas_elements import RichText
 
 
 class Label(Widget):
-
     """The `Label` widget is a non-interactive string of text.
 
     __Example
@@ -42,6 +42,7 @@ class Label(Widget):
 
     [TOC]
     """
+
     def __init__(self, form, text='label', frame=False, center=True):
         """Constructor to create a new `Label` object. You do not generally
         call this constructor directly, but use the `Label()` factory
@@ -77,14 +78,15 @@ class Label(Widget):
 
         x, y, w, h = self.rect
         if self.center:
-            x += w/2
-            y += h/2
+            x += w / 2
+            y += h / 2
         else:
             x += self.x_pad
             y += self.y_pad
-        w -= 2*self.x_pad
-        self._text_element = RichText(self.text, center=self.center,
-                                      x=x, y=y, max_width=w, html=self.html).construct(self.canvas)
+        w -= 2 * self.x_pad
+        self._text_element = RichText(
+            self.text, center=self.center, x=x, y=y, max_width=w, html=self.html
+        ).construct(self.canvas)
         self.canvas.add_element(self._text_element)
         Widget._init_canvas_elements(self)
 

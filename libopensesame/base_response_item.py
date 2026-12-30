@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.item import Item
 from libopensesame.exceptions import InvalidValue
@@ -23,7 +24,7 @@ class BaseResponseItem(Item):
     """The base class for items that collect responses, such as
     keyboard_response, mouse_response, joystick, etc.
     """
-    
+
     # Override as True for objects that should be included in feedback
     process_feedback = False
 
@@ -88,8 +89,12 @@ class BaseResponseItem(Item):
         else:
             correct = None
         self.responses.add(
-            response=response, response_time=t1-self._t0, correct=correct,
-            item=self.name, feedback=self.process_feedback)
+            response=response,
+            response_time=t1 - self._t0,
+            correct=correct,
+            item=self.name,
+            feedback=self.process_feedback,
+        )
 
     def prepare(self):
         super().prepare()
@@ -110,17 +115,17 @@ class BaseResponseItem(Item):
 
     def var_info(self):
         l = []
-        l.append(("response", "[Depends on response]"))
-        l.append(("response_time", "[Depends on response]"))
-        l.append(("response_%s" % self.name, "[Depends on response]"))
-        l.append(("response_time_%s" % self.name, "[Depends on response]"))
+        l.append(('response', '[Depends on response]'))
+        l.append(('response_time', '[Depends on response]'))
+        l.append(('response_%s' % self.name, '[Depends on response]'))
+        l.append(('response_time_%s' % self.name, '[Depends on response]'))
         if self.process_feedback:
-            l.append(("correct", "[Depends on response]"))
-            l.append(("correct_%s" % self.name, "[Depends on response]"))
-            l.append(("average_response_time", "[Depends on response]"))
-            l.append(("avg_rt", "[Depends on response]"))
-            l.append(("accuracy", "[Depends on response]"))
-            l.append(("acc", "[Depends on response]"))
+            l.append(('correct', '[Depends on response]'))
+            l.append(('correct_%s' % self.name, '[Depends on response]'))
+            l.append(('average_response_time', '[Depends on response]'))
+            l.append(('avg_rt', '[Depends on response]'))
+            l.append(('accuracy', '[Depends on response]'))
+            l.append(('acc', '[Depends on response]'))
         return super().var_info() + l
 
     # Private functions
@@ -138,10 +143,12 @@ class BaseResponseItem(Item):
             return
         try:
             timeout = int(timeout)
-            assert(timeout >= 0)
+            assert timeout >= 0
         except Exception:
-            raise InvalidValue(f'"{timeout}" is not a valid timeout. '
-                               f'Expecting a positive integer or "infinite".')
+            raise InvalidValue(
+                f'"{timeout}" is not a valid timeout. '
+                f'Expecting a positive integer or "infinite".'
+            )
         return timeout
 
     def _prepare_responses(self, var):

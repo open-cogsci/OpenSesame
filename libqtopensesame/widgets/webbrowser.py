@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_read
 import os
 import platform
@@ -26,6 +27,7 @@ from libqtopensesame.misc import display
 from libqtopensesame.misc.translate import translation_context
 from qtpy.QtWebEngineWidgets import QWebEngineView as WebView
 from qtpy.QtWebEngineWidgets import QWebEnginePage as WebPage
+
 _ = translation_context('webbrowser', category='core')
 
 
@@ -38,6 +40,7 @@ class SmallWebview(WebView):
     """A wrapper around QWebView too override the sizeHint, which prevents the
     browser from resizing to small sizes.
     """
+
     def sizeHint(self):
         """Gives a size hint.
 
@@ -53,6 +56,7 @@ class SmallWebpage(WebPage):
     acceptNavigationRequest function, which determines what needs to be done
     after a link is clicked.
     """
+
     def acceptNavigationRequest(self, *args):
         """Handles navigation requests to the browser, which can originate from
         link clicks, or other sources. the arguments and their order differ
@@ -92,11 +96,12 @@ class SmallWebpage(WebPage):
 
 class Webbrowser(BaseWidget):
     """A browser widget used to display online and offline help pages.
-    
+
     Parameters
     ----------
     main_window: QtOpenSesame, optional
     """
+
     def __init__(self, main_window):
         super().__init__(main_window, ui='widgets.webbrowser_widget')
         self._current_url = ''
@@ -133,13 +138,13 @@ class Webbrowser(BaseWidget):
         """
         if isinstance(url, QtCore.QUrl):
             url = url.toString()
-        if url.endswith('.md') and not url.startswith('http://') \
-                and not url.startswith('https://'):
+        if (
+            url.endswith('.md')
+            and not url.startswith('http://')
+            and not url.startswith('https://')
+        ):
             self.ui.top_widget.hide()
-            self.load_markdown(
-                safe_read(url), url=os.path.basename(url),
-                tmpl=tmpl
-            )
+            self.load_markdown(safe_read(url), url=os.path.basename(url), tmpl=tmpl)
             return
         self.ui.top_widget.show()
         self._current_url = url
@@ -239,8 +244,7 @@ class Webbrowser(BaseWidget):
             return
         if len(cmd) > 2 and cmd[0] == 'item':
             try:
-                self.experiment.items[cmd[1]].open_tab(phase=cmd[2],
-                                                       args=cmd[3:])
+                self.experiment.items[cmd[1]].open_tab(phase=cmd[2], args=cmd[3:])
             except ItemDoesNotExist:
                 # The most likely case in which an item does not exist is when
                 # there is an error from an Unknown item. We don't want to

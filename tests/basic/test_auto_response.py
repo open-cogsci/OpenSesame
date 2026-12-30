@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import random
 import unittest
@@ -41,7 +42,6 @@ def _experiment():
 
 
 class _Clock:
-
     """A clock that records sleeps and advances by the slept time, so that
     the response times that the backends report can be checked without a
     real display.
@@ -60,7 +60,6 @@ class _Clock:
 
 
 class CheckSelection(unittest.TestCase):
-
     """
     desc:
         The backends are selected through the experiment variables, like any
@@ -88,7 +87,6 @@ class CheckSelection(unittest.TestCase):
 
 
 class CheckKeyboardLogic(unittest.TestCase):
-
     """
     desc:
         Checks the emulated key presses: the response times, the keylist,
@@ -164,7 +162,6 @@ class CheckKeyboardLogic(unittest.TestCase):
 
 
 class CheckMouseLogic(unittest.TestCase):
-
     """
     desc:
         Checks the emulated mouse clicks: the response times, the button
@@ -224,7 +221,6 @@ class CheckMouseLogic(unittest.TestCase):
 
 
 class CheckPause(unittest.TestCase):
-
     """
     desc:
         A test run cannot show a pause screen, because nobody can dismiss it.

@@ -14,14 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame. If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.base_response_item import BaseResponseItem
 from openexp.keyboard import Keyboard
 
 
 class Joystick(BaseResponseItem):
-
-    reference_doc = '''# Reference for joystick (unindented item body, without `define`).
+    reference_doc = """# Reference for joystick (unindented item body, without `define`).
 # Collects a button from a joystick/gamepad, or numeric keys in dummy mode.
 set description "Collects input from a joystick or gamepad"
 # Milliseconds or infinite.
@@ -36,16 +36,14 @@ set _device 0
 set _dummy no
 # Responses update response, response_time, correct, acc, and avg_rt.
 # The joystick object also supports axes, balls, and hats through inline_script.
-'''
+"""
 
     process_feedback = True
     # Included in the system diagnostics in dummy mode, which uses the
     # keyboard backend and therefore needs a timeout. No joystick hardware is
     # exercised. See libopensesame.diagnostics.discovery.
     auto_diagnostics = {'_dummy': 'yes', 'timeout': 100}
-    auto_diagnostics_note = (
-        'Dummy mode: no joystick hardware was exercised.'
-    )
+    auto_diagnostics_note = 'Dummy mode: no joystick hardware was exercised.'
 
     def reset(self):
         self.var.timeout = 'infinite'
@@ -63,26 +61,28 @@ set _dummy no
     def _get_button_press(self):
         """Calls libjoystick.get_button_press() with the correct arguments."""
         return self.experiment.joystick.get_joybutton(
-            joybuttonlist=self._allowed_responses,
-            timeout=self._timeout
+            joybuttonlist=self._allowed_responses, timeout=self._timeout
         )
 
     def prepare_response_func(self):
         self._keyboard = Keyboard(
             self.experiment,
             keylist=(
-                self._allowed_responses if self._allowed_responses
+                self._allowed_responses
+                if self._allowed_responses
                 else list(range(0, 10))  # Only numeric keys
             ),
-            timeout=self._timeout
+            timeout=self._timeout,
         )
         if self.var._dummy == 'yes':
             return self._keyboard.get_key
         # Dynamically load a joystick instance
         if not hasattr(self.experiment, 'joystick'):
             from .libjoystick import LibJoystick
-            self.experiment.joystick = LibJoystick(self.experiment, 
-                                                   device=self.var._device)
+
+            self.experiment.joystick = LibJoystick(
+                self.experiment, device=self.var._device
+            )
             self.python_workspace['joystick'] = self.experiment.joystick
         if self._allowed_responses is not None:
             self._allowed_responses = [int(r) for r in self._allowed_responses]

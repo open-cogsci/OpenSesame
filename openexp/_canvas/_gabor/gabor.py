@@ -14,19 +14,43 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._element.element import Element
 
 
 class Gabor(Element):
+    def __init__(
+        self,
+        canvas,
+        x=0,
+        y=0,
+        orient=0,
+        freq=0.05,
+        env='gaussian',
+        size=96,
+        stdev=12,
+        phase=0,
+        col1='white',
+        col2='black',
+        bgmode='avg',
+    ):
 
-    def __init__(self, canvas, x=0, y=0, orient=0, freq=.05, env='gaussian',
-                 size=96, stdev=12, phase=0, col1='white', col2='black',
-                 bgmode='avg'):
-
-        Element.__init__(self, canvas, x=x, y=y, orient=orient, freq=freq,
-                         env=env, size=size, stdev=stdev, phase=phase, col1=col1,
-                         col2=col2, bgmode=bgmode)
+        Element.__init__(
+            self,
+            canvas,
+            x=x,
+            y=y,
+            orient=orient,
+            freq=freq,
+            env=env,
+            size=size,
+            stdev=stdev,
+            phase=phase,
+            col1=col1,
+            col2=col2,
+            bgmode=bgmode,
+        )
 
     @property
     def rect(self):
-        return self.x-self.size//2, self.y-self.size//2, self.size, self.size
+        return self.x - self.size // 2, self.y - self.size // 2, self.size, self.size

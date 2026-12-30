@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import BackendNotSupported
 from libopensesame.misc import camel_case
 from importlib import import_module
@@ -32,7 +33,8 @@ def LibJoystick(experiment, **kwargs):
     """
     if experiment.var.canvas_backend == 'psycho':
         raise BackendNotSupported(
-            'The joystick plug-in does not yet support the psycho back-end')
+            'The joystick plug-in does not yet support the psycho back-end'
+        )
     backend = 'legacy'
     mod = import_module(f'{_libjoystick.__package__}.{backend}')
     cls = getattr(mod, camel_case(backend))

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import os
 from libqtopensesame.items.sequence import Sequence
@@ -24,12 +25,12 @@ from libqtopensesame.widgets.tree_item_item import TreeItemItem
 from libqtopensesame.validators import DurationValidator
 from . import Coroutines, ItemsAdapter, TreeOverviewAdapter
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('coroutines', category='plugins')
 
 
 class QtCoroutines(Coroutines, Sequence):
-
-    reference_doc = '''# Reference for coroutines (unindented item body, without `define`).
+    reference_doc = """# Reference for coroutines (unindented item body, without `define`).
 # Runs supported items in rapid alternation on a shared timeline, not in parallel.
 set description "Run items simultaneously"
 # Maximum timeline duration in milliseconds.
@@ -51,7 +52,7 @@ run keyboard_response start=0 end=2000 runif="always" enabled=yes
 # Inline-script Run phases execute every cycle and should be very short.
 # Raise AbortCoroutines() to end the timeline early. Timing variables:
 # coroutines_cycles, coroutines_duration, coroutines_mean_cycle_duration.
-'''
+"""
 
     help_url = 'manual/structure/coroutines'
 
@@ -81,7 +82,7 @@ run keyboard_response start=0 end=2000 runif="always" enabled=yes
     @items.setter
     def items(self, val):
         """A setter that maps an items list to a schedule list."""
-        self.schedule = self.schedule[:len(val)]
+        self.schedule = self.schedule[: len(val)]
         self._items = ItemsAdapter(self.schedule)
         for i, (item_name, cond, enabled) in enumerate(val):
             start_time = self.schedule[i][1]
@@ -94,19 +95,24 @@ run keyboard_response start=0 end=2000 runif="always" enabled=yes
         self.treewidget.setup(self.main_window)
         self.treewidget.structure_change.connect(self.update)
         self.treewidget.text_change.connect(self.update_script)
-        self.treewidget.setHeaderLabels([_('Item name'), ('Run if'),
-                                         _('Start time'),
-                                         _('End time (if applicable)')])
+        self.treewidget.setHeaderLabels(
+            [_('Item name'), ('Run if'), _('Start time'), _('End time (if applicable)')]
+        )
         self.set_focus_widget(self.treewidget)
         self.edit_vbox.addWidget(self.treewidget)
-        self.add_line_edit_control('duration', _('Duration'),
-            validator=DurationValidator(self.main_window, default='5000'))
-        self._combobox_end_after_item = self.add_combobox_control(
-            'end_after_item', _('End after item (optional)'),
-            options=[s[0] for s in self.schedule]
+        self.add_line_edit_control(
+            'duration',
+            _('Duration'),
+            validator=DurationValidator(self.main_window, default='5000'),
         )
-        self.add_checkbox_control('flush_keyboard',
-                                  _('Flush pending key presses at coroutines start'))
+        self._combobox_end_after_item = self.add_combobox_control(
+            'end_after_item',
+            _('End after item (optional)'),
+            options=[s[0] for s in self.schedule],
+        )
+        self.add_checkbox_control(
+            'flush_keyboard', _('Flush pending key presses at coroutines start')
+        )
 
     def edit_widget(self):
         super().edit_widget()
@@ -127,16 +133,16 @@ run keyboard_response start=0 end=2000 runif="always" enabled=yes
                 if name == to_name:
                     self._refresh()
 
-    def build_item_tree(self, toplevel=None, items=[], max_depth=-1,
-                        extra_info=None):
+    def build_item_tree(self, toplevel=None, items=[], max_depth=-1, extra_info=None):
         widget = TreeItemItem(self, extra_info=extra_info)
         items.append(self.name)
         if max_depth < 0 or max_depth > 1:
             for item, start_time, end_time, cond, enabled in self.schedule:
                 if item in self.experiment.items:
                     self.experiment.items[item].build_item_tree(
-                        widget, items, max_depth=max_depth-1, extra_info=cond)
-                    child = widget.child(widget.childCount()-1)
+                        widget, items, max_depth=max_depth - 1, extra_info=cond
+                    )
+                    child = widget.child(widget.childCount() - 1)
                     if enabled:
                         child.setText(2, safe_decode(start_time))
                         if not self.is_oneshot_coroutine(item):
@@ -155,8 +161,8 @@ run keyboard_response start=0 end=2000 runif="always" enabled=yes
     def insert_child_item(self, item_name, index=0):
         if not self.is_coroutine(item_name):
             self.extension_manager.fire(
-                'notify',
-                message=_('"%s" does not support coroutines.') % item_name)
+                'notify', message=_('"%s" does not support coroutines.') % item_name
+            )
             return
         super().insert_child_item(item_name, index=index)
         self._refresh()
@@ -179,8 +185,9 @@ run keyboard_response start=0 end=2000 runif="always" enabled=yes
         current_index = 0
         for i, (item_name, st, et, cond, enabled) in enumerate(self.schedule):
             if self.var.end_after_item == item_name:
-                current_index = i+1
+                current_index = i + 1
             self._combobox_end_after_item.addItem(
                 self.theme.qicon(self.experiment.items[item_name].item_icon()),
-                item_name)
+                item_name,
+            )
         self._combobox_end_after_item.setCurrentIndex(current_index)

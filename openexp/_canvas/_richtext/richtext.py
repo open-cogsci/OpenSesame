@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public Licensepass
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 import sys
 from openexp import resources
@@ -22,11 +23,7 @@ from libopensesame import misc
 from libopensesame.oslogging import oslogger
 import warnings
 from openexp._canvas._element.element import Element
-from qtpy.QtWidgets import (
-    QGraphicsTextItem,
-    QStyleOptionGraphicsItem,
-    QApplication
-)
+from qtpy.QtWidgets import QGraphicsTextItem, QStyleOptionGraphicsItem, QApplication
 from qtpy.QtGui import QPixmap, QPainter, QColor, QFont, QFontDatabase, QImage
 from qtpy.QtCore import Qt, QCoreApplication
 from PIL import Image
@@ -38,7 +35,7 @@ FONTS = [
     'arabic',
     'chinese-japanese-korean',
     'hindi',
-    'hebrew'
+    'hebrew',
 ]
 font_database = None
 font_substitutions = []
@@ -46,16 +43,8 @@ pyqt_initialized = False
 
 
 class RichText(Element):
-
     def __init__(
-            self,
-            canvas,
-            text,
-            center=True,
-            x=None,
-            y=None,
-            max_width=None,
-            **properties
+        self, canvas, text, center=True, x=None, y=None, max_width=None, **properties
     ):
 
         global pyqt_initialized
@@ -65,13 +54,15 @@ class RichText(Element):
             pyqt_initialized = True
         x, y = canvas.none_to_center(x, y)
         properties = properties.copy()
-        properties.update({
-            'text': safe_decode(text),
-            'center': center,
-            'x': x,
-            'y': y,
-            'max_width': max_width
-        })
+        properties.update(
+            {
+                'text': safe_decode(text),
+                'center': center,
+                'x': x,
+                'y': y,
+                'max_width': max_width,
+            }
+        )
         self._cached_size = None
         Element.__init__(self, canvas, **properties)
 
@@ -83,13 +74,15 @@ class RichText(Element):
         # these folders are depends on the version of Qt4, but these are two
         # possible locations.
         qt_plugin_path = os.path.join(
-            os.path.dirname(sys.executable), 'Library', 'plugins')
+            os.path.dirname(sys.executable), 'Library', 'plugins'
+        )
         if os.path.isdir(qt_plugin_path):
             QCoreApplication.addLibraryPath(
                 safe_decode(qt_plugin_path, enc=sys.getfilesystemencoding())
             )
         qt_plugin_path = os.path.join(
-            os.path.dirname(sys.executable), 'Library', 'lib', 'qt4', 'plugins')
+            os.path.dirname(sys.executable), 'Library', 'lib', 'qt4', 'plugins'
+        )
         if os.path.isdir(qt_plugin_path):
             QCoreApplication.addLibraryPath(
                 safe_decode(qt_plugin_path, enc=sys.getfilesystemencoding())
@@ -166,10 +159,7 @@ class RichText(Element):
         t.setDefaultTextColor(QColor(self.color.hexcolor))
         if self.html:
             text = self.text.replace('\n', '<br />')
-            t.setHtml(
-                '<div align="center">%s</div>' % text
-                if self.center else text
-            )
+            t.setHtml('<div align="center">%s</div>' % text if self.center else text)
         else:
             t.setPlainText(self.text)
         mw = self.max_width
@@ -183,7 +173,7 @@ class RichText(Element):
         f = QFont(
             self.font_family,
             weight=QFont.Bold if self.font_bold else QFont.Normal,
-            italic=self.font_italic
+            italic=self.font_italic,
         )
         for family, substitute in font_substitutions:
             f.insertSubstitution(substitute, family)
@@ -210,7 +200,7 @@ class RichText(Element):
         t.paint(painter, QStyleOptionGraphicsItem(), None)
         painter.end()
         return pixmap.toImage()
-        
+
     def _qimage_to_pil(self, qimage):
         """This functions takes a QImage and returns a PIL Image. If available,
         this uses PIL's built-in conversion tool, but since this has broken
@@ -222,6 +212,7 @@ class RichText(Element):
         except (ImportError, TypeError):
             pass
         import numpy as np
+
         oslogger.info('no Qt bindings, using custom QImage to PIL conversion')
         qimage = qimage.convertToFormat(QImage.Format_ARGB32)
         width = qimage.width()

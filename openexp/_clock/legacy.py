@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._clock.clock import Clock
 import pygame
 
 
 class Legacy(Clock):
-
     """For docstrings, see openexp._clock.clock."""
+
     def time(self):
 
         return float(pygame.time.get_ticks())

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from libopensesame.oslogging import oslogger
 from qtpy import QtWidgets
@@ -24,6 +25,7 @@ from libopensesame.misc import yes_no_to_bool
 from openexp._color.color import Color
 from openexp import backend
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('general_properties', category='core')
 
 
@@ -42,7 +44,7 @@ class GeneralProperties(BaseWidget):
         # Set the header, with the icon, label and script button
         self.header_widget = GeneralHeaderWidget(self, self.main_window)
         header_hbox = QtWidgets.QHBoxLayout()
-        header_hbox.addWidget(self.theme.qlabel("experiment"))
+        header_hbox.addWidget(self.theme.qlabel('experiment'))
         header_hbox.addWidget(self.header_widget)
         header_hbox.addStretch()
         header_hbox.setContentsMargins(0, 0, 0, 0)
@@ -58,8 +60,7 @@ class GeneralProperties(BaseWidget):
         # Set the backend combobox
         self._backend_button_group = QtWidgets.QButtonGroup()
         for id_, (name, info) in enumerate(backend.backend_info().items()):
-            radio_button = QtWidgets.QRadioButton(
-                f'{info["description"]} ({name})')
+            radio_button = QtWidgets.QRadioButton(f'{info["description"]} ({name})')
             self._backend_button_group.addButton(radio_button)
             self._backend_button_group.setId(radio_button, id_)
             self.ui.layout_backend_list.addWidget(radio_button)
@@ -69,7 +70,7 @@ class GeneralProperties(BaseWidget):
         )
         self.quick_connect(
             slot=self.main_window.ui.tabwidget.open_backend_settings,
-            signals=[self.ui.button_backend_settings.clicked]
+            signals=[self.ui.button_backend_settings.clicked],
         )
         self.quick_connect(
             slot=self.apply_changes,
@@ -81,7 +82,8 @@ class GeneralProperties(BaseWidget):
                 self.ui.edit_background.textEdited,
                 self.ui.widget_font.font_changed,
                 self._backend_button_group.idClicked,
-            ])
+            ],
+        )
         self.tab_name = '__general_properties__'
         self.on_activate = self.refresh
 
@@ -102,41 +104,36 @@ class GeneralProperties(BaseWidget):
         self.main_window.set_busy(True)
         self.main_window.extension_manager.fire('prepare_change_experiment')
         # Set the title and the description
-        title = self.experiment.syntax.sanitize(
-            self.header_widget.edit_name.text())
+        title = self.experiment.syntax.sanitize(self.header_widget.edit_name.text())
         if title != self.experiment.var.title:
             self.experiment.var.title = title
             self.experiment.build_item_tree()
-        desc = self.experiment.syntax.sanitize(
-            self.header_widget.edit_desc.text())
+        desc = self.experiment.syntax.sanitize(self.header_widget.edit_desc.text())
         self.experiment.var.description = desc
         # Set the backend
         if self.ui.widget_backend_list.isEnabled():
             i = self._backend_button_group.checkedId()
             name, info = list(backend.backend_info().items())[i]
             oslogger.info(f'setting backend to {name}')
-            self.experiment.var.canvas_backend = info["canvas"]
-            self.experiment.var.keyboard_backend = info["keyboard"]
-            self.experiment.var.mouse_backend = info["mouse"]
-            self.experiment.var.sampler_backend = info["sampler"]
-            self.experiment.var.clock_backend = info["clock"]
-            self.experiment.var.color_backend = info["color"]
+            self.experiment.var.canvas_backend = info['canvas']
+            self.experiment.var.keyboard_backend = info['keyboard']
+            self.experiment.var.mouse_backend = info['mouse']
+            self.experiment.var.sampler_backend = info['sampler']
+            self.experiment.var.clock_backend = info['clock']
+            self.experiment.var.color_backend = info['color']
             self.ui.button_backend_settings.setEnabled(info['settings'])
         else:
-            oslogger.debug(
-                'not setting back-end, because a custom backend is selected')
+            oslogger.debug('not setting back-end, because a custom backend is selected')
             self.ui.button_backend_settings.setEnabled(False)
         # Set the display width
         width = self.ui.spinbox_width.value()
         height = self.ui.spinbox_height.value()
-        if self.experiment.var.width != width or \
-                self.experiment.var.height != height:
+        if self.experiment.var.width != width or self.experiment.var.height != height:
             self.main_window.update_resolution(width, height)
         # Set the foreground color. If there are no variables in the color
         # definition, then we check whether it is a valid color specification.
         # If not, then we revert the change and notify the user.
-        foreground = self.experiment.syntax.sanitize(
-            self.ui.edit_foreground.text())
+        foreground = self.experiment.syntax.sanitize(self.ui.edit_foreground.text())
         if not self.experiment.syntax.contains_variables(foreground):
             try:
                 Color.to_hex(foreground)
@@ -146,8 +143,7 @@ class GeneralProperties(BaseWidget):
         self.ui.edit_foreground.setText(foreground)
         self.experiment.var.foreground = foreground
         # Set the background color
-        background = self.experiment.syntax.sanitize(
-            self.ui.edit_background.text())
+        background = self.experiment.syntax.sanitize(self.ui.edit_background.text())
         if not self.experiment.syntax.contains_variables(background):
             try:
                 Color.to_hex(background)
@@ -159,20 +155,18 @@ class GeneralProperties(BaseWidget):
         # Set the font
         self.experiment.var.font_family = self.ui.widget_font.family
         self.experiment.var.font_size = self.ui.widget_font.size
-        self.experiment.var.font_italic = \
-            'yes' if self.ui.widget_font.italic else 'no'
-        self.experiment.var.font_bold = \
-            'yes' if self.ui.widget_font.bold else 'no'
+        self.experiment.var.font_italic = 'yes' if self.ui.widget_font.italic else 'no'
+        self.experiment.var.font_bold = 'yes' if self.ui.widget_font.bold else 'no'
         # Other checkboxes
-        self.experiment.var.disable_garbage_collection = \
-            'yes' if self.ui.checkbox_disable_garbage_collection.isChecked() \
-            else 'no'
+        self.experiment.var.disable_garbage_collection = (
+            'yes' if self.ui.checkbox_disable_garbage_collection.isChecked() else 'no'
+        )
         # Refresh the interface and unlock the general tab
         self.lock = False
         self.main_window.extension_manager.fire('change_experiment')
         self.main_window.set_busy(False)
         self.main_window.set_unsaved()
-        
+
     def _reset_backend(self):
         """Resets the backend to the default backend settings"""
         self.experiment.var.canvas_backend = 'psycho'
@@ -194,7 +188,7 @@ class GeneralProperties(BaseWidget):
         self.set_header_label()
         # Select the backend
         backend_name = backend.backend_match(self.experiment)
-        if backend_name == "custom":
+        if backend_name == 'custom':
             self.ui.widget_reset_backend.setVisible(True)
             self.ui.widget_backend_list.setDisabled(True)
             self.ui.button_backend_settings.setDisabled(True)
@@ -214,16 +208,15 @@ class GeneralProperties(BaseWidget):
             self.ui.spinbox_height.setValue(int(self.experiment.var.height))
         except ValueError:
             self.experiment.notify(
-                _("Failed to parse the resolution. Expecting positive numeric values.")
+                _('Failed to parse the resolution. Expecting positive numeric values.')
             )
         # Set the colors
-        self.ui.edit_foreground.setText(safe_decode(
-            self.experiment.var.foreground))
-        self.ui.edit_background.setText(safe_decode(
-            self.experiment.var.background))
+        self.ui.edit_foreground.setText(safe_decode(self.experiment.var.foreground))
+        self.ui.edit_background.setText(safe_decode(self.experiment.var.background))
         self.ui.widget_font.initialize(self.experiment)
         self.ui.checkbox_disable_garbage_collection.setChecked(
-            yes_no_to_bool(self.experiment.var.disable_garbage_collection))
+            yes_no_to_bool(self.experiment.var.disable_garbage_collection)
+        )
         # Release the general tab
         self.lock = False
 

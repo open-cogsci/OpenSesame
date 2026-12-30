@@ -14,15 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.widgets.header_widget import HeaderWidget
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('general_header_widget', category='core')
 
 
 class GeneralHeaderWidget(HeaderWidget):
     """The widget containing the clickable title and description of the
     experiment.
-    
+
     Parameters
     ----------
     general_tab
@@ -30,6 +32,7 @@ class GeneralHeaderWidget(HeaderWidget):
     main_window
         A qtopensesame object.
     """
+
     def __init__(self, general_tab, main_window):
         super().__init__(main_window.experiment)
         self.general_tab = general_tab
@@ -38,7 +41,7 @@ class GeneralHeaderWidget(HeaderWidget):
         """Updates the header so that it's content match the item."""
         self.set_name(self.experiment.var.title)
         self.set_desc(self.experiment.var.description)
-        
+
     def set_name(self, name, label_type=None):
         """Sets the name.
 

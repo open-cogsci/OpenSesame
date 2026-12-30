@@ -19,6 +19,7 @@ Fault-injection items for the system diagnostics. Test-only.
 Each fault is a plugin of its own (one folder per item, as for real
 plugins), whose module re-exports the item class from here.
 """
+
 import os
 import signal
 import time
@@ -27,7 +28,6 @@ from libopensesame.item import Item
 
 
 class FaultException(Item):
-
     """Raises during prepare()."""
 
     auto_diagnostics = True
@@ -37,7 +37,6 @@ class FaultException(Item):
 
 
 class FaultCrash(Item):
-
     """Ends the process abruptly with os._exit(1), during run()."""
 
     auto_diagnostics = True
@@ -47,7 +46,6 @@ class FaultCrash(Item):
 
 
 class FaultHang(Item):
-
     """Sleeps forever during run()."""
 
     auto_diagnostics = True
@@ -58,7 +56,6 @@ class FaultHang(Item):
 
 
 class FaultSignal(Item):
-
     """Sends SIGKILL to itself during run()."""
 
     auto_diagnostics = True

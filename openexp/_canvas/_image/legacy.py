@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import os
 import pygame
@@ -23,7 +24,6 @@ from openexp._canvas._element.legacy import LegacyElement
 
 
 class Legacy(LegacyElement, Image):
-
     def prepare(self):
 
         if not hasattr(self, '_image_surface') or self._dirty:
@@ -44,22 +44,26 @@ class Legacy(LegacyElement, Image):
                     self._image_surface.convert_alpha(), -self.rotation
                 )
                 w2, h2 = self._image_surface.get_size()
-                self._dx = (w2-w1)/2
-                self._dy = (h2-h1)/2
+                self._dx = (w2 - w1) / 2
+                self._dy = (h2 - h1) / 2
             else:
                 self._dx = self._dy = 0
             if self.scale is not None:
                 try:
                     self._image_surface = pygame.transform.smoothscale(
                         self._image_surfacesurface,
-                        (int(self._image_surface.get_width()*self.scale),
-                         int(self._image_surface.get_height()*self.scale))
+                        (
+                            int(self._image_surface.get_width() * self.scale),
+                            int(self._image_surface.get_height() * self.scale),
+                        ),
                     )
                 except:
                     self._image_surface = pygame.transform.scale(
                         self._image_surface,
-                        (int(self._image_surface.get_width()*self.scale),
-                         int(self._image_surface.get_height()*self.scale))
+                        (
+                            int(self._image_surface.get_width() * self.scale),
+                            int(self._image_surface.get_height() * self.scale),
+                        ),
                     )
                 self._dx *= self.scale
                 self._dy *= self.scale

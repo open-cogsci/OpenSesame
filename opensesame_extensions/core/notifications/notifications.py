@@ -17,40 +17,39 @@ This module is distributed under the Apache v2.0 License.
 You should have received a copy of the Apache v2.0 License
 along with this module. If not, see <http://www.apache.org/licenses/>.
 """
+
 import QNotifications
 import time
 import platform
 from libqtopensesame.extensions import BaseExtension
 
 
-__author__ = "Daniel Schreij"
-__license__ = "GPLv3"
+__author__ = 'Daniel Schreij'
+__license__ = 'GPLv3'
 
 
 class Notifications(BaseExtension):
-
     def event_startup(self):
 
         self.old_notifications = {}
         self.expiration_time = 60  # a minute
         self._suspend = False
         self.notification_area = QNotifications.QNotificationArea(
-            self.tabwidget,
-            useGlobalCSS=True
+            self.tabwidget, useGlobalCSS=True
         )
         self.notification_area.move(0, 15)
         self.notification_area.setEntryEffect('fadeIn', 200)
         self.notification_area.setExitEffect('fadeOut', 200)
 
     def event_notify(
-            self,
-            message,
-            category='primary',
-            timeout=5000,
-            always_show=False,
-            buttontext=None
+        self,
+        message,
+        category='primary',
+        timeout=5000,
+        always_show=False,
+        buttontext=None,
     ):
-        """ Show a notification 'message' in the style 'notification type' for
+        """Show a notification 'message' in the style 'notification type' for
         'timeout' milliseconds (where 0 milliseconds displays the notification
         indefinitely, until the user removes it)."""
         if self._suspend:
@@ -60,21 +59,15 @@ class Notifications(BaseExtension):
         # self.expiration_time, don't show it again.
         if not always_show:
             if (message, category, timeout, buttontext) in self.old_notifications:
-                prev_time = self.old_notifications[(
-                    message,
-                    category,
-                    timeout,
-                    buttontext
-                )]
+                prev_time = self.old_notifications[
+                    (message, category, timeout, buttontext)
+                ]
                 if current_time - prev_time < self.expiration_time:
                     return
             # Add notification to old notifications list.
-            self.old_notifications[(
-                message,
-                category,
-                timeout,
-                buttontext
-            )] = current_time
+            self.old_notifications[(message, category, timeout, buttontext)] = (
+                current_time
+            )
         try:
             self.notification_area.display(
                 message, category, timeout, timeout != 0, buttontext
@@ -82,9 +75,7 @@ class Notifications(BaseExtension):
         except TypeError:
             # Older versions of QNotifications did not support the autohide
             # option
-            self.notification_area.display(
-                message, category, timeout, buttontext
-            )
+            self.notification_area.display(message, category, timeout, buttontext)
 
     def event_notify_suspend(self):
 

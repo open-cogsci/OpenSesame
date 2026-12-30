@@ -14,10 +14,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame import sketchpad_elements
 from libopensesame.item import Item
-from libopensesame.exceptions import InvalidSketchpadElementScript, \
-    InvalidValue
+from libopensesame.exceptions import InvalidSketchpadElementScript, InvalidValue
 from libopensesame.base_response_item import BaseResponseItem
 from libopensesame.keyboard_response import KeyboardResponseMixin
 from libopensesame.mouse_response import MouseResponseMixin
@@ -25,7 +25,6 @@ from openexp.canvas import Canvas
 
 
 class Sketchpad(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
-
     description = 'Displays stimuli'
     is_oneshot_coroutine = True
     # Included in the system diagnostics. The default duration ('keypress')
@@ -61,20 +60,19 @@ class Sketchpad(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
             if cmd != 'draw':
                 continue
             if len(arglist) == 0:
-                raise InvalidSketchpadElementScript(
-                    f'Incomplete draw command: {line}')
+                raise InvalidSketchpadElementScript(f'Incomplete draw command: {line}')
             element_type = arglist[0]
             if not hasattr(self.element_module(), element_type):
                 raise InvalidSketchpadElementScript(
-                    f'Unknown sketchpad element: {element_type}')
+                    f'Unknown sketchpad element: {element_type}'
+                )
             element_class = getattr(self.element_module(), element_type)
             element = element_class(self, line)
             self.elements.append(element)
         self.elements.sort(
-            key=lambda element:
-            -element.z_index
-            if isinstance(element.z_index, int)
-            else 0
+            key=lambda element: (
+                -element.z_index if isinstance(element.z_index, int) else 0
+            )
         )
 
     def process_response(self, response_args):
@@ -110,8 +108,11 @@ class Sketchpad(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
 
     def prepare(self):
         super().prepare()
-        self.canvas = Canvas(self.experiment, color=self.var.foreground,
-                             background_color=self.var.background)
+        self.canvas = Canvas(
+            self.experiment,
+            color=self.var.foreground,
+            background_color=self.var.background,
+        )
         with self.canvas:
             for element in self._elements():
                 temp_name = element.draw()
@@ -134,8 +135,10 @@ class Sketchpad(BaseResponseItem, KeyboardResponseMixin, MouseResponseMixin):
         return s
 
     def var_info(self):
-        if self.var.get('duration', _eval=False, default='') in \
-                ['keypress', 'mouseclick']:
+        if self.var.get('duration', _eval=False, default='') in [
+            'keypress',
+            'mouseclick',
+        ]:
             return super().var_info()
         return Item.var_info(self)
 

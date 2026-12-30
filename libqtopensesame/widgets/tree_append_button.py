@@ -14,16 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.widgets.tree_append_menu import TreeAppendMenu
 from qtpy import QtWidgets
 
 
 class TreeAppendButton(BaseSubcomponent, QtWidgets.QPushButton):
-
     """An append item menu that appears below the tree structure of sequence
     items.
     """
+
     def setup(self, main_window):
 
         super().setup(main_window)
@@ -41,7 +42,7 @@ class TreeAppendButton(BaseSubcomponent, QtWidgets.QPushButton):
             last_item = self.tree_overview.itemBelow(last_item)
         index = self.tree_overview.indexFromItem(last_item)
         rect = self.tree_overview.visualRect(index)
-        rect.moveTop(int(rect.top() + 1.75*rect.height()))
+        rect.moveTop(int(rect.top() + 1.75 * rect.height()))
         rect.moveLeft(4)
         geom = self.geometry()
         geom.moveTopLeft(rect.bottomLeft())

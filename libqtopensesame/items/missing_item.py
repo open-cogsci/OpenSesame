@@ -14,13 +14,14 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.missing_item import MissingItem as MissingItemRuntime
 from libqtopensesame.items.qtitem import QtItem
 
 
 class MissingItem(MissingItemRuntime, QtItem):
     """A placeholder for missing item types"""
-    
+
     def __init__(self, name, experiment, string=None):
         MissingItemRuntime.__init__(self, name, experiment, string)
         QtItem.__init__(self)

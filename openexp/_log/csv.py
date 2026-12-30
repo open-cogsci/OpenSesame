@@ -13,13 +13,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode, safe_open
 from openexp._log.log import Log
 import os
 
 
 class Csv(Log):
-    
     def __init__(self, experiment, path):
 
         self._log = None
@@ -38,8 +38,8 @@ class Csv(Log):
         # to the experiment folder, instead of relative to the current working
         # directory.
         if (
-                os.path.basename(path) == path and
-                self.experiment.experiment_path is not None
+            os.path.basename(path) == path
+            and self.experiment.experiment_path is not None
         ):
             self._path = os.path.join(self.experiment.experiment_path, path)
         else:
@@ -59,12 +59,12 @@ class Csv(Log):
         # Flush to avoid pending write operations
         self._log.flush()
         os.fsync(self._log)
-        
+
     def _csv_escape_and_quote(self, val):
         """
-        Takes a single value, which can be of any type, and returns it so that 
-        it matches the CSV specification for a field. For consistency, we put 
-        double quotes around all values, and escape any instances of a double quote 
+        Takes a single value, which can be of any type, and returns it so that
+        it matches the CSV specification for a field. For consistency, we put
+        double quotes around all values, and escape any instances of a double quote
         by doubling them.
         """
         s = safe_decode(val)
@@ -76,8 +76,7 @@ class Csv(Log):
         if var_list is None:
             var_list = self.all_vars()
         if not self._header_written:
-            self.write(
-                ','.join(self._csv_escape_and_quote(var) for var in var_list))
+            self.write(','.join(self._csv_escape_and_quote(var) for var in var_list))
             self._header_written = True
         values = []
         for var in var_list:

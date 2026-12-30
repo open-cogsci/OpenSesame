@@ -14,12 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Arrow(BaseElement):
-
     """An arrow element for the sketchpad."""
+
     def __init__(self, sketchpad, string):
         """Constructor.
 
@@ -47,14 +48,18 @@ class Arrow(BaseElement):
     def draw(self):
         """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.arrow(properties['x1'], properties['y1'],
-                                 properties['x2'], properties['y2'],
-                                 color=properties['color'],
-                                 penwidth=properties['penwidth'],
-                                 head_width=properties['arrow_head_width'],
-                                 body_width=properties['arrow_body_width'],
-                                 body_length=properties['arrow_body_length'],
-                                 fill=properties['fill'])
+        return self.canvas.arrow(
+            properties['x1'],
+            properties['y1'],
+            properties['x2'],
+            properties['y2'],
+            color=properties['color'],
+            penwidth=properties['penwidth'],
+            head_width=properties['arrow_head_width'],
+            body_width=properties['arrow_body_width'],
+            body_length=properties['arrow_body_length'],
+            fill=properties['fill'],
+        )
 
 
 # Alias for backwards compatibility

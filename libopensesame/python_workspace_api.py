@@ -14,16 +14,34 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import random
 import math
+
 # The classes below are unused, but imported so that they are available in the
 # workspace.
-from openexp.canvas_elements import (Rect, Line, Text, Ellipse, Circle,
-                                     FixDot, Gabor, NoisePatch, Image, Arrow,
-                                     Polygon)
-from libopensesame.widgets.widget_factory import (Label, Button, ImageWidget,
-                                                  ImageButton, TextInput,
-                                                  RatingScale, Checkbox)
+from openexp.canvas_elements import (
+    Rect,
+    Line,
+    Text,
+    Ellipse,
+    Circle,
+    FixDot,
+    Gabor,
+    NoisePatch,
+    Image,
+    Arrow,
+    Polygon,
+)
+from libopensesame.widgets.widget_factory import (
+    Label,
+    Button,
+    ImageWidget,
+    ImageButton,
+    TextInput,
+    RatingScale,
+    Checkbox,
+)
 from openexp._canvas.canvas import Canvas as BaseCanvas
 from openexp._keyboard.keyboard import Keyboard as BaseKeyboard
 from openexp._mouse.mouse import Mouse as BaseMouse
@@ -33,13 +51,19 @@ from libopensesame.experiment import Experiment as RuntimeExperiment
 
 
 # Factory functions
-def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
-               subject_nr=0, pool_folder=None, experiment_path=None,
-               **kwargs) -> RuntimeExperiment:
+def Experiment(
+    osexp_path=None,
+    log_path='defaultlog.csv',
+    fullscreen=False,
+    subject_nr=0,
+    pool_folder=None,
+    experiment_path=None,
+    **kwargs,
+) -> RuntimeExperiment:
     """A factory function that creates a new `Experiment` object. This is only
     useful when implementing an experiment entirely through a Python script,
     rather than through the user interface.
-    
+
     Parameters
     ----------
     osexp_path : str or Path or None, optional
@@ -62,11 +86,11 @@ def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
         Optional keyword arguments that are interpreted as experimental
         variables. The main use of this is to specify the backend through
         the `canvas_backend` keyword.
-        
+
     Examples
     --------
     To implement an experiment fully programmatically:
-    
+
     ~~~ .python
     from libopensesame.python_workspace_api import (
         Experiment, Canvas, Text, Keyboard)
@@ -78,7 +102,7 @@ def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
     kb.get_key()
     exp.end()
     ~~~
-    
+
     To load an experiment file and run it:
 
     ~~~ .python
@@ -87,26 +111,31 @@ def Experiment(osexp_path=None, log_path='defaultlog.csv', fullscreen=False,
                                       subject_nr=2)
     exp.run()
     ~~~
-    
+
     Returns
     -------
     tuple
         An (exp, win, clock, log) tuple corresponding to the Experiment,
         window handle (backend-specific), Clock, and Log objects.
     """
-    global experiment    
+    global experiment
     if osexp_path is None:
         from libopensesame.syntax import Syntax
+
         syntax = Syntax(None)
-        string = '\n'.join([syntax.create_cmd('set', [key, value])
-                            for key, value in kwargs.items()])
+        string = '\n'.join(
+            [syntax.create_cmd('set', [key, value]) for key, value in kwargs.items()]
+        )
     else:
         string = osexp_path
-    experiment = RuntimeExperiment(string=string,
-                                   pool_folder=pool_folder,
-                                   experiment_path=experiment_path,
-                                   logfile=log_path, fullscreen=fullscreen,
-                                   subject_nr=subject_nr)
+    experiment = RuntimeExperiment(
+        string=string,
+        pool_folder=pool_folder,
+        experiment_path=experiment_path,
+        logfile=log_path,
+        fullscreen=fullscreen,
+        subject_nr=subject_nr,
+    )
     experiment.init_random()
     experiment.init_display()
     experiment.init_clock()
@@ -135,7 +164,7 @@ def Form(*args, **kwargs) -> RuntimeForm:
     >>> form.set_widget(label, (0,0))
     >>> form.set_widget(button, (0,1))
     >>> form._exec()
-    """    
+    """
     return RuntimeForm(experiment, **kwargs)
 
 
@@ -158,6 +187,7 @@ def Canvas(auto_prepare=True, **style_args) -> BaseCanvas:
     >>> my_canvas.show()
     """
     from openexp.canvas import Canvas
+
     return Canvas(experiment, auto_prepare=auto_prepare, **style_args)
 
 
@@ -178,6 +208,7 @@ def Keyboard(**resp_args) -> BaseKeyboard:
     >>> key, time = my_keyboard.get_key()
     """
     from openexp.keyboard import Keyboard
+
     return Keyboard(experiment, **resp_args)
 
 
@@ -199,6 +230,7 @@ def Mouse(**resp_args) -> BaseMouse:
     >>> button, time = my_mouse.get_button()
     """
     from openexp.mouse import Mouse
+
     return Mouse(experiment, **resp_args)
 
 
@@ -220,14 +252,16 @@ def Sampler(src, **playback_args) -> BaseSampler:
     >>> my_sampler.play()
     """
     from openexp.sampler import Sampler
+
     return Sampler(experiment, src, **playback_args)
 
 
 # Miscellaneous API	functions
 
 
-def Synth(osc="sine", freq=440, length=100, attack=0, decay=5,
-          **playback_args) -> BaseSampler:
+def Synth(
+    osc='sine', freq=440, length=100, attack=0, decay=5, **playback_args
+) -> BaseSampler:
     """A factory function that synthesizes a sound and returns it as a
     `Sampler` object.
 
@@ -258,8 +292,16 @@ def Synth(osc="sine", freq=440, length=100, attack=0, decay=5,
     >>> my_sampler = Synth(freq='b2', length=500)
     """
     from openexp.synth import Synth
-    return Synth(experiment, osc=osc, freq=freq, length=length, attack=attack,
-                 decay=decay, **playback_args)
+
+    return Synth(
+        experiment,
+        osc=osc,
+        freq=freq,
+        length=length,
+        attack=attack,
+        decay=decay,
+        **playback_args,
+    )
 
 
 def copy_sketchpad(name) -> BaseCanvas:
@@ -315,7 +357,7 @@ def set_subject_nr(nr):
     experiment.set_subject(nr)
 
 
-def sometimes(p=.5) -> float:
+def sometimes(p=0.5) -> float:
     """Returns True with a certain probability. (For more advanced
     randomization, use the Python `random` module.)
 
@@ -337,8 +379,7 @@ def sometimes(p=.5) -> float:
     >>>         print('Sometimes you loose')
     """
     if (not isinstance(p, float) and not isinstance(p, int)) or p < 0 or p > 1:
-        raise ValueError(
-            f'p should be a numeric value between 0 and 1, not {p}')
+        raise ValueError(f'p should be a numeric value between 0 and 1, not {p}')
     return random.random() < p
 
 
@@ -440,8 +481,8 @@ def xy_to_polar(x, y, pole=(0, 0)) -> tuple[float, float]:
     except:
         raise TypeError('y should be numeric in xy_to_polar()')
     ox, oy = parse_pole(pole)
-    dx = x-ox
-    dy = y-oy
+    dx = x - ox
+    dy = y - oy
     rho = math.sqrt(dx**2 + dy**2)
     phi = math.degrees(math.atan2(dy, dx))
     return rho, phi
@@ -473,7 +514,7 @@ def xy_distance(x1, y1, x2, y2) -> float:
         y2 = float(y2)
     except:
         raise TypeError('Coordinates should be numeric in xy_distance()')
-    return math.sqrt((x1-x2)**2+(y1-y2)**2)
+    return math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
 
 
 def xy_circle(n, rho, phi0=0, pole=(0, 0)) -> list[tuple[float, float]]:
@@ -521,7 +562,7 @@ def xy_circle(n, rho, phi0=0, pole=(0, 0)) -> list[tuple[float, float]]:
     l = []
     for i in range(n):
         l.append(xy_from_polar(rho, phi0, pole=pole))
-        phi0 += 360./n
+        phi0 += 360.0 / n
     return l
 
 
@@ -562,11 +603,13 @@ def xy_grid(n, spacing, pole=(0, 0)) -> list[tuple[float, float]]:
     try:
         n_col = int(n_col)
         n_row = int(n_row)
-        assert(n_col >= 0)
-        assert(n_row >= 0)
+        assert n_col >= 0
+        assert n_row >= 0
     except:
-        raise ValueError('n should be a non-negative integer or a tuple of '
-                         'two non-negative integers in xy_grid()')
+        raise ValueError(
+            'n should be a non-negative integer or a tuple of '
+            'two non-negative integers in xy_grid()'
+        )
     try:
         s_col, s_row = spacing
     except:
@@ -574,17 +617,19 @@ def xy_grid(n, spacing, pole=(0, 0)) -> list[tuple[float, float]]:
     try:
         s_col = float(s_col)
         s_row = float(s_row)
-        assert(s_col >= 0)
-        assert(s_row >= 0)
+        assert s_col >= 0
+        assert s_row >= 0
     except:
-        raise ValueError('spacing should be a non-negative numeric or a '
-                         'tuple of two non-negative numerics in xy_grid()')
+        raise ValueError(
+            'spacing should be a non-negative numeric or a '
+            'tuple of two non-negative numerics in xy_grid()'
+        )
     pole = parse_pole(pole)
     l = []
     for row in range(n_row):
-        y = (row - (n_row-1) / 2.) * s_row + pole[1]
+        y = (row - (n_row - 1) / 2.0) * s_row + pole[1]
         for col in range(n_col):
-            x = (col - (n_col-1) / 2.) * s_col + pole[0]
+            x = (col - (n_col - 1) / 2.0) * s_col + pole[0]
             l.append((x, y))
     return l
 
@@ -647,8 +692,8 @@ def xy_random(n, width, height, min_dist=0, pole=(0, 0)) -> list[tuple[float, fl
         l = []
         for i in range(n):
             for t2 in range(max_try):
-                x1 = (random.random()-.5)*width + pole[0]
-                y1 = (random.random()-.5)*height + pole[1]
+                x1 = (random.random() - 0.5) * width + pole[0]
+                y1 = (random.random() - 0.5) * height + pole[1]
                 for x2, y2 in l:
                     if xy_distance(x1, y1, x2, y2) < min_dist:
                         break
@@ -674,10 +719,11 @@ def parse_pole(pole):
     try:
         ox = float(pole[0])
         oy = float(pole[1])
-        assert(len(pole) == 2)
+        assert len(pole) == 2
     except:
-        raise ValueError('pole should be a tuple (or similar) of length '
-                         'with two numeric values')
+        raise ValueError(
+            'pole should be a tuple (or similar) of length with two numeric values'
+        )
     return ox, oy
 
 

@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._element.element import Element
 
 
 class Ellipse(Element):
-
     def __init__(self, canvas, x, y, w, h, **properties):
 
         properties = properties.copy()
@@ -35,10 +35,10 @@ class Ellipse(Element):
 
         # Source: https://math.stackexchange.com/questions/76457/
         # check-if-a-point-is-within-an-ellipse
-        rx = 1. * self.w / 2
-        ry = 1. * self.h / 2
+        rx = 1.0 * self.w / 2
+        ry = 1.0 * self.h / 2
         h = self.x + rx
         k = self.y + ry
         x, y = xy
-        d = (x - h)**2 / rx**2 + (y - k)**2 / ry**2
+        d = (x - h) ** 2 / rx**2 + (y - k) ** 2 / ry**2
         return d <= 1

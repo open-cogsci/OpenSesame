@@ -15,19 +15,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import unittest
 from openexp._color.color import color
 from libopensesame.exceptions import OSException
 
 
 class CheckColor(unittest.TestCase):
-
     """
     desc: |
         Checks whether color specifications are correct.
     """
-    def runTest(self):
 
+    def runTest(self):
         """
         desc:
             Checks various correct and incorrect color specifications.
@@ -61,9 +61,7 @@ class CheckColor(unittest.TestCase):
                     continue
             print(
                 'Checking correct {} ({}) -> {}'.format(
-                    str(colorspec),
-                    type(colorspec),
-                    colorref
+                    str(colorspec), type(colorspec), colorref
                 )
             )
             self.assertEqual(color.to_hex(colorspec), colorref)
@@ -83,13 +81,9 @@ class CheckColor(unittest.TestCase):
             'hsl(120 .0,100,50)',
             'hsv(120,100,50)',
         ]:
-            print(
-                'Checking incorrect %s (%s)'
-                % (str(colorspec), type(colorspec))
-            )
+            print('Checking incorrect %s (%s)' % (str(colorspec), type(colorspec)))
             self.assertRaises(OSException, color.to_hex, colorspec)
 
 
 if __name__ == '__main__':
-
     unittest.main()

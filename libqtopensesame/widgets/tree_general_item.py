@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.widgets.tree_base_item import TreeBaseItem
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tree_general_item', category='core')
 
 
 class TreeGeneralItem(TreeBaseItem):
-
     """Corresponds to the general widget in the overview area."""
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -42,15 +44,13 @@ class TreeGeneralItem(TreeBaseItem):
         self.name = '__general__'
         if self.experiment.var.start in self.experiment.items:
             try:
-                self.experiment.items[self.experiment.var.start] \
-                    .build_item_tree(self)
+                self.experiment.items[self.experiment.var.start].build_item_tree(self)
             except RecursionError:
                 from libqtopensesame.widgets.tree_recursion_error_item import (
-                    tree_recursion_error_item
+                    tree_recursion_error_item,
                 )
-                self.addChild(
-                    tree_recursion_error_item(self)
-                )
+
+                self.addChild(tree_recursion_error_item(self))
             self.child(0).set_draggable(False)
         self.expand()
 

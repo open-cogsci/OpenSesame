@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy import QtWidgets
 
@@ -31,7 +32,7 @@ class BaseWidget(QtWidgets.QWidget, BaseSubcomponent):
     *kwdict:
         passed onto parent constructors.
     """
-    
+
     def __init__(self, parent, ui=None, *arglist, **kwdict):
         super().__init__(parent, *arglist, **kwdict)
         self.setup(parent, ui=ui)

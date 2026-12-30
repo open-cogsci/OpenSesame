@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from unittest.mock import Mock
 
 from libopensesame.exceptions import OSException, UnexpectedError, UserAborted
@@ -28,7 +29,6 @@ RUN_SETTINGS = {
 
 
 class DummyExtensionManager:
-
     def __init__(self, handler=None):
         self.handler = handler
         self.provide_calls = []
@@ -74,9 +74,7 @@ def test_jupyter_console_is_the_default(monkeypatch):
     win.run_experiment(quick=True)
 
     assert win.get_ready_calls == 1
-    assert win.extension_manager.provide_calls == [
-        ('experiment_run_handler', {})
-    ]
+    assert win.extension_manager.provide_calls == [('experiment_run_handler', {})]
     assert win.extension_manager.events == [
         ('run_experiment_in_jupyter', {'quick': True})
     ]
@@ -120,9 +118,7 @@ def test_osexception_from_handler_is_passed_to_end_experiment(monkeypatch):
 
     win.run_experiment()
 
-    assert win.extension_manager.events[-1] == (
-        'end_experiment', {'ret_val': error}
-    )
+    assert win.extension_manager.events[-1] == ('end_experiment', {'ret_val': error})
     assert win.enable_states == [False, True]
 
 

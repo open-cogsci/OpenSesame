@@ -14,15 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._polygon.polygon import Polygon
 from openexp._canvas._element.legacy import LegacyElement
 import pygame
 
 
 class Legacy(LegacyElement, Polygon):
-
     def prepare(self):
 
-        pygame.draw.polygon(self.surface, self.color.backend_color,
-                            [self.to_xy(x, y) for x, y in self.vertices],
-                            0 if self.fill else self.penwidth)
+        pygame.draw.polygon(
+            self.surface,
+            self.color.backend_color,
+            [self.to_xy(x, y) for x, y in self.vertices],
+            0 if self.fill else self.penwidth,
+        )

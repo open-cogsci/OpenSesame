@@ -14,11 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._ellipse.ellipse import Ellipse
 
 
 class Circle(Ellipse):
-
     def __init__(self, canvas, x, y, r, **properties):
 
         properties = properties.copy()
@@ -38,16 +38,17 @@ class Circle(Ellipse):
 
     @property
     def rect(self):
-        return self.x-self.r, self.y-self.r, self.r*2, self.r*2
+        return self.x - self.r, self.y - self.r, self.r * 2, self.r * 2
 
     def __contains__(self, xy):
 
-        return ((xy[0]-self.x)**2+(xy[1]-self.y)**2)**0.5 <= self.r
+        return ((xy[0] - self.x) ** 2 + (xy[1] - self.y) ** 2) ** 0.5 <= self.r
 
     def circle_prepare(self, ellipse_prepare):
         """A decorator that converts the center coordinates used by the circle
         to the top-left coordinates used by the ellipse.
         """
+
         def inner():
 
             r = self._properties['w'] // 2

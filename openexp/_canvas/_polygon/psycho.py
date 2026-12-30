@@ -14,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._polygon.polygon import Polygon
 from openexp._canvas._element.psycho import PsychoElement
 from psychopy import visual
 
 
 class Psycho(PsychoElement, Polygon):
-
     def prepare(self):
 
         self._stim = visual.ShapeStim(
@@ -30,5 +30,5 @@ class Psycho(PsychoElement, Polygon):
             lineColor=self.color.backend_color,
             closeShape=True,
             fillColor=self.color.backend_color if self.fill else None,
-            interpolate=False
+            interpolate=False,
         )

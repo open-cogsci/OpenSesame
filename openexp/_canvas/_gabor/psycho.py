@@ -14,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._gabor.gabor import Gabor
 from openexp._canvas._element.psycho import RotatingElement, PsychoElement
 from psychopy import visual
 
 
 class Psycho(RotatingElement, PsychoElement, Gabor):
-
     def prepare(self):
 
         env, size = self._mask(self.env, self.size, self.stdev)
@@ -33,5 +33,5 @@ class Psycho(RotatingElement, PsychoElement, Gabor):
             tex='sin',
             mask=env,
             size=size,
-            color=self.col1.backend_color
+            color=self.col1.backend_color,
         )

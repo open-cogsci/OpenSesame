@@ -203,12 +203,16 @@ def child_environment() -> dict[str, str]:
 
     env = dict(os.environ)
     default_entries = set(sysconfig.get_paths().values())
-    default_entries.update({
-        site.getusersitepackages(),
-        os.path.join(os.path.dirname(sysconfig.get_path('stdlib')),
-                     f'python{sys.version_info[0]}{sys.version_info[1]}.zip'),
-        os.path.join(sysconfig.get_path('stdlib'), 'lib-dynload'),
-    })
+    default_entries.update(
+        {
+            site.getusersitepackages(),
+            os.path.join(
+                os.path.dirname(sysconfig.get_path('stdlib')),
+                f'python{sys.version_info[0]}{sys.version_info[1]}.zip',
+            ),
+            os.path.join(sysconfig.get_path('stdlib'), 'lib-dynload'),
+        }
+    )
     default_entries.update(site.getsitepackages())
     extra = []
     for entry in sys.path:
@@ -218,8 +222,7 @@ def child_environment() -> dict[str, str]:
             extra.append(entry)
     if extra:
         existing = env.get('PYTHONPATH', '')
-        env['PYTHONPATH'] = os.pathsep.join(
-            extra + ([existing] if existing else []))
+        env['PYTHONPATH'] = os.pathsep.join(extra + ([existing] if existing else []))
     return env
 
 
@@ -304,8 +307,9 @@ def log_tail(path: Path, size: int = LOG_TAIL_BYTES) -> str:
         except OSError:
             continue
         if text.strip():
-            parts.append(text if candidate is path else
-                         f'--- {candidate.name} ---\n{text}')
+            parts.append(
+                text if candidate is path else f'--- {candidate.name} ---\n{text}'
+            )
     return '\n'.join(parts)
 
 
@@ -352,8 +356,11 @@ def kill_process_tree(process: subprocess.Popen) -> None:
         if os.name == 'posix':
             os.killpg(process.pid, signal.SIGKILL)
         else:
-            subprocess.run(['taskkill', '/F', '/T', '/PID', str(process.pid)],
-                           capture_output=True, check=False)
+            subprocess.run(
+                ['taskkill', '/F', '/T', '/PID', str(process.pid)],
+                capture_output=True,
+                check=False,
+            )
     except (ProcessLookupError, PermissionError, OSError):
         try:
             process.kill()
@@ -420,8 +427,9 @@ class Orchestrator:
         inject a fake.
     """
 
-    def __init__(self, options: OrchestratorOptions,
-                 clock: Callable[[], float] = time.monotonic):
+    def __init__(
+        self, options: OrchestratorOptions, clock: Callable[[], float] = time.monotonic
+    ):
         self.options = options
         self.clock = clock
         self.workdir = Path(options.workdir)
@@ -481,29 +489,42 @@ class Orchestrator:
                 init_failures += 1
                 if init_failures >= 2:
                     self._mark_unavailable(
-                        plan.backend, remaining,
-                        'the backend failed to initialize twice in a row')
+                        plan.backend,
+                        remaining,
+                        'the backend failed to initialize twice in a row',
+                    )
                     return
             restarts += 1
             if restarts > self.options.max_restarts:
                 self._mark_unavailable(
-                    plan.backend, remaining,
-                    f'more than {self.options.max_restarts} restarts')
+                    plan.backend,
+                    remaining,
+                    f'more than {self.options.max_restarts} restarts',
+                )
                 return
 
-    def _spawn(self, plan: BackendPlan, items: list[str] | None,
-               attempt: int) -> _Child:
+    def _spawn(
+        self, plan: BackendPlan, items: list[str] | None, attempt: int
+    ) -> _Child:
         tag = f'{plan.backend}_{attempt}'
         results_path = self.workdir / f'{tag}.jsonl'
         log_path = self.workdir / f'{tag}.log'
         # A fresh file per attempt, so that events of a previous process
         # are not read again.
         results_path.write_text('', encoding='utf-8')
-        cmd = [sys.executable, '-m', plan.harness,
-               '--backend', plan.backend,
-               '--results', str(results_path),
-               '--workdir', str(self.workdir / tag),
-               '--item-timeout', str(self.options.item_timeout)]
+        cmd = [
+            sys.executable,
+            '-m',
+            plan.harness,
+            '--backend',
+            plan.backend,
+            '--results',
+            str(results_path),
+            '--workdir',
+            str(self.workdir / tag),
+            '--item-timeout',
+            str(self.options.item_timeout),
+        ]
         if plan.harness.endswith('display_harness'):
             if not plan.interactive:
                 cmd += ['--no-interactive']
@@ -516,8 +537,9 @@ class Orchestrator:
         env = child_environment()
         if plan.plugin_path:
             env['PYTHONPATH'] = os.pathsep.join(
-                list(plan.plugin_path) +
-                ([env['PYTHONPATH']] if env.get('PYTHONPATH') else []))
+                list(plan.plugin_path)
+                + ([env['PYTHONPATH']] if env.get('PYTHONPATH') else [])
+            )
         if plan.plugin_path:
             cmd += ['--plugin-path', os.pathsep.join(plan.plugin_path)]
         kwargs = {}
@@ -527,13 +549,22 @@ class Orchestrator:
             kwargs['creationflags'] = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
         log_fd = open(log_path, 'ab')
         process = subprocess.Popen(
-            cmd, stdin=subprocess.DEVNULL, stdout=log_fd, stderr=log_fd,
-            env=env, **kwargs)
+            cmd,
+            stdin=subprocess.DEVNULL,
+            stdout=log_fd,
+            stderr=log_fd,
+            env=env,
+            **kwargs,
+        )
         log_fd.close()
-        return _Child(process=process, backend=plan.backend,
-                      results_path=results_path, log_path=log_path,
-                      started=self.clock(),
-                      pending=list(items) if items is not None else [])
+        return _Child(
+            process=process,
+            backend=plan.backend,
+            results_path=results_path,
+            log_path=log_path,
+            started=self.clock(),
+            pending=list(items) if items is not None else [],
+        )
 
     def _supervise(self, child: _Child, stdin) -> _Outcome:
         """Follows one child until it exits or is killed."""
@@ -574,8 +605,7 @@ class Orchestrator:
                 # (it would have been announced by an item_start), which
                 # means the child was asked for less than the plan: treat
                 # it as finished only when nothing is outstanding.
-                return _Outcome(finished=not child.pending,
-                               remaining=child.pending)
+                return _Outcome(finished=not child.pending, remaining=child.pending)
             now = self.clock()
             if child.current is not None and child.item_started is not None:
                 if now - child.item_started > opts.item_timeout:
@@ -598,8 +628,7 @@ class Orchestrator:
 
     def _handle(self, child: _Child, event: dict | Result) -> None:
         if self.options.stream is not None:
-            self.options.stream(event.to_dict() if isinstance(event, Result)
-                                else event)
+            self.options.stream(event.to_dict() if isinstance(event, Result) else event)
         if isinstance(event, Result):
             if event.item is not None:
                 if event.details.get('discovery'):
@@ -634,9 +663,13 @@ class Orchestrator:
                     child.planned.append(item)
                     if item not in child.pending:
                         child.pending.append(item)
-            child.pending.sort(key=lambda item: (
-                child.planned.index(item)
-                if item in child.planned else len(child.planned)))
+            child.pending.sort(
+                key=lambda item: (
+                    child.planned.index(item)
+                    if item in child.planned
+                    else len(child.planned)
+                )
+            )
         elif kind == 'backend_ready':
             child.ready = True
         elif kind == 'item_start':
@@ -646,13 +679,20 @@ class Orchestrator:
     # -- Outcomes --------------------------------------------------------- #
 
     def _crashed(self, child: _Child) -> None:
-        self.results.append(Result.item_result(
-            child.current, Status.CRASHED, child.backend,
-            message='The process ended while the item was running '
-                    f'({describe_exit(child.process)}).',
-            duration_s=self._item_duration(child),
-            details={'exit_code': child.process.returncode,
-                     'log_tail': log_tail(child.log_path)}))
+        self.results.append(
+            Result.item_result(
+                child.current,
+                Status.CRASHED,
+                child.backend,
+                message='The process ended while the item was running '
+                f'({describe_exit(child.process)}).',
+                duration_s=self._item_duration(child),
+                details={
+                    'exit_code': child.process.returncode,
+                    'log_tail': log_tail(child.log_path),
+                },
+            )
+        )
         if child.current in child.pending:
             child.pending.remove(child.current)
         child.current = None
@@ -666,57 +706,80 @@ class Orchestrator:
         backend gets a warning, because a clean exit in the middle of an
         item is unexpected.
         """
-        self.results.append(Result.backend_result(
-            child.backend, Status.PASSED,
-            message='warning: the process exited cleanly while an item was '
-                    f'running ({child.current}); the item is retried',
-            details={'item': child.current,
-                     'log_tail': log_tail(child.log_path)}))
+        self.results.append(
+            Result.backend_result(
+                child.backend,
+                Status.PASSED,
+                message='warning: the process exited cleanly while an item was '
+                f'running ({child.current}); the item is retried',
+                details={'item': child.current, 'log_tail': log_tail(child.log_path)},
+            )
+        )
         # Leave the item pending so that the restart runs it again
         child.current = None
         child.item_started = None
 
     def _timed_out(self, child: _Child) -> None:
-        self.results.append(Result.item_result(
-            child.current, Status.TIMEOUT, child.backend,
-            message='The item did not finish within '
-                    f'{self.options.item_timeout:g} s and the process was '
-                    'killed.',
-            duration_s=self._item_duration(child),
-            details={'log_tail': log_tail(child.log_path)}))
+        self.results.append(
+            Result.item_result(
+                child.current,
+                Status.TIMEOUT,
+                child.backend,
+                message='The item did not finish within '
+                f'{self.options.item_timeout:g} s and the process was '
+                'killed.',
+                duration_s=self._item_duration(child),
+                details={'log_tail': log_tail(child.log_path)},
+            )
+        )
         if child.current in child.pending:
             child.pending.remove(child.current)
         child.current = None
         child.item_started = None
 
     def _init_timed_out(self, child: _Child) -> None:
-        self.results.append(Result.backend_result(
-            child.backend, Status.TIMEOUT,
-            message='The backend did not initialize within '
-                    f'{self.options.init_timeout:g} s and the process was '
-                    'killed.',
-            duration_s=self.clock() - child.started,
-            details={'log_tail': log_tail(child.log_path)}))
+        self.results.append(
+            Result.backend_result(
+                child.backend,
+                Status.TIMEOUT,
+                message='The backend did not initialize within '
+                f'{self.options.init_timeout:g} s and the process was '
+                'killed.',
+                duration_s=self.clock() - child.started,
+                details={'log_tail': log_tail(child.log_path)},
+            )
+        )
 
-    def _mark_unavailable(self, backend: str, items: list[str] | None,
-                          reason: str) -> None:
+    def _mark_unavailable(
+        self, backend: str, items: list[str] | None, reason: str
+    ) -> None:
         items = list(items or [])
-        self.results.append(Result.backend_result(
-            backend, Status.UNAVAILABLE,
-            message=f'{reason}; {len(items)} item(s) not run',
-            details={'items': items}))
+        self.results.append(
+            Result.backend_result(
+                backend,
+                Status.UNAVAILABLE,
+                message=f'{reason}; {len(items)} item(s) not run',
+                details={'items': items},
+            )
+        )
         for item in items:
-            self.results.append(Result.item_result(
-                item, Status.UNAVAILABLE, backend,
-                message='not run: ' + reason))
+            self.results.append(
+                Result.item_result(
+                    item, Status.UNAVAILABLE, backend, message='not run: ' + reason
+                )
+            )
 
     def _abort(self, plans: list[BackendPlan], remaining=None) -> None:
         for plan in plans:
-            items = list(remaining) if remaining is not None else \
-                list(plan.items or [])
-            self.results.append(Result.backend_result(
-                plan.backend, Status.ABORTED, message='cancelled by the user',
-                details={'items': items}))
+            items = list(remaining) if remaining is not None else list(plan.items or [])
+            self.results.append(
+                Result.backend_result(
+                    plan.backend,
+                    Status.ABORTED,
+                    message='cancelled by the user',
+                    details={'items': items},
+                )
+            )
 
     def _item_duration(self, child: _Child) -> float | None:
         if child.item_started is None:

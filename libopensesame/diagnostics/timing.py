@@ -83,8 +83,9 @@ def _median(values: Sequence[float]) -> float:
     return float(statistics.median(values)) if values else float('nan')
 
 
-def frame_intervals(t_after: Sequence[float],
-                    exclude_after: Sequence[int] = ()) -> list[float]:
+def frame_intervals(
+    t_after: Sequence[float], exclude_after: Sequence[int] = ()
+) -> list[float]:
     """The interval between consecutive `show()` calls.
 
     Parameters
@@ -110,8 +111,7 @@ def frame_intervals(t_after: Sequence[float],
     ]
 
 
-def show_durations(t_before: Sequence[float],
-                   t_after: Sequence[float]) -> list[float]:
+def show_durations(t_before: Sequence[float], t_after: Sequence[float]) -> list[float]:
     """How long each `show()` call blocked.
 
     Parameters
@@ -130,8 +130,9 @@ def show_durations(t_before: Sequence[float],
     return [(t_after[i] - t_before[i]) / 1e6 for i in range(n)]
 
 
-def classify(median_interval_ms: float, fraction_regular: float,
-             show_ratio: float) -> FlipClass:
+def classify(
+    median_interval_ms: float, fraction_regular: float, show_ratio: float
+) -> FlipClass:
     """Classifies a flip from its summary numbers.
 
     Parameters
@@ -150,8 +151,10 @@ def classify(median_interval_ms: float, fraction_regular: float,
     # Fewer than two intervals means no pacing information at all.
     if not median_interval_ms > 0:
         return FlipClass.INCONCLUSIVE
-    if (show_ratio >= BLOCKING_MIN_SHOW_RATIO
-            and fraction_regular >= BLOCKING_MIN_FRACTION_REGULAR):
+    if (
+        show_ratio >= BLOCKING_MIN_SHOW_RATIO
+        and fraction_regular >= BLOCKING_MIN_FRACTION_REGULAR
+    ):
         return FlipClass.BLOCKING
     if show_ratio < NON_BLOCKING_MAX_SHOW_RATIO:
         return FlipClass.NON_BLOCKING
@@ -159,10 +162,11 @@ def classify(median_interval_ms: float, fraction_regular: float,
 
 
 def analyze_flip_timing(
-        t_before: Sequence[float],
-        t_after: Sequence[float],
-        exclude_after: Sequence[int] = (),
-        reported_refresh_hz: float | None = None) -> dict:
+    t_before: Sequence[float],
+    t_after: Sequence[float],
+    exclude_after: Sequence[int] = (),
+    reported_refresh_hz: float | None = None,
+) -> dict:
     """Computes the timing statistics and the flip classification.
 
     Parameters
@@ -257,32 +261,52 @@ def verdict(flip: FlipClass, tearing_answer: int | None) -> tuple[str, str]:
         `error`.
     """
     if tearing_answer == 4:
-        return ('error',
-                ('The stimulus could not be seen properly. Check the '
-                'resolution and whether the window was shown at all.'))
+        return (
+            'error',
+            (
+                'The stimulus could not be seen properly. Check the '
+                'resolution and whether the window was shown at all.'
+            ),
+        )
     if flip == FlipClass.BLOCKING:
         if tearing_answer == 2:
-            return ('warning',
-                    ('The flip appears to block, but tearing was seen. This '
+            return (
+                'warning',
+                (
+                    'The flip appears to block, but tearing was seen. This '
                     'may be a compositor or driver setting. Timing may still '
-                    'be unreliable.'))
+                    'be unreliable.'
+                ),
+            )
         if tearing_answer == 3:
-            return ('warning',
-                    ('Presentation appears to be synchronized with the '
+            return (
+                'warning',
+                (
+                    'Presentation appears to be synchronized with the '
                     'display, but the motion was uneven. Compare with the '
-                    'dropped-frame fraction.'))
-        return ('ok',
-                'Presentation appears to be synchronized with the display.')
+                    'dropped-frame fraction.'
+                ),
+            )
+        return ('ok', 'Presentation appears to be synchronized with the display.')
     if flip == FlipClass.NON_BLOCKING:
         if tearing_answer == 1:
-            return ('warning',
-                    ('The flip does not appear to block, yet no tearing was '
+            return (
+                'warning',
+                (
+                    'The flip does not appear to block, yet no tearing was '
                     'seen. A compositor may be buffering frames, and the '
                     'timestamps of show() may not reflect when a frame '
-                    'appeared.'))
-        return ('error',
-                ('Presentation does not appear to be synchronized with the '
-                'display.'))
-    return ('warning',
-            ('Inconclusive. The timing numbers are neither clearly blocking '
-            'nor clearly non-blocking; include them in any bug report.'))
+                    'appeared.'
+                ),
+            )
+        return (
+            'error',
+            ('Presentation does not appear to be synchronized with the display.'),
+        )
+    return (
+        'warning',
+        (
+            'Inconclusive. The timing numbers are neither clearly blocking '
+            'nor clearly non-blocking; include them in any bug report.'
+        ),
+    )

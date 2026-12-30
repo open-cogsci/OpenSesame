@@ -14,10 +14,10 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._arrow.arrow import Arrow
 from openexp._canvas._polygon.xpyriment import Xpyriment as XpyrimentPolygon
 
 
 class Xpyriment(XpyrimentPolygon, Arrow):
-
     pass

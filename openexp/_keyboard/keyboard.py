@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp.backend import Backend, configurable
 import warnings
 
@@ -22,9 +23,9 @@ class Keyboard(Backend):
     """The `Keyboard` class is used to collect keyboard responses. You generally create
     a `Keyboard` object with the `Keyboard()` factory function, as described in the
     section [Creating a Keyboard](#creating-a-keyboard).
-    
+
     __Example__
-    
+
     ~~~ .python
     # Wait for a 'z' or 'x' key with a timeout of 3000 ms
     my_keyboard = Keyboard(keylist=['z', 'x'], timeout=3000)
@@ -33,28 +34,28 @@ class Keyboard(Backend):
     response = key
     response_time = end_time - start_time
     ~~~
-    
+
     [TOC]
-    
+
     ## Things to know
-    
+
     ### Creating a Keyboard
-    
+
     You generally create a `Keyboard` with the `Keyboard()` factory function:
-    
+
     ~~~ .python
     my_keyboard = Keyboard()
     ~~~
-    
+
     Optionally, you can pass [Response keywords](#response-keywords) to `Keyboard()`
     to set the default behavior:
-    
+
     ~~~ .python
     my_keyboard = Keyboard(timeout=2000)
     ~~~
-    
+
     ### Key names
-    
+
     - Key names may differ between backends.
     - Keys can be identified either by character or name, and are case-insensitive.
       For example:
@@ -66,26 +67,26 @@ class Keyboard(Backend):
       - Click on the 'list available keys' button of the KEYBOARD_RESPONSE item.
       - Collect a key press with a KEYBOARD_RESPONSE item, and display the key name
         through a FEEDBACK item with the text 'You pressed [response]' in it.
-    
+
     ### Response keywords
-    
+
     Functions that accept `**resp_args` take the following keyword arguments:
-    
+
     - `timeout` specifies a timeout value in milliseconds, or is set to `None` to
       disable the timeout.
     - `keylist` specifies a list of keys that are accepted, or is set to `None`
       accept all keys.
-    
+
     ~~~ .python
     # Get a left or right arrow press with a timeout of 3000 ms
     my_keyboard = Keyboard()
     key, time = my_keyboard.get_key(keylist=[u'left', u'right'], timeout=3000)
     ~~~
-    
+
     Response keywords only affect the current operation (except when passed to
     `Keyboard()`). To change the behavior for all subsequent
     operations, set the response properties directly:
-    
+
     ~~~ .python
     # Get two key A or B presses with a 5000 ms timeout
     my_keyboard = Keyboard()
@@ -94,9 +95,9 @@ class Keyboard(Backend):
     key1, time1 = my_keyboard.get_key()
     key2, time2 = my_keyboard.get_key()
     ~~~
-    
+
     Or pass the response options to [keyboard.__init__][__init__]:
-    
+
     ~~~ .python
     # Get two key A or B presses with a 5000 ms timeout
     my_keyboard = Keyboard(keylist=[u'a', u'b'], timeout=5000)
@@ -104,6 +105,7 @@ class Keyboard(Backend):
     key2, time2 = my_keyboard.get_key()
     ~~~
     """
+
     def __init__(self, experiment, **resp_args):
         """Constructor to create a new `Keyboard` object. You do not generally
         call this constructor directly, but use the `Keyboard()` function,
@@ -124,10 +126,14 @@ class Keyboard(Backend):
         >>> my_keyboard = Keyboard(keylist=['z', 'm'], timeout=2000)
         """
         self.experiment = experiment
-        Backend.__init__(self, configurables={
-            'timeout': self.assert_numeric_or_None,
-            'keylist': self.assert_list_or_None,
-        }, **resp_args)
+        Backend.__init__(
+            self,
+            configurables={
+                'timeout': self.assert_numeric_or_None,
+                'keylist': self.assert_list_or_None,
+            },
+            **resp_args,
+        )
 
     def set_config(self, **cfg):
 
@@ -135,8 +141,7 @@ class Keyboard(Backend):
         if 'keylist' in cfg and isinstance(cfg['keylist'], list):
             keylist = list(cfg['keylist'])
             for key in keylist:
-                keylist += [key for key in self.synonyms(key)
-                            if key not in keylist]
+                keylist += [key for key in self.synonyms(key) if key not in keylist]
             cfg['keylist'] = keylist
         Backend.set_config(self, **cfg)
 

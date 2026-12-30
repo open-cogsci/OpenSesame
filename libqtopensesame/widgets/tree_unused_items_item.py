@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.widgets.tree_base_item import TreeBaseItem
 from libqtopensesame.misc import drag_and_drop
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tree_unused_items_item', category='core')
 
 
 class TreeUnusedItemsItem(TreeBaseItem):
-
     """Corresponds to the unused-items widget in the overview area."""
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -47,8 +49,10 @@ class TreeUnusedItemsItem(TreeBaseItem):
 
     def droppable(self, data):
 
-        return drag_and_drop.matches(data, ['item-existing']) and \
-            data['application-id'] == self.main_window._id()
+        return (
+            drag_and_drop.matches(data, ['item-existing'])
+            and data['application-id'] == self.main_window._id()
+        )
 
     def drop_hint(self):
 
@@ -64,8 +68,10 @@ class TreeUnusedItemsItem(TreeBaseItem):
 
     def show_context_menu(self, pos):
 
-        from libqtopensesame.widgets.unused_items_context_menu import \
-            UnusedItemsContextMenu
+        from libqtopensesame.widgets.unused_items_context_menu import (
+            UnusedItemsContextMenu,
+        )
+
         menu = UnusedItemsContextMenu(self.main_window, self)
         menu.popup(pos)
 

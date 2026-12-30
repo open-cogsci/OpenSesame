@@ -14,15 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.extensions import BaseExtension
 from pyqt_code_editor.widgets import QuickOpenDialog
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('quick_switcher', category='extension')
 
 
 class QuickSwitcherDialog(QuickOpenDialog):
     def __init__(self, parent, items):
-        super().__init__(parent, items, title=_("Quick switcher"))
+        super().__init__(parent, items, title=_('Quick switcher'))
 
     def on_item_selected(self, item_dict: dict):
         item_dict['action']()
@@ -30,12 +32,14 @@ class QuickSwitcherDialog(QuickOpenDialog):
 
 class QuickSwitcher(BaseExtension):
     """The quick-switcher allows you to quickly navigate to items."""
-    
+
     def activate(self):
         haystack = []
         for item in self.experiment.items.values():
-            haystack.append({
-                'name': '{} ({})'.format(item.name, item.item_type),
-                'action': item.open_tab
-            })
+            haystack.append(
+                {
+                    'name': '{} ({})'.format(item.name, item.item_type),
+                    'action': item.open_tab,
+                }
+            )
         QuickSwitcherDialog(self.main_window, haystack).exec()

@@ -14,19 +14,25 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import warnings
 from numbers import Number
+
 try:
     from types import NoneType
 except ImportError:  # Python <= 3.9
     NoneType = type(None)
-from libopensesame.exceptions import InvalidOpenSesameScript, OSException, \
-    VariableDoesNotExist, InvalidValue
+from libopensesame.exceptions import (
+    InvalidOpenSesameScript,
+    OSException,
+    VariableDoesNotExist,
+    InvalidValue,
+)
 
 
 class VarStore:
     """__New in 4.0.0__: As of OpenSesame 4.0, all experimental variables are
-    also available in the Python workspace. This means that you therefore 
+    also available in the Python workspace. This means that you therefore
     don't need the `var` object anymore.
 
 
@@ -65,6 +71,7 @@ class VarStore:
 
     [TOC]
     """
+
     def __init__(self, item, parent=None):
         """Constructor.
 
@@ -101,8 +108,7 @@ class VarStore:
             self.__item__.experiment
         except:
             return
-        if isinstance(var, str) and \
-                self.__item__.experiment.syntax.valid_var_name(var):
+        if isinstance(var, str) and self.__item__.experiment.syntax.valid_var_name(var):
             return
         raise InvalidOpenSesameScript(f'"{var}" is not a valid variable name')
 
@@ -112,8 +118,9 @@ class VarStore:
         if var in self.__vars__:
             return True
         if hasattr(self.__item__, var):
-            warnings.warn('var %s is stored as attribute of item %s'
-                          % (var, self.__item__.name))
+            warnings.warn(
+                'var %s is stored as attribute of item %s' % (var, self.__item__.name)
+            )
             return True
         if self.__parent__ is not None:
             return self.__parent__.__contains__(var)
@@ -124,8 +131,9 @@ class VarStore:
         if var in self.__vars__:
             del self.__vars__[var]
         if hasattr(self.__item__, var):
-            warnings.warn('var %s is stored as attribute of item %s'
-                          % (var, self.__item__.name))
+            warnings.warn(
+                'var %s is stored as attribute of item %s' % (var, self.__item__.name)
+            )
             delattr(self.__item__, var)
 
     def __getattr__(self, var):
@@ -184,26 +192,22 @@ class VarStore:
             val = self.__vars__[var]
         elif hasattr(self.__item__, var):
             warnings.warn(
-                f'var {var} is stored as attribute of item {self.__item__.name}')
+                f'var {var} is stored as attribute of item {self.__item__.name}'
+            )
             val = getattr(self.__item__, var)
         elif self.__parent__ is not None:
-            val = self.__parent__.get(
-                var,
-                default=default,
-                _eval=_eval,
-                valid=valid
-            )
+            val = self.__parent__.get(var, default=default, _eval=_eval, valid=valid)
         elif default is not None:
             val = default
         else:
             raise VariableDoesNotExist(var)
         if valid is not None and val not in valid:
-            raise InvalidValue(
-                f'Variable {var} should be in {valid}, not {val}')
+            raise InvalidValue(f'Variable {var} should be in {valid}, not {val}')
         if _eval:
             try:
                 val = self.__item__.syntax.auto_type(
-                    self.__item__.syntax.eval_text(val))
+                    self.__item__.syntax.eval_text(val)
+                )
             except RecursionError:
                 # Recursion during evaluation almost always indicates that a
                 # variable is (directly or indirectly) defined in terms of
@@ -211,12 +215,13 @@ class VarStore:
                 # var_b = [var_a]. We re-raise as a regular OSException so it
                 # is reported as a normal experiment error rather than as an
                 # opaque RecursionError. This error should almost never occur
-                # because f-strings do not allow recursion, but we still 
+                # because f-strings do not allow recursion, but we still
                 # check in case of older code.
                 raise OSException(
                     f"Recursion detected while evaluating variable '{var}'. "
                     f"Check whether '{var}' (or a variable that it refers to) "
-                    f"is defined in terms of itself.")
+                    f'is defined in terms of itself.'
+                )
         return val
 
     def has(self, var):
@@ -343,7 +348,7 @@ class VarStore:
 
     def is_default_loggable(self, var, val):
         """Checks whether a value is loggable by default. This includes int,
-        str, byes, float, bool, and None values, as well as any type that is 
+        str, byes, float, bool, and None values, as well as any type that is
         derived from numbers.Number. Variable names that start with '_' are
         not logged by default. {nodoc}
 
@@ -356,8 +361,9 @@ class VarStore:
         -------
         bool
         """
-        return not var.startswith('_') and \
-            isinstance(val, (str, bytes, NoneType, Number))
+        return not var.startswith('_') and isinstance(
+            val, (str, bytes, NoneType, Number)
+        )
 
     def inspect(self):
         """Generates a description of all experimental variables, both alive
@@ -370,8 +376,9 @@ class VarStore:
             source, value, and alive keys.
         """
         d = {}
-        for item_name, item in list(self.__item__.items.items()) \
-                + [('global', self.__item__)]:
+        for item_name, item in list(self.__item__.items.items()) + [
+            ('global', self.__item__)
+        ]:
             for var, desc in item.var_info():
                 if var not in d:
                     d[var] = {'source': []}
@@ -401,16 +408,16 @@ class VarStore:
                 return None
         except AttributeError:
             pass
-        return (VarStorePickle, (self.inspect(), ))
+        return (VarStorePickle, (self.inspect(),))
 
 
 class VarStorePickle(VarStore):
-
     """A read-only view of the var_store, which is used to inspect the Python
     workspace outside of the running experiment. The real var_store is
     pickled using the `__reduce__()` method and then unpickled into a
     `var_store_pickle` object.
     """
+
     def __init__(self, inspect):
 
         object.__setattr__(self, '__inspect__', inspect)
@@ -442,8 +449,8 @@ class VarStorePickle(VarStore):
 
 
 class VarStoreIterator:
-
     """Implements an iterator over all variables in a var_store."""
+
     def __init__(self, var):
 
         self.var = var

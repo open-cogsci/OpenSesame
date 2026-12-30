@@ -14,19 +14,21 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
-from libopensesame.keyboard_response import KeyboardResponse as \
-    KeyboardResponseRuntime
+
+from libopensesame.keyboard_response import KeyboardResponse as KeyboardResponseRuntime
 from libqtopensesame.validators import TimeoutValidator
 from libqtopensesame.items.qtitem import QtItem
 from openexp.keyboard import Keyboard
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('keyboard_response', category='item')
 
 
 class KeyboardResponse(KeyboardResponseRuntime, QtItem):
     """keyboard_response item GUI"""
-    reference_doc = '''# Reference for the body of a keyboard_response item (without `define`).
+
+    reference_doc = """# Reference for the body of a keyboard_response item (without `define`).
 set description "Collects keyboard responses"
 # Optional expected response. If omitted, the global correct_response variable
 # (often defined in a loop table) is used.
@@ -39,8 +41,8 @@ set timeout infinite
 set event_type keypress
 # Whether pending key events are flushed before response collection.
 set flush yes
-'''
-    
+"""
+
     description = _('Collects keyboard responses')
     help_url = 'manual/response/keyboard'
     lazy_init = True
@@ -55,25 +57,27 @@ set flush yes
         self.add_line_edit_control(
             var='correct_response',
             label=_('Correct response'),
-            info=_('Leave empty to use "correct_response"'))
+            info=_('Leave empty to use "correct_response"'),
+        )
         self.add_line_edit_control(
             var='allowed_responses',
             label=_('Allowed responses'),
-            info=_('Separated by semicolons, e.g. "z;/"'))
+            info=_('Separated by semicolons, e.g. "z;/"'),
+        )
         self.add_line_edit_control(
             var='timeout',
             label=_('Timeout'),
             info=_('In milliseconds or "infinite"'),
-            validator=TimeoutValidator(self))
+            validator=TimeoutValidator(self),
+        )
         self.add_combobox_control(
-            var='event_type',
-            label=_('Event type'),
-            options=['keypress', 'keyrelease'])
+            var='event_type', label=_('Event type'), options=['keypress', 'keyrelease']
+        )
         self.add_checkbox_control('flush', _('Flush pending key events'))
         # List available keys
         button_list_keys = QtWidgets.QPushButton(
-            self.theme.qicon('help-about'),
-            _('List available keys'))
+            self.theme.qicon('help-about'), _('List available keys')
+        )
         button_list_keys.setIconSize(QtCore.QSize(16, 16))
         button_list_keys.clicked.connect(self.list_keys)
         self.add_control('', button_list_keys)
@@ -82,11 +86,17 @@ set flush yes
         """Show a dialog with available key names"""
         my_keyboard = Keyboard(self.experiment)
         keylist = filter(lambda key: key.strip(), my_keyboard.valid_keys())
-        md = '# ' + _('Key names') + '\n\n' \
-            + _('The following key names are valid:') + '\n\n- ' \
+        md = (
+            '# '
+            + _('Key names')
+            + '\n\n'
+            + _('The following key names are valid:')
+            + '\n\n- '
             + '\n- '.join(['`%s`' % key for key in keylist])
-        self.tabwidget.open_markdown(md, icon='os-keyboard_response',
-                                     title=_('Key names'))
+        )
+        self.tabwidget.open_markdown(
+            md, icon='os-keyboard_response', title=_('Key names')
+        )
 
 
 # Alias for backwards compatibility

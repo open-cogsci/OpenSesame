@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._sampler.sampler import Sampler
 from libopensesame.oslogging import oslogger
 from openexp.backend import configurable
@@ -33,46 +34,46 @@ Sound = None
 PLAYING = None
 
 
-
 class Psycho(Sampler):
     """This is a sampler backend built on top of PsychoPy. For function
     specifications and docstrings, see `openexp._sampler.sampler`.
     """
+
     # The settings variable is used by the GUI to provide a list of back-end
     # settings
     settings = {
         'psycho_audiolib': {
             'name': 'Sound library',
             'description': 'Can be sounddevice, pyo, pygame, or PTB',
-            'default': DEFAULT_AUDIOLIB},
+            'default': DEFAULT_AUDIOLIB,
+        },
         'sound_freq': {
             'name': 'Sampling frequency for synth',
             'description': 'Determines the sampling rate of synthesized sounds',
-            'default': DEFAULT_SOUND_FREQ},
+            'default': DEFAULT_SOUND_FREQ,
+        },
         'block_size': {
             'name': 'Buffer size',
             'description': 'Low values for low latency. High values for stability.',
-            'default': DEFAULT_BLOCK_SIZE}}
+            'default': DEFAULT_BLOCK_SIZE,
+        },
+    }
 
     def __init__(self, experiment, src, **playback_args):
 
-        if (isinstance(src, np.ndarray) and src.dtype == np.int16 and
-                src.ndim == 1):
+        if isinstance(src, np.ndarray) and src.dtype == np.int16 and src.ndim == 1:
             # The Synth provides the data as a 1D array with int values between
             # 0 and 32767. The signal is stereo but flattened into a single
             # trace, so we expand it here.
             self._data = np.array(src, dtype=np.float64) / 32767
             self._data = self._data.reshape((self._data.shape[0] // 2, 2))
-            self._samplerate = experiment.var.get('sound_freq',
-                                                  DEFAULT_SOUND_FREQ)
+            self._samplerate = experiment.var.get('sound_freq', DEFAULT_SOUND_FREQ)
         else:
             self._data, self._samplerate = sf.read(src)
         # Create keyword arguments, which depend on the sound backend
         kwargs = {}
-        if (experiment.var.get('psycho_audiolib', DEFAULT_AUDIOLIB)
-                in NEEDS_BLOCK_SIZE):
-            kwargs['blockSize'] = experiment.var.get('block_size',
-                                                     DEFAULT_BLOCK_SIZE)
+        if experiment.var.get('psycho_audiolib', DEFAULT_AUDIOLIB) in NEEDS_BLOCK_SIZE:
+            kwargs['blockSize'] = experiment.var.get('block_size', DEFAULT_BLOCK_SIZE)
         # Make sure that the data is a [samples, 2] array for stereo data
         if self._data.ndim == 1:
             self._data.shape = [len(self._data), 1]
@@ -116,6 +117,7 @@ class Psycho(Sampler):
     def _set_pitch(self, pitch):
 
         from scipy.signal import resample
+
         if pitch == 1:
             return
         self._data = resample(self._data, int(self._data.shape[0] / pitch))
@@ -123,17 +125,17 @@ class Psycho(Sampler):
     def _set_pan(self, pan):
 
         if pan == 'left':
-            right_volume = 0.
-            left_volume = 1.
+            right_volume = 0.0
+            left_volume = 1.0
         elif pan == 'right':
-            right_volume = 1.
-            left_volume = 0.
+            right_volume = 1.0
+            left_volume = 0.0
         elif pan < 0:
-            right_volume = -1. / pan
-            left_volume = 1.
+            right_volume = -1.0 / pan
+            left_volume = 1.0
         elif pan > 0:
-            right_volume = 1.
-            left_volume = 1. / pan
+            right_volume = 1.0
+            left_volume = 1.0 / pan
         else:
             return
         self._data[:, 0] *= left_volume
@@ -147,17 +149,15 @@ class Psycho(Sampler):
 
         if not duration:
             return
-        self._data = self._data[:self._ms_to_samples(duration), :]
+        self._data = self._data[: self._ms_to_samples(duration), :]
 
     def _set_fade_in(self, fade_in):
 
         if fade_in is None:
             return
-        ramp = np.linspace(
-            0, 1, self._ms_to_samples(fade_in)
-        )[:self._data.shape[0]]
-        self._data[:len(ramp), 0] *= ramp
-        self._data[:len(ramp), 1] *= ramp
+        ramp = np.linspace(0, 1, self._ms_to_samples(fade_in))[: self._data.shape[0]]
+        self._data[: len(ramp), 0] *= ramp
+        self._data[: len(ramp), 1] *= ramp
 
     @configurable
     def play(self, **playback_args):
@@ -194,6 +194,7 @@ class Psycho(Sampler):
         global Sound, PLAYING
 
         from psychopy import prefs, plugins, constants, sound
+
         audiolib = experiment.var.get('psycho_audiolib', DEFAULT_AUDIOLIB)
         prefs.hardware['audioLib'] = [audiolib]
         PLAYING = constants.PLAYING
@@ -202,15 +203,19 @@ class Psycho(Sampler):
         # loaded automatically. Here we monkeypatch this issue, which ideally
         # should be resolved upstream.
         # - <https://github.com/psychopy/psychopy-sounddevice/issues/5>
-        if audiolib == 'sounddevice' and \
-                'psychopy-sounddevice' not in plugins.listPlugins():
+        if (
+            audiolib == 'sounddevice'
+            and 'psychopy-sounddevice' not in plugins.listPlugins()
+        ):
             oslogger.info('installing sounddevice plugin')
             try:
                 import psychopy_sounddevice
             except ImportError:
                 from libopensesame.exceptions import MissingDependency
+
                 raise MissingDependency('Please install `psychopy-sounddevice`')
             import importlib
+
             sound.backend_sounddevice = psychopy_sounddevice
             importlib.reload(sound)
         Sound = sound.Sound

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import pygame
 from openexp._canvas import canvas
 from openexp._canvas._gabor.gabor import Gabor
@@ -21,7 +22,6 @@ from openexp._canvas._element.legacy import LegacyElement
 
 
 class Legacy(LegacyElement, Gabor):
-
     def prepare(self):
 
         im = canvas._gabor(
@@ -33,7 +33,7 @@ class Legacy(LegacyElement, Gabor):
             self.phase,
             self.col1,
             self.col2,
-            self.bgmode
+            self.bgmode,
         )
         surface = pygame.image.fromstring(im.tobytes(), im.size, 'RGB')
         x, y = self.to_xy(self.x, self.y)

@@ -21,10 +21,11 @@ first loaded, a single instance of the `config` class is instantiated, whicn is
 subsequently used for all configuration getting and setting (i.e. a singleton
 design pattern).
 
-	from libqtopensesame.misc.config import cfg
-	cfg.my_setting = 'my_value' # set
-	print(cfg.my_setting) # get
+        from libqtopensesame.misc.config import cfg
+        cfg.my_setting = 'my_value' # set
+        print(cfg.my_setting) # get
 """
+
 from qtpy import QtCore
 import libopensesame.misc
 from libopensesame.oslogging import oslogger
@@ -33,43 +34,43 @@ import sys
 
 
 DEFAULT_CONFIG = {
-    "cfg_ver": 0,
-    "_initial_window_geometry": QtCore.QByteArray(),
-    "_initial_window_state": QtCore.QByteArray(),
-    "auto_update_check": True,
-    "run_fullscreen": False,
-    "default_logfile_folder": libopensesame.misc.home_folder(),
-    "default_pool_folder": libopensesame.misc.home_folder(),
-    "disabled_plugins": "",
-    "disabled_extensions": "",
-    "file_dialog_path": "",
-    "file_pool_size_warning": 104857600,
-    "loop_wizard": None,
-    "onetabmode": True,
-    "quick_run_logfile": "quickrun.csv",
-    "recent_files": "",
-    "shortcut_itemtree": "Ctrl+1",
-    "shortcut_tabwidget": "Ctrl+2",
-    "shortcut_stdout": "Ctrl+3",
-    "shortcut_pool": "Ctrl+4",
-    "shortcut_copy_clipboard_unlinked": "Ctrl+C",
-    "shortcut_copy_clipboard_linked": "Ctrl+Shift+C",
-    "shortcut_paste_clipboard": "Ctrl+V",
-    "shortcut_delete": "Del",
-    "shortcut_permanently_delete": "Shift+Del",
-    "shortcut_context_menu": "+",
-    "shortcut_rename": "F2",
-    "shortcut_edit_runif": "F3",
-    "style": "",
-    "theme": "default",
-    "toolbar_size": 32,
-    "toolbar_text": False,
-    "experiment_stop_grace_period": 10,
-    "pos": QtCore.QPoint(200, 200),
-    "size": QtCore.QSize(1000, 600),
-    "url_website": "http://osdoc.cogsci.nl/",
-    "url_facebook": "http://www.facebook.com/cognitivescience",
-    "url_twitter": "http://www.twitter.com/cogscinl",
+    'cfg_ver': 0,
+    '_initial_window_geometry': QtCore.QByteArray(),
+    '_initial_window_state': QtCore.QByteArray(),
+    'auto_update_check': True,
+    'run_fullscreen': False,
+    'default_logfile_folder': libopensesame.misc.home_folder(),
+    'default_pool_folder': libopensesame.misc.home_folder(),
+    'disabled_plugins': '',
+    'disabled_extensions': '',
+    'file_dialog_path': '',
+    'file_pool_size_warning': 104857600,
+    'loop_wizard': None,
+    'onetabmode': True,
+    'quick_run_logfile': 'quickrun.csv',
+    'recent_files': '',
+    'shortcut_itemtree': 'Ctrl+1',
+    'shortcut_tabwidget': 'Ctrl+2',
+    'shortcut_stdout': 'Ctrl+3',
+    'shortcut_pool': 'Ctrl+4',
+    'shortcut_copy_clipboard_unlinked': 'Ctrl+C',
+    'shortcut_copy_clipboard_linked': 'Ctrl+Shift+C',
+    'shortcut_paste_clipboard': 'Ctrl+V',
+    'shortcut_delete': 'Del',
+    'shortcut_permanently_delete': 'Shift+Del',
+    'shortcut_context_menu': '+',
+    'shortcut_rename': 'F2',
+    'shortcut_edit_runif': 'F3',
+    'style': '',
+    'theme': 'default',
+    'toolbar_size': 32,
+    'toolbar_text': False,
+    'experiment_stop_grace_period': 10,
+    'pos': QtCore.QPoint(200, 200),
+    'size': QtCore.QSize(1000, 600),
+    'url_website': 'http://osdoc.cogsci.nl/',
+    'url_facebook': 'http://www.facebook.com/cognitivescience',
+    'url_twitter': 'http://www.twitter.com/cogscinl',
     'sketchpad_placeholder_color': '#00FF00',
     'sketchpad_grid_color': '#00FF00',
     'sketchpad_grid_thickness_thin': 2,
@@ -93,15 +94,17 @@ DEFAULT_CONFIG_WINDOWS = {}
 
 
 class Config:
-
     def __init__(self):
         self.reset()
 
     def __str__(self):
         s = ''
         for key, val in self.config.items():
-            if not isinstance(val, str) and not isinstance(val, int) \
-                    and not isinstance(val, float):
+            if (
+                not isinstance(val, str)
+                and not isinstance(val, int)
+                and not isinstance(val, float)
+            ):
                 val = type(val)
             s += '%s: %s\n' % (key, val)
         return s
@@ -151,8 +154,8 @@ class Config:
             A default value, which is used if the setting doesn't already
             exist.
         """
-        qsettings = QtCore.QSettings("cogscinl", self.mode)
-        qsettings.beginGroup("MainWindow")
+        qsettings = QtCore.QSettings('cogscinl', self.mode)
+        qsettings.beginGroup('MainWindow')
         if '--start-clean' in sys.argv:
             self.config[setting] = default
         elif setting not in self.config:
@@ -172,13 +175,13 @@ class Config:
         """
         if args is None:
             return
-        for arg in args.split(";"):
-            a = arg.split("=")
+        for arg in args.split(';'):
+            a = arg.split('=')
             if len(a) == 2:
                 # Automagically determine the data type
-                if a[1] == "True":
+                if a[1] == 'True':
                     val = True
-                elif a[1] == "False":
+                elif a[1] == 'False':
                     val = False
                 else:
                     try:
@@ -191,9 +194,9 @@ class Config:
                 # Apply the argument
                 try:
                     self.__setattr__(a[0], val)
-                    oslogger.debug("%s = %s" % (a[0], val))
+                    oslogger.debug('%s = %s' % (a[0], val))
                 except:
-                    oslogger.error("Failed to parse argument: %s" % arg)
+                    oslogger.error('Failed to parse argument: %s' % arg)
 
     def type_qvariant(self, value, default=None):
         """Typecasts a value to a normal type that matches the type of a
@@ -212,17 +215,17 @@ class Config:
         """
         if not isinstance(value, str):
             return value
-        if (default is None or isinstance(default, bool)):
+        if default is None or isinstance(default, bool):
             if value == 'true':
                 return True
             if value == 'false':
                 return False
-        if (default is None or isinstance(default, int)):
+        if default is None or isinstance(default, int):
             try:
                 return int(value)
             except (TypeError, ValueError):
                 pass
-        if (default is None or isinstance(default, float)):
+        if default is None or isinstance(default, float):
             try:
                 return float(value)
             except (TypeError, ValueError):
@@ -232,7 +235,7 @@ class Config:
     def restore(self, mode):
         """Restore settings from a QSettings."""
         oslogger.debug('restoring config profile {}'.format(mode))
-        qsettings = QtCore.QSettings("cogscinl", mode)
+        qsettings = QtCore.QSettings('cogscinl', mode)
         qsettings.beginGroup('OpenSesame4')
         for setting, default in self.config.items():
             try:
@@ -254,16 +257,16 @@ class Config:
     def save(self):
         """Save settings to a QSettings."""
         oslogger.debug('saving config profile {}'.format(self.mode))
-        qsettings = QtCore.QSettings("cogscinl", self.mode)
+        qsettings = QtCore.QSettings('cogscinl', self.mode)
         qsettings.beginGroup('OpenSesame4')
         for setting, value in self.config.items():
-            if setting != "cfg_ver":
+            if setting != 'cfg_ver':
                 qsettings.setValue(setting, value)
         qsettings.endGroup()
 
     def clear(self):
         """Clears all settings."""
-        qsettings = QtCore.QSettings("cogscinl", self.mode)
+        qsettings = QtCore.QSettings('cogscinl', self.mode)
         qsettings.beginGroup('OpenSesame4')
         qsettings.clear()
         qsettings.endGroup()
@@ -276,11 +279,11 @@ class Config:
         """Resets the configution back to default."""
         object.__setattr__(self, 'config', {})
         self.config.update(DEFAULT_CONFIG)
-        if platform.system() == "Windows":
+        if platform.system() == 'Windows':
             self.config.update(DEFAULT_CONFIG_WINDOWS)
-        elif platform.system() == "Darwin":
+        elif platform.system() == 'Darwin':
             self.config.update(DEFAULT_CONFIG_MAC)
-        elif platform.system() == "Linux":
+        elif platform.system() == 'Linux':
             self.config.update(DEFAULT_CONFIG_LINUX)
 
     def nuke(self):

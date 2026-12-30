@@ -91,8 +91,7 @@ def anonymize(path: str) -> str:
     return path
 
 
-def package_version(distribution: str,
-                    fallback: str | None = None) -> str | None:
+def package_version(distribution: str, fallback: str | None = None) -> str | None:
     """The installed version of a distribution, without importing it.
 
     Parameters
@@ -143,6 +142,7 @@ def os_name() -> str:
         # user.
         try:
             from distro import distro
+
             return f'Linux ({distro.name()} {distro.version()})'
         except ImportError:
             pass
@@ -150,7 +150,9 @@ def os_name() -> str:
             with open('/etc/os-release', encoding='utf-8') as fd:
                 for line in fd:
                     if line.startswith('PRETTY_NAME='):
-                        return 'Linux ({})'.format(line.split('=', 1)[1].strip().strip('"'))
+                        return 'Linux ({})'.format(
+                            line.split('=', 1)[1].strip().strip('"')
+                        )
         except OSError:
             pass
         return 'Linux'

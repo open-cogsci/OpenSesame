@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 from libopensesame.widgets.themes.plain import Plain
 from openexp import resources
@@ -22,7 +23,6 @@ from openexp._canvas._element.group import Group
 
 
 class Gray(Plain):
-
     def __init__(self, form):
 
         super().__init__(form)
@@ -33,21 +33,25 @@ class Gray(Plain):
 
         return Image(
             self.box_checked_image if checked else self.box_unchecked_image,
-            center=False, x=x, y=y).construct(self.canvas)
+            center=False,
+            x=x,
+            y=y,
+        ).construct(self.canvas)
 
     def frame(self, x, y, w, h, style='normal'):
 
         elements = [
-            Line(x+1, y+1, x+w-2, y+1, color='#babdb6'),
-            Line(x+1, y+1, x+1, y+h-2, color='#babdb6'),
-            Line(x+1, y+h-2, x+w-2, y+h-2, color='#555753'),
-            Line(x+w-2, y+1, x+w-2, y+h-2, color='#555753')
+            Line(x + 1, y + 1, x + w - 2, y + 1, color='#babdb6'),
+            Line(x + 1, y + 1, x + 1, y + h - 2, color='#babdb6'),
+            Line(x + 1, y + h - 2, x + w - 2, y + h - 2, color='#555753'),
+            Line(x + w - 2, y + 1, x + w - 2, y + h - 2, color='#555753'),
         ]
         if style in ('active', 'normal'):
             elements.insert(0, Rect(x, y, w, h, color='#2e3436'))
         if style == 'normal':
             elements.append(
-                Rect(x+2, y+2, w-4, h-4, color='#888a85', fill=True))
+                Rect(x + 2, y + 2, w - 4, h - 4, color='#888a85', fill=True)
+            )
         return Group(self.canvas, elements)
 
 

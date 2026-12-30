@@ -14,21 +14,28 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.misc import yes_no_to_bool
 from qtpy import QtCore, QtGui, QtWidgets
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('font_widget', category='core')
 
 
 class FontWidgetBase(BaseWidget):
-
     """A font selection widget"""
+
     max_size = 64
     font_list = [
-        'mono', 'sans', 'serif', 'arabic',
-        'chinese-japanese-korean', 'hebrew', 'hindi',
-        _('other ...')
+        'mono',
+        'sans',
+        'serif',
+        'arabic',
+        'chinese-japanese-korean',
+        'hebrew',
+        'hindi',
+        _('other ...'),
     ]
 
     font_changed = QtCore.Signal(['QString', int, bool, bool])
@@ -51,12 +58,7 @@ class FontWidgetBase(BaseWidget):
         self.italic = self.ui.checkbox_italic.isChecked()
         self.bold = self.ui.checkbox_bold.isChecked()
         self.ui.label_example.setFont(self.get_font())
-        self.font_changed.emit(
-            self.family,
-            self.size,
-            self.italic,
-            self.bold
-        )
+        self.font_changed.emit(self.family, self.size, self.italic, self.bold)
 
     def apply_family(self):
         """
@@ -64,20 +66,15 @@ class FontWidgetBase(BaseWidget):
         dialog if the user has selected 'other ...'
         """
         if self.ui.combobox_family.currentText() == _(
-                'other ...',
-                context='font_widget'
+            'other ...', context='font_widget'
         ):
             font, ok = QtWidgets.QFontDialog.getFont(
-                self.get_font(),
-                parent=self._parent
+                self.get_font(), parent=self._parent
             )
             if ok:
                 self.family = str(font.family())
             else:
-                self.family = self.experiment.var.get(
-                    'font_family',
-                    _eval=False
-                )
+                self.family = self.experiment.var.get('font_family', _eval=False)
             self.update_family_combobox()
         self._apply()
 
@@ -89,7 +86,7 @@ class FontWidgetBase(BaseWidget):
         font = QtGui.QFont(
             self.family,
             italic=self.italic,
-            weight=QtGui.QFont.Bold if self.bold else QtGui.QFont.Normal
+            weight=QtGui.QFont.Bold if self.bold else QtGui.QFont.Normal,
         )
         font.setPixelSize(min(self.max_size, self.size))
         return font
@@ -99,21 +96,17 @@ class FontWidgetBase(BaseWidget):
         initialize().
         """
         self.initialize(
-            family=family,
-            italic=italic,
-            bold=bold,
-            size=size,
-            parent=self._parent
+            family=family, italic=italic, bold=bold, size=size, parent=self._parent
         )
 
     def initialize(
-            self,
-            experiment=None,
-            family=None,
-            italic=None,
-            bold=None,
-            size=None,
-            parent=None
+        self,
+        experiment=None,
+        family=None,
+        italic=None,
+        bold=None,
+        size=None,
+        parent=None,
     ):
         """Initializes the widget.
 
@@ -151,16 +144,22 @@ class FontWidgetBase(BaseWidget):
         """Sets the controls (see initialize for the parameters). Runs with
         _updating set, so that the control changes are not reported as user
         edits."""
-        self.family = experiment.var.get('font_family', _eval=False) \
-            if family is None else family
-        self.italic = yes_no_to_bool(
-            experiment.var.get('font_italic', _eval=False)) \
-            if italic is None else italic
-        self.bold = yes_no_to_bool(
-            experiment.var.get('font_bold', _eval=False)) \
-            if bold is None else bold
-        self.size = experiment.var.get('font_size', _eval=False) \
-            if size is None else size
+        self.family = (
+            experiment.var.get('font_family', _eval=False) if family is None else family
+        )
+        self.italic = (
+            yes_no_to_bool(experiment.var.get('font_italic', _eval=False))
+            if italic is None
+            else italic
+        )
+        self.bold = (
+            yes_no_to_bool(experiment.var.get('font_bold', _eval=False))
+            if bold is None
+            else bold
+        )
+        self.size = (
+            experiment.var.get('font_size', _eval=False) if size is None else size
+        )
         if not isinstance(self.size, int) or self.size <= 0:
             self.size = 18
         self.update_family_combobox()
@@ -190,11 +189,11 @@ class FontWidgetBase(BaseWidget):
             l += [self.family]
         self.ui.combobox_family.insertItems(0, l)
         self.ui.combobox_family.setCurrentIndex(
-            self.ui.combobox_family.findText(self.family))
+            self.ui.combobox_family.findText(self.family)
+        )
 
 
 class FontWidgetHorizontal(FontWidgetBase):
-
     def __init__(self, parent):
         """
         Constructor.
@@ -211,7 +210,6 @@ class FontWidgetHorizontal(FontWidgetBase):
 
 
 class FontWidget(FontWidgetBase):
-
     def __init__(self, parent):
         """
         Constructor.

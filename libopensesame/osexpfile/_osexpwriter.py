@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_open
 import os
 import tarfile
@@ -24,10 +25,10 @@ from libopensesame.oslogging import oslogger
 
 
 class OSExpWriter(OSExpBase):
-
     """A writer of osexp files. The format (plain text or tar.gz) depends on
     whether the file pool contains files.
     """
+
     def __init__(self, exp, path):
         """Constructor.
 

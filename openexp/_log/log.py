@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.oslogging import oslogger
 import warnings
 
@@ -33,6 +34,7 @@ class Log:
 
     [TOC]
     """
+
     def __init__(self, experiment, path):
         """Constructor to create a new `log` object. You do not generally call
         this constructor directly, because a `log` object is created
@@ -63,7 +65,7 @@ class Log:
 
     def all_vars(self):
         """{nodoc}
-        
+
         returns:
                 A list of all variables that exist in the experiment.
         """

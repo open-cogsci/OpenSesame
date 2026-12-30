@@ -14,13 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._line.line import Line
 from openexp._canvas._element.psycho import PsychoElement
 from psychopy import visual
 
 
 class Psycho(PsychoElement, Line):
-
     def prepare(self):
 
         self._stim = visual.Line(
@@ -28,5 +28,5 @@ class Psycho(PsychoElement, Line):
             start=self.to_xy(self.sx, self.sy),
             end=self.to_xy(self.ex, self.ey),
             lineWidth=self.penwidth,
-            lineColor=self.color.backend_color
+            lineColor=self.color.backend_color,
         )

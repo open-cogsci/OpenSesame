@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import pygame
 from openexp._canvas._richtext.richtext import RichText
 from openexp._canvas._element.xpyriment import XpyrimentElement
@@ -21,7 +22,6 @@ from expyriment.stimuli._visual import Visual
 
 
 class Xpyriment(XpyrimentElement, RichText):
-
     def prepare(self):
 
         im = self._to_pil()

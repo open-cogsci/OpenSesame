@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.sketchpad_elements._arrow import Arrow
 from libopensesame.sketchpad_elements._circle import Circle
 from libopensesame.sketchpad_elements._ellipse import Ellipse

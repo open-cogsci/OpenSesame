@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import pygame
 from collections import OrderedDict
 from openexp._canvas.canvas import Canvas
@@ -24,22 +25,21 @@ from openexp._coordinates.xpyriment import Xpyriment as XpyrimentCoordinates
 
 
 class Xpyriment(Canvas, XpyrimentCoordinates):
-
     """This is a canvas backend built on top of Expyriment. For function
     specifications and docstrings, see `openexp._canvas.canvas`.
     """
+
     settings = {
-        "expyriment_opengl": {
-            "name": "Use OpenGL",
-            "description": "Use OpenGL mode for better temporal precision",
-            "default": "yes"
+        'expyriment_opengl': {
+            'name': 'Use OpenGL',
+            'description': 'Use OpenGL mode for better temporal precision',
+            'default': 'yes',
         }
     }
 
     def __init__(self, experiment, auto_prepare=True, **style_args):
 
-        Canvas.__init__(self, experiment, auto_prepare=auto_prepare,
-                        **style_args)
+        Canvas.__init__(self, experiment, auto_prepare=auto_prepare, **style_args)
         XpyrimentCoordinates.__init__(self)
         self.clear()
 
@@ -89,25 +89,25 @@ class Xpyriment(Canvas, XpyrimentCoordinates):
         control.defaults.fast_quit = True
         control.defaults.window_size = experiment.resolution()
         control.defaults.auto_create_subject_id = True
-        control.defaults.opengl = experiment.var.get(
-            'expyriment_opengl',
-            xpyriment.settings['expyriment_opengl']['default']
-        ) == 'yes'
+        control.defaults.opengl = (
+            experiment.var.get(
+                'expyriment_opengl', xpyriment.settings['expyriment_opengl']['default']
+            )
+            == 'yes'
+        )
         control.defaults.audiosystem_sample_rate = experiment.var.sound_freq
-        control.defaults.audiosystem_bit_depth = \
-            experiment.var.sound_sample_size
+        control.defaults.audiosystem_bit_depth = experiment.var.sound_sample_size
         control.defaults.audiosystem_channels = experiment.var.sound_channels
-        control.defaults.audiosystem_buffer_size = \
-            experiment.var.sound_buf_size
+        control.defaults.audiosystem_buffer_size = experiment.var.sound_buf_size
         control.defaults.audiosystem_autostart = False
         # Initialize. If Expyriment jumps into interactive mode, it reads from
         # the stdin, and crashes. Thus we explicitly disable the interactive-
         # mode detection. The is_interactive_mode() function is located
         # differently in different versions of expyriment, and hence we monkey
         # patch it twice.
-        control._experiment_control.misc.is_interactive_mode = \
-            control._experiment_control.is_interactive_mode = \
-            lambda: False
+        control._experiment_control.misc.is_interactive_mode = (
+            control._experiment_control.is_interactive_mode
+        ) = lambda: False
         exp = control.initialize()
         experiment.window = exp.screen._surface
         experiment.expyriment = exp

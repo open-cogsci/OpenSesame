@@ -14,9 +14,11 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import InvalidValue
 from libopensesame.oslogging import oslogger
 from libopensesame.item import Item
+
 try:
     import Quest
 except ImportError:
@@ -25,8 +27,7 @@ except ImportError:
 
 
 class QuestStaircaseInit(Item):
-
-    reference_doc = '''# Reference for quest_staircase_init (unindented body, without `define`).
+    reference_doc = """# Reference for quest_staircase_init (unindented body, without `define`).
 # Initializes a named QUEST staircase and computes its first test value.
 # Requires the standalone Quest package or psychopy.contrib.quest.
 set description "Initializes a new Quest staircase procedure"
@@ -52,7 +53,7 @@ set max_test_value 1
 set var_test_value "quest_test_value"
 # Independent staircases can use different names.
 set quest_name "default"
-'''
+"""
 
     # Included in the system diagnostics with the default variables. Needs
     # PsychoPy (or the standalone Quest package); the diagnostics report the
@@ -61,12 +62,12 @@ set quest_name "default"
     auto_diagnostics = True
 
     def reset(self):
-        self.var.t_guess = .5
-        self.var.t_guess_sd = .25
-        self.var.p_threshold = .75
+        self.var.t_guess = 0.5
+        self.var.t_guess_sd = 0.25
+        self.var.p_threshold = 0.75
         self.var.beta = 3.5
-        self.var.delta = .01
-        self.var.gamma = .5
+        self.var.delta = 0.01
+        self.var.gamma = 0.5
         self.var.quest_name = 'default'
         self.var.test_value_method = 'quantile'
         self.var.min_test_value = 0
@@ -83,9 +84,9 @@ set quest_name "default"
             fnc = quest.mode
         else:
             raise InvalidValue(
-                f'Unknown test_value_method {self.var.test_value_method}')
-        test_value = max(self.var.min_test_value,
-                         min(self.var.max_test_value, fnc()))
+                f'Unknown test_value_method {self.var.test_value_method}'
+            )
+        test_value = max(self.var.min_test_value, min(self.var.max_test_value, fnc()))
         oslogger.debug(f'quest_test_value = {test_value}')
         self.experiment.var.quest_test_value = test_value
         self.experiment.var.set(self.var.var_test_value, test_value)
@@ -95,10 +96,16 @@ set quest_name "default"
             self.experiment.quest = {}
             self.experiment.quest_set_next_test_value = {}
         self.experiment.quest[self.var.quest_name] = Quest.QuestObject(
-            self.var.t_guess, self.var.t_guess_sd, self.var.p_threshold,
-            self.var.beta, self.var.delta, self.var.gamma)
-        self.experiment.quest_set_next_test_value[self.var.quest_name] = \
+            self.var.t_guess,
+            self.var.t_guess_sd,
+            self.var.p_threshold,
+            self.var.beta,
+            self.var.delta,
+            self.var.gamma,
+        )
+        self.experiment.quest_set_next_test_value[self.var.quest_name] = (
             self.quest_set_next_test_value
+        )
         self.quest_set_next_test_value()
 
     def var_info(self):
@@ -109,5 +116,6 @@ set quest_name "default"
         list
             A list of (name, description) tuples.
         """
-        return super().var_info() + [('quest_test_value',
-                                      '(Determined by Quest procedure)')]
+        return super().var_info() + [
+            ('quest_test_value', '(Determined by Quest procedure)')
+        ]

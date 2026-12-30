@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import time
 from libqtopensesame.misc.config import cfg
 from libqtopensesame.extensions import BaseExtension
@@ -22,7 +23,6 @@ from qtpy.QtCore import QAbstractEventDispatcher, QTime
 
 
 class PreloadItems(BaseExtension):
-
     def event_startup(self):
 
         self._monitoring_idle = False
@@ -79,9 +79,8 @@ class PreloadItems(BaseExtension):
             item.edit_widget()
             item.first_refresh = True
             self.extension_manager.fire('notify_resume')
-            oslogger.debug('preloaded {} in {:.2f} ms\n'.format(
-                name,
-                1000 * (time.time() - t))
+            oslogger.debug(
+                'preloaded {} in {:.2f} ms\n'.format(name, 1000 * (time.time() - t))
             )
             break
         else:

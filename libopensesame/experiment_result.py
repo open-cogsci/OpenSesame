@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import json
 from libopensesame.exceptions import OSException, UnexpectedError, UserAborted
 
@@ -63,8 +64,7 @@ def exception_from_description(description):
     if cls is UserAborted:
         e = UserAborted(description.get('msg') or 'The experiment was aborted')
     elif cls is UnexpectedError:
-        e = UnexpectedError(description.get('msg') or
-                            'An unexpected error occurred')
+        e = UnexpectedError(description.get('msg') or 'An unexpected error occurred')
     else:
         e = OSException(description.get('msg') or 'The experiment ended')
     e.item = description.get('item', 'unknown')

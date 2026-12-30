@@ -14,17 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets, QtGui
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('popup_menu', category='core')
 
 
 class PopupMenu(QtWidgets.QMenu, BaseSubcomponent):
-
     """A simple pop-up menu that is shown at the cursor position to obtain a
     user response.
     """
+
     def __init__(self, main_window, actions, cancel=True, title=None):
         """Constructor.
 
@@ -42,8 +44,9 @@ class PopupMenu(QtWidgets.QMenu, BaseSubcomponent):
         self.setup(main_window)
 
         if title is not None:
-            action = QtWidgets.QAction(self.theme.qicon('dialog-information'),
-                                       title, self)
+            action = QtWidgets.QAction(
+                self.theme.qicon('dialog-information'), title, self
+            )
             action._id = None
             action.setDisabled(True)
             self.addAction(action)
@@ -55,8 +58,9 @@ class PopupMenu(QtWidgets.QMenu, BaseSubcomponent):
             self.addAction(action)
         if cancel:
             self.addSeparator()
-            action = QtWidgets.QAction(self.theme.qicon('edit-clear'),
-                                       _('Cancel'), self)
+            action = QtWidgets.QAction(
+                self.theme.qicon('edit-clear'), _('Cancel'), self
+            )
             action._id = None
             self.addAction(action)
 

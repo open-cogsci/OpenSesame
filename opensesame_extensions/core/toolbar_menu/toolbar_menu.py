@@ -14,17 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.config import cfg
 from libopensesame.oslogging import oslogger
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('toolbar_menu', category='extension')
 
 
 class ToolbarMenu(BaseExtension):
-
     """Integrates the menu into the toolbar."""
+
     def event_startup(self):
 
         self._menu = None
@@ -52,17 +54,11 @@ class ToolbarMenu(BaseExtension):
             self._menu.addAction(action)
         self.stretch = QtWidgets.QWidget()
         self.stretch.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding,
-            QtWidgets.QSizePolicy.Expanding
+            QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding
         )
-        self.button = QtWidgets.QPushButton(
-            self.theme.qicon(self.icon()),
-            _('Menu')
-        )
+        self.button = QtWidgets.QPushButton(self.theme.qicon(self.icon()), _('Menu'))
         self.button.setMenu(self._menu)
-        self.button.setIconSize(
-            QtCore.QSize(cfg.toolbar_size, cfg.toolbar_size)
-        )
+        self.button.setIconSize(QtCore.QSize(cfg.toolbar_size, cfg.toolbar_size))
         self.button.setFlat(True)
         self.toolbar.addWidget(self.stretch)
         self.menu_action = self.toolbar.addWidget(self.button)

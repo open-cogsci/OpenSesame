@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode, safe_open
 import os
 import sys
@@ -23,8 +24,8 @@ from libopensesame.osexpfile import OSExpBase
 
 
 class OSExpReader(OSExpBase):
-
     """A reader for osexp files of any format."""
+
     def __init__(self, exp, src):
         """Constructor. A side effect of calling this constructor is that all
         files in the file pool of src are extracted to the file pool folder of
@@ -62,7 +63,7 @@ class OSExpReader(OSExpBase):
             # ValueError when src is too long. Therefore, we use this awkward
             # construction.
             if not os.path.exists(self._src):
-                raise ValueError('Path doesn\'t exist)')
+                raise ValueError("Path doesn't exist)")
         except ValueError:
             return 'script'
         try:
@@ -108,8 +109,7 @@ class OSExpReader(OSExpBase):
             # necessary to deal with absence of good unicode support in .tar.gz.
             fname = self._syntax.from_ascii(fname)
             pool_folder = safe_decode(
-                self._pool.folder(),
-                enc=sys.getfilesystemencoding()
+                self._pool.folder(), enc=sys.getfilesystemencoding()
             )
             tar.extract(name, pool_folder)
             from_name = os.path.join(self._pool.folder(), uname)

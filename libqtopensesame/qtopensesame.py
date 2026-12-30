@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode, safe_open
 from qtpy import QtGui, QtCore, QtWidgets
 from qtpy.QtCore import Qt
@@ -34,6 +35,7 @@ import subprocess
 from libqtopensesame.misc.translate import translation_context
 from pyqt_code_editor import watchdog, settings
 from pyqt_code_editor.worker import manager
+
 _ = translation_context('qtopensesame', category='core')
 oslogger.start('gui')
 
@@ -42,21 +44,23 @@ OPEN_FILE_FILTER = (
     'OpenSesame files (*.osexp *.opensesame.tar.gz *.opensesame);;'
     'Python scripts (*.py);;'
     'R scripts (*.R);;'
-    'All files (*.*)')
+    'All files (*.*)'
+)
 
 
 class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
     """The main class of the OpenSesame GUI.
-    
+
     Parameters
     ----------
     app : QApplication
     parent : QObject, optional
     """
+
     mode = 'default'  # deprecated
-    
+
     def __init__(self, app, parent=None):
-        """Constructor. This does very little, except prepare the app to be 
+        """Constructor. This does very little, except prepare the app to be
         shown as rapidly as possible. The actual GUI initialization is handled
         by resume_init().
         """
@@ -65,9 +69,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             # hide when adding QToolBar, see
             # https://bugreports.qt-project.org/browse/QTBUG-4300
             QtWidgets.QMainWindow.__init__(
-                self,
-                parent,
-                QtCore.Qt.MacWindowToolBarButtonHint
+                self, parent, QtCore.Qt.MacWindowToolBarButtonHint
             )
         else:
             QtWidgets.QMainWindow.__init__(self, parent)
@@ -97,8 +99,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         # Make sure that icons are shown in context menu, regardless of the
         # system settings. This is necessary, because Ubuntu doesn't show menu
         # icons by default.
-        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_DontShowIconsInMenus,
-                                            False)
+        QtWidgets.QApplication.setAttribute(QtCore.Qt.AA_DontShowIconsInMenus, False)
         # Initialize random number generator
         random.seed()
         # Check the filesystem encoding for debugging purposes
@@ -114,13 +115,13 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         # Determine the home folder
         self.home_folder = misc.home_folder()
         # Create .opensesame folder if it doesn't exist yet
-        if not os.path.exists(os.path.join(self.home_folder, ".opensesame")):
-            os.mkdir(os.path.join(self.home_folder, ".opensesame"))
+        if not os.path.exists(os.path.join(self.home_folder, '.opensesame')):
+            os.mkdir(os.path.join(self.home_folder, '.opensesame'))
         # Set the window message
         self._read_only = False
-        self.window_message(_("New experiment"))
+        self.window_message(_('New experiment'))
         # Set the window icon
-        self.setWindowIcon(self.theme.qicon("opensesame"))
+        self.setWindowIcon(self.theme.qicon('opensesame'))
         # Make the connections
         self.ui.itemtree.structure_change.connect(self.update_overview_area)
         self.ui.action_quit.triggered.connect(self.close)
@@ -129,31 +130,26 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         self.ui.action_save_as.triggered.connect(self.save_file_as)
         self.ui.action_new_window.triggered.connect(self.new_window)
         self.ui.action_run.triggered.connect(self.run_experiment)
-        self.ui.action_run_in_window.triggered.connect(
-            self.run_experiment_in_window)
+        self.ui.action_run_in_window.triggered.connect(self.run_experiment_in_window)
         self.ui.action_run_quick.triggered.connect(self.run_quick)
         self.ui.action_stop.triggered.connect(self.stop_experiment)
         self.ui.action_close_current_tab.triggered.connect(
-            self.ui.tabwidget.close_current)
-        self.ui.action_close_all_tabs.triggered.connect(
-            self.ui.tabwidget.close_all)
-        self.ui.action_close_other_tabs.triggered.connect(
-            self.ui.tabwidget.close_other)
-        self.ui.action_onetabmode.triggered.connect(
-            self.ui.tabwidget.toggle_onetabmode)
+            self.ui.tabwidget.close_current
+        )
+        self.ui.action_close_all_tabs.triggered.connect(self.ui.tabwidget.close_all)
+        self.ui.action_close_other_tabs.triggered.connect(self.ui.tabwidget.close_other)
+        self.ui.action_onetabmode.triggered.connect(self.ui.tabwidget.toggle_onetabmode)
         self.ui.action_show_overview.triggered.connect(self.toggle_overview)
-        self.ui.action_show_pool.triggered.connect(
-            self.toggle_pool)
-        self.ui.action_preferences.triggered.connect(
-            self.ui.tabwidget.open_preferences)
+        self.ui.action_show_pool.triggered.connect(self.toggle_pool)
+        self.ui.action_preferences.triggered.connect(self.ui.tabwidget.open_preferences)
         # Setup the overview area. The toggle actions of the toolbar are
         # kept in sync with the actual visibility of their docks, so that
         # the icons also reflect a dock that was closed through its own
         # close button, or hidden by a restored window state.
         self.ui.dock_overview.visibilityChanged.connect(
-            self.ui.action_show_overview.setChecked)
-        self.ui.dock_pool.visibilityChanged.connect(
-            self.ui.action_show_pool.setChecked)
+            self.ui.action_show_overview.setChecked
+        )
+        self.ui.dock_pool.visibilityChanged.connect(self.ui.action_show_pool.setChecked)
         self.ui.dock_overview.show()
         self.ui.dock_pool.hide()
         self.ui.pool_widget = PoolWidget(self)
@@ -230,12 +226,13 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         displayed in the sketchpad widget.
         """
         from libqtopensesame.widgets.font_widget import font_widget
+
         # The last element of font_list is the "other" entry
         for font in font_widget.font_list[:-1] + [
-                'RobotoCondensed-Regular',
-                'RobotoSlab-Regular',
-                'RobotoMono-Regular',
-                'Roboto-Regular'
+            'RobotoCondensed-Regular',
+            'RobotoSlab-Regular',
+            'RobotoMono-Regular',
+            'Roboto-Regular',
         ]:
             try:
                 ttf = resources[f'{font}.ttf']
@@ -253,66 +250,60 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         import optparse
 
         parser = optparse.OptionParser(
-            "usage: opensesame [experiment] [options]",
-            version="%s '%s'" % (self.version, self.codename))
+            'usage: opensesame [experiment] [options]',
+            version="%s '%s'" % (self.version, self.codename),
+        )
         parser.set_defaults(debug=False)
-        group = optparse.OptionGroup(parser, "Miscellaneous options")
+        group = optparse.OptionGroup(parser, 'Miscellaneous options')
         group.add_option(
-            "-c",
-            "--config",
-            action="store",
-            dest="_config",
+            '-c',
+            '--config',
+            action='store',
+            dest='_config',
             help=(
                 "Set a configuration option, e.g, '--config auto_update_check="
                 "False;scintilla_font_size=10'. For a complete list of "
-                "configuration options, please refer to the source of config.py."
-            )
+                'configuration options, please refer to the source of config.py.'
+            ),
         )
         group.add_option(
-            "-p",
-            "--profile",
-            action="store",
-            dest="_config_profile",
-            help=("Specify a profile with its own configuration")
+            '-p',
+            '--profile',
+            action='store',
+            dest='_config_profile',
+            help=('Specify a profile with its own configuration'),
         )
         group.add_option(
-            "-t",
-            "--theme",
-            action="store",
-            dest="_theme",
-            help="Specify a GUI theme"
+            '-t', '--theme', action='store', dest='_theme', help='Specify a GUI theme'
         )
         group.add_option(
-            "-d",
-            "--debug",
-            action="store_true",
-            dest="debug",
-            help="Print lots of debugging messages to the standard output"
+            '-d',
+            '--debug',
+            action='store_true',
+            dest='debug',
+            help='Print lots of debugging messages to the standard output',
         )
         group.add_option(
-            "--start-clean",
-            action="store_true",
-            dest="start_clean",
-            help="Do not load configuration and do not restore window geometry"
+            '--start-clean',
+            action='store_true',
+            dest='start_clean',
+            help='Do not load configuration and do not restore window geometry',
         )
         group.add_option(
-            "--locale",
-            action="store_true",
-            dest="locale",
-            help="Specify localization"
+            '--locale', action='store_true', dest='locale', help='Specify localization'
         )
         group.add_option(
-            "--performance-profile",
-            action="store_true",
-            dest="profile",
-            help="Profile OpenSesame performance (for developers)"
+            '--performance-profile',
+            action='store_true',
+            dest='profile',
+            help='Profile OpenSesame performance (for developers)',
         )
         group.add_option(
             '-w',
-            "--warnings",
-            action="store_true",
-            dest="warnings",
-            help="Show elaborate warnings"
+            '--warnings',
+            action='store_true',
+            dest='warnings',
+            help='Show elaborate warnings',
         )
         parser.add_option_group(group)
         self.options, args = parser.parse_args(sys.argv)
@@ -327,15 +318,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         def warn_with_traceback(message, category, filename, lineno, line=None):
             print('***startwarning***')
             traceback.print_stack()
-            print(
-                warnings.formatwarning(
-                    message,
-                    category,
-                    filename,
-                    lineno,
-                    line
-                )
-            )
+            print(warnings.formatwarning(message, category, filename, lineno, line))
             print('***endwarning***')
 
         warnings.showwarning = warn_with_traceback
@@ -362,16 +345,14 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         self.resize(cfg.size)
         self.move(cfg.pos)
         # Set the keyboard shortcuts
-        self.ui.shortcut_itemtree.setKey(QtGui.QKeySequence(
-            cfg.shortcut_itemtree))
-        self.ui.shortcut_tabwidget.setKey(QtGui.QKeySequence(
-            cfg.shortcut_tabwidget))
+        self.ui.shortcut_itemtree.setKey(QtGui.QKeySequence(cfg.shortcut_itemtree))
+        self.ui.shortcut_tabwidget.setKey(QtGui.QKeySequence(cfg.shortcut_tabwidget))
         self.ui.shortcut_pool.setKey(QtGui.QKeySequence(cfg.shortcut_pool))
 
         # Unpack the string with recent files and only remember those that exist
         recent_files = cfg.recent_files
-        if hasattr(recent_files, "split"):
-            for path in recent_files.split(";;"):
+        if hasattr(recent_files, 'split'):
+            for path in recent_files.split(';;'):
                 if os.path.exists(path):
                     oslogger.debug("adding recent file '%s'" % path)
                     self.recent_files.append(path)
@@ -385,11 +366,9 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         self.ui.action_onetabmode.setChecked(cfg.onetabmode)
         self.ui.tabwidget.toggle_onetabmode()
         if cfg.toolbar_text:
-            self.ui.toolbar_main.setToolButtonStyle(
-                QtCore.Qt.ToolButtonTextUnderIcon)
+            self.ui.toolbar_main.setToolButtonStyle(QtCore.Qt.ToolButtonTextUnderIcon)
         else:
-            self.ui.toolbar_main.setToolButtonStyle(
-                QtCore.Qt.ToolButtonIconOnly)
+            self.ui.toolbar_main.setToolButtonStyle(QtCore.Qt.ToolButtonIconOnly)
         self.theme.set_toolbar_size(cfg.toolbar_size)
 
     def restore_window_state(self):
@@ -407,8 +386,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         # never what the user wants, and without them there is no way back.
         for toolbar in (self.ui.toolbar_main, self.ui.toolbar_items):
             toolbar.setVisible(True)
-            self.addToolBar(
-                self.toolBarArea(toolbar) or Qt.TopToolBarArea, toolbar)
+            self.addToolBar(self.toolBarArea(toolbar) or Qt.TopToolBarArea, toolbar)
 
     def save_state(self):
         """Restores the state of the current window"""
@@ -417,9 +395,10 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         cfg.pos = self.pos()
         cfg._initial_window_geometry = self.saveGeometry()
         cfg._initial_window_state = self.saveState()
-        cfg.toolbar_text = self.ui.toolbar_main.toolButtonStyle() == \
-            QtCore.Qt.ToolButtonTextUnderIcon
-        cfg.recent_files = ";;".join(self.recent_files)
+        cfg.toolbar_text = (
+            self.ui.toolbar_main.toolButtonStyle() == QtCore.Qt.ToolButtonTextUnderIcon
+        )
+        cfg.recent_files = ';;'.join(self.recent_files)
         cfg.save()
 
     def is_busy(self):
@@ -437,8 +416,9 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         state -- indicates the busy status (default=True)
         """
         if state:
-            QtWidgets.QApplication.setOverrideCursor(QtGui.QCursor(
-                QtCore.Qt.WaitCursor))
+            QtWidgets.QApplication.setOverrideCursor(
+                QtGui.QCursor(QtCore.Qt.WaitCursor)
+            )
         else:
             QtWidgets.QApplication.restoreOverrideCursor()
         QtWidgets.QApplication.processEvents()
@@ -458,7 +438,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             return self._locale
         # If a locale has been explicitly specified, use it; otherwise, use the
         # system default locale.
-        locale = (cfg.locale if cfg.locale else QtCore.QLocale().bcp47Name())
+        locale = cfg.locale if cfg.locale else QtCore.QLocale().bcp47Name()
         # If a locale has been specified on the command line, it overrides.
         for i, argv in enumerate(sys.argv[:-1]):
             if argv == '--locale':
@@ -472,7 +452,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         return self._locale
 
     def set_locale(self, translators):
-        """"Sets the application language.
+        """ "Sets the application language.
 
         Parameters
         ----------
@@ -552,8 +532,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         Keyword arguments:
         dummy -- a dummy argument passed by the signal handler (default=None)
         """
-        self.ui.dock_overview.setVisible(
-            not self.ui.dock_overview.isVisible())
+        self.ui.dock_overview.setVisible(not self.ui.dock_overview.isVisible())
 
     def toggle_pool(self, make_visible=None):
         """
@@ -584,13 +563,18 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             False if the user has cancelled, True otherwise.
         """
         from libqtopensesame._input.confirmation import confirmation
+
         if not self.unsaved_changes:
             return True
         resp = confirmation(
             self,
-            msg=_('Your experiment contains unsaved changes. Do you want to save your experiment?'),
-            title=_('Save changes?'), allow_cancel=True,
-            default='cancel').show()
+            msg=_(
+                'Your experiment contains unsaved changes. Do you want to save your experiment?'
+            ),
+            title=_('Save changes?'),
+            allow_cancel=True,
+            default='cancel',
+        ).show()
         if resp is None:
             return False
         if resp:
@@ -632,26 +616,19 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         # Build the menu
         self.ui.menu_recent_files.clear()
         if len(self.recent_files) == 0:
-            a = QtWidgets.QAction(
-                _("(No recent files)"),
-                self.ui.menu_recent_files
-            )
+            a = QtWidgets.QAction(_('(No recent files)'), self.ui.menu_recent_files)
             a.setDisabled(True)
             self.ui.menu_recent_files.addAction(a)
         else:
             for path in self.recent_files:
                 self.ui.menu_recent_files.addAction(
-                    recent_action.recent_action(
-                        path,
-                        self,
-                        self.ui.menu_recent_files
-                    )
+                    recent_action.recent_action(path, self, self.ui.menu_recent_files)
                 )
 
     def open_experiment(self, exp, path=None, add_to_recent=True):
-        """Opens an experiment from an Experiment object (as opposed to from 
+        """Opens an experiment from an Experiment object (as opposed to from
         disk).
-        
+
         Parameters
         ----------
         exp : Experiment
@@ -674,8 +651,8 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             self.update_recent_files()
             cfg.default_logfile_folder = os.path.dirname(self.current_path)
         else:
-            self.window_message("New experiment")
-            self.current_path = None        
+            self.window_message('New experiment')
+            self.current_path = None
         self.set_unsaved(False)
         self.ui.pool_widget.refresh()
         self.extension_manager.fire('open_experiment', path=path)
@@ -684,10 +661,16 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         for item in self.experiment.items.values():
             if item.item_type == 'missing_item':
                 self.current_path = None
-                self.window_message("New experiment")
-                self.extension_manager.fire('notify',
-                    message=_("This experiment uses one or more plugins that are not available on your system"),
-                    category='warning', always_show=True, timeout=0)
+                self.window_message('New experiment')
+                self.extension_manager.fire(
+                    'notify',
+                    message=_(
+                        'This experiment uses one or more plugins that are not available on your system'
+                    ),
+                    category='warning',
+                    always_show=True,
+                    timeout=0,
+                )
                 break
         self.set_busy(False)
 
@@ -712,19 +695,16 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         if path is None:
             path = QtWidgets.QFileDialog.getOpenFileName(
                 self.ui.centralwidget,
-                _("Open file"),
+                _('Open file'),
                 filter=OPEN_FILE_FILTER,
-                directory=cfg.file_dialog_path
+                directory=cfg.file_dialog_path,
             )
         # In PyQt5, the QFileDialog.getOpenFileName returns a tuple instead of
         # a string, of which the first position contains the path. check for that
         # here.
         if isinstance(path, tuple):
             path = path[0]
-        file_handler = self.extension_manager.provide(
-            'file_handler',
-            path=path
-        )
+        file_handler = self.extension_manager.provide('file_handler', path=path)
         if file_handler:
             file_handler(path)
             return
@@ -735,8 +715,9 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         if add_to_recent:
             cfg.file_dialog_path = os.path.dirname(path)
         try:
-            exp = Experiment(self, "Experiment", path,
-                             experiment_path=os.path.dirname(path))
+            exp = Experiment(
+                self, 'Experiment', path, experiment_path=os.path.dirname(path)
+            )
         except OSException as e:
             self.tabwidget.open_markdown(e.markdown(include_source=False))
             traceback.print_exc()
@@ -770,8 +751,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             self.get_ready()
         except OSException as e:
             self.notify(
-                _("The following error occurred while trying to save:<br/>%s")
-                % e
+                _('The following error occurred while trying to save:<br/>%s') % e
             )
             self.set_busy(False)
             return
@@ -780,10 +760,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             self.experiment.save(self.current_path, overwrite=True)
             self.set_busy(False)
         except Exception as e:
-            self.notify(
-                _("Failed to save file. Error: %s")
-                % safe_decode(e)
-            )
+            self.notify(_('Failed to save file. Error: %s') % safe_decode(e))
             self.set_busy(False)
             return
         self.update_recent_files()
@@ -798,10 +775,8 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             cfg.file_dialog_path = os.path.join(
                 os.path.dirname(cfg.file_dialog_path),
                 self.experiment.syntax.sanitize(
-                    self.experiment.var.title,
-                    strict=True,
-                    allow_vars=False
-                )
+                    self.experiment.var.title, strict=True, allow_vars=False
+                ),
             )
         else:
             cfg.file_dialog_path = self.current_path
@@ -809,7 +784,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             self.ui.centralwidget,
             _('Save as…'),
             directory=cfg.file_dialog_path,
-            filter=SAVE_FILE_FILTER
+            filter=SAVE_FILE_FILTER,
         )
         # In PyQt5, the QFileDialog.getOpenFileName returns a tuple instead of
         # a string, of which the first position contains the path.
@@ -832,11 +807,14 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         """
         self.extension_manager.fire('prepare_regenerate')
         try:
-            exp = Experiment(self, name=self.experiment.var.title,
-                             string=script,
-                             pool_folder=self.experiment.pool.folder(),
-                             experiment_path=self.experiment.experiment_path,
-                             resources=self.experiment.resources)
+            exp = Experiment(
+                self,
+                name=self.experiment.var.title,
+                string=script,
+                pool_folder=self.experiment.pool.folder(),
+                experiment_path=self.experiment.experiment_path,
+                resources=self.experiment.resources,
+            )
         except OSException as e:
             err_msg = e.markdown(include_source=True)
             self.tabwidget.open_markdown(err_msg)
@@ -858,38 +836,42 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         height
             The display height in pixels.
         """
-        oslogger.debug("changing resolution to %d x %d" % (width, height))
+        oslogger.debug('changing resolution to %d x %d' % (width, height))
         try:
             script = self.experiment.to_string()
         except Exception as e:
             if not isinstance(e, OSException):
-                e = OSException(
-                    'Failed to change the display resolution',
-                    exception=e
+                e = OSException('Failed to change the display resolution', exception=e)
+            md = (
+                _(
+                    '# Error\n\nFailed to change display resolution for the '
+                    'following reason:\n\n- '
                 )
-            md = _(
-                '# Error\n\nFailed to change display resolution for the '
-                'following reason:\n\n- '
-            ) + e.markdown()
+                + e.markdown()
+            )
             self.tabwidget.open_markdown(md)
             return
         old_cmd = self.experiment.syntax.create_cmd(
-            'set', ['height', self.experiment.var.height])
-        new_cmd = self.experiment.syntax.create_cmd(
-            'set', ['height', height])
+            'set', ['height', self.experiment.var.height]
+        )
+        new_cmd = self.experiment.syntax.create_cmd('set', ['height', height])
         script = script.replace(old_cmd, new_cmd)
         old_cmd = self.experiment.syntax.create_cmd(
-            'set', ['width', self.experiment.var.width])
+            'set', ['width', self.experiment.var.width]
+        )
         new_cmd = self.experiment.syntax.create_cmd('set', ['width', width])
         script = script.replace(old_cmd, new_cmd)
         try:
-            tmp = Experiment(self, name=self.experiment.var.title,
-                             string=script,
-                             pool_folder=self.experiment.pool.folder(),
-                             experiment_path=self.experiment.experiment_path,
-                             resources=self.experiment.resources)
+            tmp = Experiment(
+                self,
+                name=self.experiment.var.title,
+                string=script,
+                pool_folder=self.experiment.pool.folder(),
+                experiment_path=self.experiment.experiment_path,
+                resources=self.experiment.resources,
+            )
         except OSException as error:
-            self.notify(_("Could not parse script: %s") % error)
+            self.notify(_('Could not parse script: %s') % error)
             self.edit_script.edit.setText(self.experiment.to_string())
             return
         self.experiment = tmp
@@ -978,19 +960,18 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
                 self.extension_manager.fire('run_experiment_canceled')
                 return
             self.extension_manager.fire(
-                'run_experiment', fullscreen=settings['fullscreen'])
+                'run_experiment', fullscreen=settings['fullscreen']
+            )
             try:
                 ret_val = handler(**settings)
                 if ret_val is not None and not isinstance(ret_val, OSException):
                     raise TypeError(
-                        'Experiment run handlers must return None or an '
-                        'OSException'
+                        'Experiment run handlers must return None or an OSException'
                     )
             except OSException as e:
                 ret_val = e
             except Exception as e:  # noqa: BLE001  (reported to the user)
-                oslogger.error('Experiment run handler failed: %s', e,
-                               exc_info=True)
+                oslogger.error('Experiment run handler failed: %s', e, exc_info=True)
                 # Construct this inside the except block to retain the
                 # traceback for AfterExperiment.
                 ret_val = UnexpectedError(str(e))
@@ -1027,9 +1008,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             # The stop action is the only one that stays usable while an
             # experiment runs
             action.setEnabled(
-                not enabled
-                if action.objectName() == 'action_stop'
-                else enabled
+                not enabled if action.objectName() == 'action_stop' else enabled
             )
         self.ui.toolbar_items.setEnabled(enabled)
         self.ui.menubar.setEnabled(enabled)
@@ -1038,15 +1017,17 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
         if enabled:
             manager.resume()
             self._start_pyqt_code_editor_worker_pool()
-                
+
     def _start_pyqt_code_editor_worker_pool(self):
         # New versions of pyqt_code_editor also have a function to start the
         # worker pool in advance.
         try:
             manager.start_worker_pool()
         except AttributeError:
-            oslogger.warning('failed to start worker pool (please update pyqt_code_editor)')
-        
+            oslogger.warning(
+                'failed to start worker pool (please update pyqt_code_editor)'
+            )
+
     def new_window(self):
         """Launches a new instance of the application"""
         subprocess.Popen([sys.executable] + sys.argv)
@@ -1060,8 +1041,7 @@ class QtOpenSesame(QtWidgets.QMainWindow, BaseComponent):
             to distinguish between different instances of the program that may
             be running simultaneously.
         """
-        _id = safe_decode(
-            repr(QtWidgets.QApplication.instance()), enc=self.enc)
+        _id = safe_decode(repr(QtWidgets.QApplication.instance()), enc=self.enc)
         return _id
 
     @property

@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
 from qtpy.QtWidgets import QPushButton
 from libqtopensesame.misc.translate import translation_context
 from libopensesame.misc import snake_case
+
 _ = translation_context('sketchpad', category='item')
 
 
 class SketchpadElementButton(BaseSubcomponent, QPushButton):
-
     """A element-tool button for the sketchpad widget."""
+
     def __init__(self, sketchpad_widget, element):
         """Constructor.
 

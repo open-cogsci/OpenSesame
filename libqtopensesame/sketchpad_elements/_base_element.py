@@ -14,17 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.exceptions import OSException
 from qtpy import QtWidgets, QtGui
 from libqtopensesame.misc.translate import translation_context
 from libopensesame.misc import snake_case
 from libqtopensesame.dialogs.text_input import TextInput
+
 _ = translation_context('sketchpad', category='item')
 
 
 class BaseElement:
-
     """A base class for the sketchpad-element GUIs."""
+
     def __init__(self, sketchpad, string=None, properties=None):
         """Constructor.
 
@@ -76,11 +78,13 @@ class BaseElement:
             The vertical movement.
         """
         for var, val in self.properties.items():
-            if var in ['x', 'x1', 'x2'] and \
-                    isinstance(self.properties[var], (int, float)):
+            if var in ['x', 'x1', 'x2'] and isinstance(
+                self.properties[var], (int, float)
+            ):
                 self.properties[var] += dx
-            if var in ['y', 'y1', 'y2'] and \
-                    isinstance(self.properties[var], (int, float)):
+            if var in ['y', 'y1', 'y2'] and isinstance(
+                self.properties[var], (int, float)
+            ):
                 self.properties[var] += dy
 
     def set_pos(self, x=0, y=0):
@@ -251,9 +255,12 @@ class BaseElement:
     def show_script_edit_dialog(self):
         """Shows the script-edit dialog."""
         old_string = self.to_string()
-        string = TextInput(self.sketchpad._edit_widget,
-                           msg=_('Element script'), content=self.to_string(),
-                           validator=self.script_validator).get_input()
+        string = TextInput(
+            self.sketchpad._edit_widget,
+            msg=_('Element script'),
+            content=self.to_string(),
+            validator=self.script_validator,
+        ).get_input()
         if string is None:
             return
         try:
@@ -272,13 +279,17 @@ class BaseElement:
         pos : QPoint or None
         """
         from libqtopensesame._input.popup_menu import popup_menu
-        pm = popup_menu(self.main_window, [
-            (1, _('Raise to front'), 'go-top'),
-            (2, _('Lower to bottom'), 'go-bottom'),
-            (3, _('Specify polar coordinates'), 'accessories-calculator'),
-            (4, _('Duplicate'), 'edit-copy'),
-            (7, _('Delete'), 'edit-delete'),
-        ])
+
+        pm = popup_menu(
+            self.main_window,
+            [
+                (1, _('Raise to front'), 'go-top'),
+                (2, _('Lower to bottom'), 'go-bottom'),
+                (3, _('Specify polar coordinates'), 'accessories-calculator'),
+                (4, _('Duplicate'), 'edit-copy'),
+                (7, _('Delete'), 'edit-delete'),
+            ],
+        )
         resp = pm.show()
         if resp is None:
             return

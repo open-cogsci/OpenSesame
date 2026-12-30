@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 """Encoding-related convenience functions."""
 import functools
 import yaml
@@ -78,5 +79,4 @@ def safe_yaml_load(s):
 
 safe_open = functools.partial(open, encoding='utf-8')
 
-__all__ = ['safe_decode', 'safe_encode', 'safe_open', 'safe_read',
-           'safe_yaml_load']
+__all__ = ['safe_decode', 'safe_encode', 'safe_open', 'safe_read', 'safe_yaml_load']

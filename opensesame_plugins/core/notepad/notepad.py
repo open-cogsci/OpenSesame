@@ -14,16 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.item import Item
 
 
 class Notepad(Item):
-    reference_doc = '''# Reference for the body of a notepad item (without `define`).
+    reference_doc = """# Reference for the body of a notepad item (without `define`).
 set description "A simple notepad to document your experiment"
 __note__
 The note text goes here.
 __end__
-'''
+"""
 
     # Included in the system diagnostics: it does nothing, but checks that
     # the plugin loads. See libopensesame.diagnostics.discovery.

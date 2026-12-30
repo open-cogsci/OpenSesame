@@ -14,19 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.item import Item
 from libopensesame.exceptions import OSException
 
 
 class QuestNotInitialized(OSException):
-    """This exception is raised when a Quest staircase hasn't been initialized.
-    """
+    """This exception is raised when a Quest staircase hasn't been initialized."""
+
     pass
 
 
 class QuestStaircaseNext(Item):
-
-    reference_doc = '''# Reference for quest_staircase_next (unindented body, without `define`).
+    reference_doc = """# Reference for quest_staircase_next (unindented body, without `define`).
 # Call after a response to update the named QUEST staircase and next test value.
 set description "Updates the Quest test value based on a response"
 # Variable containing 1 for correct and 0 for incorrect. Non-numeric values
@@ -38,7 +38,7 @@ set quest_name "default"
 # value to that variable and to var_test_value configured during initialization.
 # Place stimulus presentation between init and next so each response is evaluated
 # at the intensity that was actually presented.
-'''
+"""
 
     def reset(self):
         self.var.response_var = 'correct'
@@ -51,10 +51,14 @@ set quest_name "default"
         except (ValueError, TypeError):
             # Don't process non-float responses
             return
-        if not hasattr(self.experiment, 'quest') or \
-                self.var.quest_name not in self.experiment.quest:
+        if (
+            not hasattr(self.experiment, 'quest')
+            or self.var.quest_name not in self.experiment.quest
+        ):
             raise QuestNotInitialized(
-                f'quest staircase {self.var.quest_name} has not been initialized with a quest_staircase_init')
+                f'quest staircase {self.var.quest_name} has not been initialized with a quest_staircase_init'
+            )
         self.experiment.quest[self.var.quest_name].update(
-            self.var.quest_test_value, resp)
+            self.var.quest_test_value, resp
+        )
         self.experiment.quest_set_next_test_value[self.var.quest_name]()

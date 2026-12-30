@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp import backend
 import opensesame_plugins
 from libopensesame.plugin_manager import PluginManager
@@ -22,8 +23,11 @@ from libopensesame.item_store import ItemStore
 from libopensesame.response_store import ResponseStore
 from libopensesame.file_pool_store import FilePoolStore
 from libopensesame.syntax import Syntax
-from libopensesame.exceptions import UserAborted, ItemDoesNotExist, \
-    InvalidOpenSesameScript
+from libopensesame.exceptions import (
+    UserAborted,
+    ItemDoesNotExist,
+    InvalidOpenSesameScript,
+)
 from libopensesame.item import Item
 from libopensesame import metadata
 from libopensesame.misc import yes_no_to_bool
@@ -38,14 +42,22 @@ import gc
 
 
 class Experiment(Item):
-
     """A special item that controls the flow of the experiment."""
+
     description = 'The main experiment item'
 
-    def __init__(self, name='experiment', string=None, pool_folder=None,
-                 experiment_path=None, fullscreen=False,
-                 logfile='defaultlog.csv', subject_nr=0, workspace=None,
-                 resources={}):
+    def __init__(
+        self,
+        name='experiment',
+        string=None,
+        pool_folder=None,
+        experiment_path=None,
+        fullscreen=False,
+        logfile='defaultlog.csv',
+        subject_nr=0,
+        workspace=None,
+        resources={},
+    ):
         """Constructor. The experiment is created automatically be OpenSesame
         and you will generally not need to create it yourself.
 
@@ -92,6 +104,7 @@ class Experiment(Item):
             self._plugin_manager = PluginManager(opensesame_plugins)
         if workspace is None:
             from libopensesame.python_workspace import PythonWorkspace
+
             self._python_workspace = PythonWorkspace(self)
         else:
             self._python_workspace = workspace
@@ -132,12 +145,12 @@ class Experiment(Item):
         # filename), only the folder, or None.
         if experiment_path is not None:
             if os.path.isfile(experiment_path):
-                self.var.experiment_path, self.var.experiment_file = \
-                    self.experiment_path, self.experiment_file = \
-                    os.path.split(experiment_path)
+                self.var.experiment_path, self.var.experiment_file = (
+                    self.experiment_path,
+                    self.experiment_file,
+                ) = os.path.split(experiment_path)
             else:
-                self.var.experiment_path = self.experiment_path \
-                    = experiment_path
+                self.var.experiment_path = self.experiment_path = experiment_path
         # When a template is opened, it should not result in the experiment
         # path being defined, because it is intended to be saved as a new
         # experiment. Templates are identified by the is_template variable,
@@ -250,7 +263,7 @@ class Experiment(Item):
         self.var.clear(preserve=['experiment_path', 'experiment_file'])
         self.reset()
         self.comments = []
-        oslogger.debug("building experiment")
+        oslogger.debug('building experiment')
         if string is None:
             return
         self.front_matter, string = self._syntax.parse_front_matter(string)
@@ -266,10 +279,11 @@ class Experiment(Item):
             if l:
                 self.parse_variable(line)
                 # Parse definitions
-                if l[0] == "define":
+                if l[0] == 'define':
                     if len(l) != 3:
                         raise InvalidOpenSesameScript(
-                            'Failed to parse definition', line=line)
+                            'Failed to parse definition', line=line
+                        )
                     item_type = l[1]
                     item_name = self.syntax.sanitize(l[2])
                     line, def_str = self.read_definition(s)
@@ -278,19 +292,17 @@ class Experiment(Item):
                         _type=item_type,
                         name=item_name,
                         script=def_str,
-                        allow_rename=False)
+                        allow_rename=False,
+                    )
             # Advance to next line
             if get_next:
                 line = next(s, None)
-
 
     def run(self):
         """Runs the experiment."""
         # Save the date and time, and the version of OpenSesame
         self.var.datetime = safe_decode(
-            time.strftime('%c'),
-            enc=self.encoding,
-            errors='ignore'
+            time.strftime('%c'), enc=self.encoding, errors='ignore'
         )
         self.var.opensesame_version = metadata.__version__
         self.var.opensesame_codename = metadata.codename
@@ -303,7 +315,7 @@ class Experiment(Item):
         self.python_workspace.init_globals()
         self.reset_feedback()
         self.init_heartbeat()
-        oslogger.info("experiment started")
+        oslogger.info('experiment started')
         try:
             if self.var.start in self.items:
                 item_stack_singleton.clear()
@@ -323,7 +335,7 @@ class Experiment(Item):
             oslogger.info('experiment ended with an exception')
             self.end()
             raise
-        oslogger.info("experiment finished")
+        oslogger.info('experiment finished')
         self.end()
 
     def pause(self):
@@ -350,11 +362,7 @@ class Experiment(Item):
             'Press spacebar to resume<br />'
             'Press Q to quit'
         ).construct(pause_canvas)
-        pause_keyboard = Keyboard(
-            self,
-            keylist=['space', 'q', 'Q'],
-            timeout=0
-        )
+        pause_keyboard = Keyboard(self, keylist=['space', 'q', 'Q'], timeout=0)
         pause_keyboard.show_virtual_keyboard()
         pause_canvas.show()
         try:
@@ -365,7 +373,7 @@ class Experiment(Item):
                     raise UserAborted('The experiment was aborted')
                 if key == 'space':
                     break
-                time.sleep(.25)
+                time.sleep(0.25)
         finally:
             self.paused = False
         pause_keyboard.show_virtual_keyboard(False)
@@ -376,12 +384,13 @@ class Experiment(Item):
         """Calls all the cleanup functions."""
         while len(self.cleanup_functions) > 0:
             func = self.cleanup_functions.pop()
-            oslogger.debug("calling cleanup function")
+            oslogger.debug('calling cleanup function')
             func()
 
     def end(self):
         """Nicely ends the experiment."""
         from openexp import sampler, canvas
+
         # Ends the heartbeat loop before anything else, so that it stops
         # beating while the display and the sound are closed, and so that
         # it cannot overwrite the final sync below.
@@ -440,6 +449,7 @@ class Experiment(Item):
         if os.path.exists(path) and not overwrite:
             return False
         from libopensesame.osexpfile import osexpwriter
+
         w = osexpwriter(self, path)
         if update_path:
             self.experiment_path = w.experiment_path
@@ -464,6 +474,7 @@ class Experiment(Item):
             An OpenSesame script.
         """
         from libopensesame.osexpfile import osexpreader
+
         f = osexpreader(self, src)
         self.experiment_path = f.experiment_path
         return f.script
@@ -497,6 +508,7 @@ class Experiment(Item):
         """
         try:
             from IPython import get_ipython
+
             shell = get_ipython()
         except ImportError:
             return None
@@ -516,6 +528,7 @@ class Experiment(Item):
         if self._ipython_kernel() is None:
             return
         from libopensesame.heartbeat import Heartbeat
+
         self.heartbeat = Heartbeat(self)
         self.heartbeat.start()
 
@@ -538,8 +551,14 @@ class Experiment(Item):
         ----------
         shell : IPython shell
         """
-        return set(shell.user_ns_hidden) | {'In', 'Out', 'exit', 'quit',
-                                            'get_ipython', '__builtin__'}
+        return set(shell.user_ns_hidden) | {
+            'In',
+            'Out',
+            'exit',
+            'quit',
+            'get_ipython',
+            '__builtin__',
+        }
 
     def sync_workspace(self, final=False):
         """Copies (references to) the inline_script workspace variables into
@@ -597,14 +616,21 @@ class Experiment(Item):
                 entry['preview'] = f'<Error: {e}>'
             table[name] = entry
         content = {
-            'data': {'application/x-opensesame-workspace':
-                     json.dumps({'table': table, 'final': final})},
+            'data': {
+                'application/x-opensesame-workspace': json.dumps(
+                    {'table': table, 'final': final}
+                )
+            },
             'metadata': {},
         }
         # NB: session.send, not send_response(session.msg(...)): the latter
         # serializes the content twice, so that it arrives empty.
-        kernel.session.send(kernel.iopub_socket, 'display_data', content,
-                            parent=kernel.get_parent('iopub'))
+        kernel.session.send(
+            kernel.iopub_socket,
+            'display_data',
+            content,
+            parent=kernel.get_parent('iopub'),
+        )
 
     def init_random(self):
         """Initializes the random number generators. For some reason, the numpy
@@ -619,10 +645,12 @@ class Experiment(Item):
         - <http://forum.cogsci.nl/index.php?p=/discussion/1441/>
         """
         import random
+
         random.seed()
         try:
             # Don't assume that numpy is available
             import numpy
+
             numpy.random.seed()
         except:
             pass
@@ -630,23 +658,28 @@ class Experiment(Item):
     def init_sound(self):
         """Initializes the sound backend."""
         from openexp import sampler
+
         sampler.init_sound(self)
 
     def init_display(self):
         """Initializes the canvas backend."""
         from openexp import canvas
+
         canvas.init_display(self)
         self.python_workspace['win'] = self.window
 
     def init_clock(self):
         """Initializes the clock backend."""
         from openexp.clock import clock
+
         self._clock = clock(self)
 
     def init_log(self):
         """Initializes the log backend."""
         from openexp.log import log
+
         self._log = log(self, self.logfile)
+
 
 def _preview(value, max_len=50):
     """A short preview of a value, mirroring the preview logic of the Jupyter
@@ -679,7 +712,7 @@ def _preview(value, max_len=50):
     else:
         preview = f'{type_name} object'
     if len(preview) > max_len:
-        preview = preview[:max_len - 3] + '...'
+        preview = preview[: max_len - 3] + '...'
     return preview
 
 

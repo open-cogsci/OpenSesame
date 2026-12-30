@@ -61,6 +61,10 @@ test = [
 # gevent and tables block PsychoPy on some Python versions, and are not
 # necessary. pygame-ce is used as a drop-in replacement for pygame.
 exclude-dependencies = ["pygame", "gevent", "tables"]
+# The test group includes the display backend dependencies (pygame-ce,
+# psychopy, expyriment), which are required to run experiments and the
+# item diagnostics, not only the test suite.
+default-groups = ["test"]
 
 [build-system]
 requires = ["uv_build>=0.13.9,<0.14"]
@@ -82,3 +86,27 @@ source-include = ["mime/**"]
 [tool.codespell]
 skip = '.git,*.pdf,*.svg,translations*.json,locale,ts'
 ignore-words-list = 'checkts'
+
+[tool.ruff]
+target-version = "py310"
+line-length = 88
+exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+# The selection below targets genuine correctness issues rather than style.
+# Rationale for the ignores:
+# - I (import sorting) and UP (pyupgrade) are omitted entirely: they enforce
+#   modernizing rewrites, which conflicts with keeping a minimal diff against
+#   the upstream repository of this fork.
+# - E501: long lines are mostly strings, which the formatter does not split.
+# - E402: conditional (Qt-dependent) imports cannot be at the top of modules.
+# - E722: bare excepts are an entrenched pattern in the experiment runtime.
+# - E741: short variable names are pervasive in the scientific code.
+# - F401/F841: unused imports/variables are upstream hygiene, not bugs here.
+# - F403/F405: star imports are part of the public API design.
+select = ["E", "F", "W"]
+ignore = ["E501", "E402", "E722", "E741", "F401", "F841", "F403", "F405"]
+
+[tool.ruff.format]
+quote-style = "single"
+indent-style = "space"

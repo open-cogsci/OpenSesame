@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with openexp.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import os
 from libqtopensesame.sketchpad_elements._base_element import BaseElement
 from libopensesame.sketchpad_elements import Textline as TextlineRuntime
@@ -21,45 +22,42 @@ from libqtopensesame.widgets.sketchpad_inspector import Property
 from libqtopensesame.dialogs.text_input import TextInput
 from qtpy import QtCore, QtWidgets
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('sketchpad', category='item')
 
 
 class Textline(BaseElement, TextlineRuntime):
-
     EDITABLE_PROPERTIES = [
         Property('name', _('Name'), str),
-        Property('show_if', _('Show if'), str,
-                 widget='condition'),
+        Property('show_if', _('Show if'), str, widget='condition'),
         Property('x', _('X'), int, suffix=' px'),
         Property('y', _('Y'), int, suffix=' px'),
         Property('text', _('Text'), str, widget='text'),
-        Property('font_family', _('Font'), str,
-                 widget='font'),
+        Property('font_family', _('Font'), str, widget='font'),
         Property('html', _('Parse HTML'), bool),
-        Property('color', _('Color'), str,
-                 widget='color'),
+        Property('color', _('Color'), str, widget='color'),
         Property('center', _('Center'), bool),
     ]
-
 
     r"""A textline element.
     See base_element for docstrings and function
     descriptions.
     """
+
     @classmethod
     def mouse_press(cls, sketchpad, pos):
         properties = {
-            'x':			pos[0],
-            'y':			pos[1],
-            'text':		cls.clean_text(_('Text'), escape=True),
-            'color': 		sketchpad.current_color(),
-            'center': 		sketchpad.current_center(),
+            'x': pos[0],
+            'y': pos[1],
+            'text': cls.clean_text(_('Text'), escape=True),
+            'color': sketchpad.current_color(),
+            'center': sketchpad.current_center(),
             'font_family': sketchpad.current_font_family(),
-            'font_size': 	sketchpad.current_font_size(),
-            'font_bold': 	sketchpad.current_font_bold(),
+            'font_size': sketchpad.current_font_size(),
+            'font_bold': sketchpad.current_font_bold(),
             'font_italic': sketchpad.current_font_italic(),
-            'html':		sketchpad.current_html(),
-            'show_if': 	sketchpad.current_show_if()
+            'html': sketchpad.current_html(),
+            'show_if': sketchpad.current_show_if(),
         }
         # The text is edited in place right after the element has been placed
         # (see SketchpadEditor._add_element), so no dialog is needed here.

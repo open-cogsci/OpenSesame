@@ -14,12 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.sketchpad_elements._base_element import BaseElement
 
 
 class Fixdot(BaseElement):
-
     """A fixation-dot element for the sketchpad."""
+
     def __init__(self, sketchpad, string):
         """Constructor.
 
@@ -41,9 +42,13 @@ class Fixdot(BaseElement):
     def draw(self):
         """Draws the element to the canvas of the sketchpad."""
         properties = self.eval_properties()
-        return self.canvas.fixdot(properties['x'], properties['y'],
-                                  style=properties['style'],
-                                  color=properties['color'])
+        return self.canvas.fixdot(
+            properties['x'],
+            properties['y'],
+            style=properties['style'],
+            color=properties['color'],
+        )
+
 
 # Alias for backwards compatibility
 fixdot = Fixdot

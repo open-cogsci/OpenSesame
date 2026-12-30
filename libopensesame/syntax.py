@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import shlex
 import re
 import codecs
@@ -22,33 +23,41 @@ import yaml
 import warnings
 from distutils.version import StrictVersion
 from libopensesame import metadata
-from libopensesame.exceptions import InvalidConditionalExpression, \
-    InvalidOpenSesameScript
+from libopensesame.exceptions import (
+    InvalidConditionalExpression,
+    InvalidOpenSesameScript,
+)
 from libopensesame.item_stack import item_stack_singleton
 from libopensesame.encoding import safe_decode, safe_encode, safe_yaml_load
 
 
-SQUARE_BRACKET_TEXT_DEPRECATION_WARNING = 'The square-bracket notation is ' \
-    'deprecated and will be removed in future versions of OpenSesame. ' \
+SQUARE_BRACKET_TEXT_DEPRECATION_WARNING = (
+    'The square-bracket notation is '
+    'deprecated and will be removed in future versions of OpenSesame. '
     'Use f-string notation instead.'
-PYTHON_CONDITIONAL_DEPRECATION_WARNING = 'Starting a conditiional statement ' \
-    'with an equals sign is no longer necessary and will be removed in ' \
+)
+PYTHON_CONDITIONAL_DEPRECATION_WARNING = (
+    'Starting a conditiional statement '
+    'with an equals sign is no longer necessary and will be removed in '
     'future versions of OpenSesame.'
-SQUARE_BRACKET_CONDITIONAL_DEPRECATION_WARNING = 'The square-bracket ' \
-    'notation is deprecated and will be removed in future versions of ' \
+)
+SQUARE_BRACKET_CONDITIONAL_DEPRECATION_WARNING = (
+    'The square-bracket '
+    'notation is deprecated and will be removed in future versions of '
     'OpenSesame. Use Python expressions instead.'
+)
 
 
 class Syntax:
-
     """The `syntax` class implement text operations, including those that are
     necessary for interpreting OpenSesame script.
-    
+
     Parameters
     ----------
     experiment
         The experiment object.
     """
+
     def __init__(self, experiment):
 
         self.experiment = experiment
@@ -67,8 +76,7 @@ class Syntax:
         # also be escaped. To deal with this we eat up any even number of
         # slashes (\\\\)* so that only sequences preceded by an odd number of
         # slashes are preserved.
-        self.re_txt = re.compile(
-            r'(?<!\\)(\\\\)*(\[[_a-zA-Z]+[_a-zA-Z0-9]*\])')
+        self.re_txt = re.compile(r'(?<!\\)(\\\\)*(\[[_a-zA-Z]+[_a-zA-Z0-9]*\])')
         # A regular expression to match inline Python statements, like so:
         # [=10*10]
         # [\[test\]]
@@ -120,7 +128,7 @@ class Syntax:
             f = float(val)
             # No flanking whitespace
             if isinstance(val, str):
-                assert(val == stripped_val)
+                assert val == stripped_val
         except:
             return safe_decode(val, errors='ignore')
         if int(f) == f:
@@ -144,7 +152,7 @@ class Syntax:
         m = self.re_front_matter.match(s)
         try:
             d = safe_yaml_load(m.group('info'))
-            s = s[len(m.group(0)):]
+            s = s[len(m.group(0)) :]
         except:
             d = {}
         # The API can be stored in a few ways:
@@ -169,18 +177,22 @@ class Syntax:
         str
             A front matter string.
         """
-        self.experiment.front_matter.update({
-            'OpenSesame': safe_decode(metadata.__version__),
-            'API': metadata.api,
-            'Platform': os.name
-        })
+        self.experiment.front_matter.update(
+            {
+                'OpenSesame': safe_decode(metadata.__version__),
+                'API': metadata.api,
+                'Platform': os.name,
+            }
+        )
         front_matter = self.experiment.front_matter.copy()
-        front_matter['API'] = metadata.api.version[0] \
-            if metadata.api.version[1] == 0 \
+        front_matter['API'] = (
+            metadata.api.version[0]
+            if metadata.api.version[1] == 0
             else float(str(metadata.api))
-        return '---\n%s---\n' % safe_decode(yaml.dump(
-            front_matter, default_flow_style=False,
-            allow_unicode=True))
+        )
+        return '---\n%s---\n' % safe_decode(
+            yaml.dump(front_matter, default_flow_style=False, allow_unicode=True)
+        )
 
     def split(self, s):
         """A unicode-safe bash-style split function. This is a wrapper around
@@ -199,9 +211,9 @@ class Syntax:
         try:
             return shlex.split(s)
         except Exception as e:
-            raise InvalidOpenSesameScript(f'Failed to parse line "{s}". Is '
-                                          f'there a closing quotation '
-                                          f'missing?')
+            raise InvalidOpenSesameScript(
+                f'Failed to parse line "{s}". Is there a closing quotation missing?'
+            )
 
     def parse_cmd(self, cmd):
         """Parses OpenSesame command strings, which consist of a command,
@@ -233,8 +245,8 @@ class Syntax:
         for s in l[1:]:
             m = self.re_cmd.match(s)
             if m is not None:
-                arg = s[:m.end()-1]
-                val = s[m.end():]
+                arg = s[: m.end() - 1]
+                val = s[m.end() :]
                 kwdict[arg] = self.auto_type(val)
             else:
                 arglist.append(self.auto_type(s))
@@ -258,7 +270,7 @@ class Syntax:
         for key, val in sorted(kwdict.items()):
             l.append('%s=%s' % (key, self.safe_wrap(val)))
         return ' '.join(l)
-        
+
     def contains_variables(self, txt):
         """
         Returns
@@ -266,8 +278,13 @@ class Syntax:
         bool
             True if txt contains any variables references, and False otherwise.
         """
-        return any([self.re_fstring.search(txt), self.re_txt.search(txt),
-                    self.re_txt_py.search(txt)])
+        return any(
+            [
+                self.re_fstring.search(txt),
+                self.re_txt.search(txt),
+                self.re_txt_py.search(txt),
+            ]
+        )
 
     def eval_text(self, txt, round_float=False, var=None, include_local=False):
         """Evaluates variables and inline Python in a text string.
@@ -302,11 +319,12 @@ class Syntax:
             return txt
         if self.re_fstring.search(txt):
             return self.experiment.python_workspace.eval_fstring(
-                txt, include_local=include_local)
-        
+                txt, include_local=include_local
+            )
+
         def get_escape_sequence(m):
-            return '' if m.group(1) is None \
-                else m.group(1)[:len(m.group(1))//2]
+            return '' if m.group(1) is None else m.group(1)[: len(m.group(1)) // 2]
+
         if var is None:
             # If we want to include local variables, we need to get the current
             # item from the stack
@@ -321,27 +339,32 @@ class Syntax:
             m = self.re_txt.search(txt)
             if m is None:
                 break
-            warnings.warn(SQUARE_BRACKET_TEXT_DEPRECATION_WARNING,
-                          category=DeprecationWarning)
+            warnings.warn(
+                SQUARE_BRACKET_TEXT_DEPRECATION_WARNING, category=DeprecationWarning
+            )
             varname = m.group(2)[1:-1]
             val = var.get(varname)
             if round_float and isinstance(val, float):
                 val = float_template % val
             else:
                 val = safe_decode(val)
-            txt = txt[:m.start(0)] + get_escape_sequence(m) + val \
-                + txt[m.end(0):]
+            txt = txt[: m.start(0)] + get_escape_sequence(m) + val + txt[m.end(0) :]
         # Detect Python inlines [=10*10]
         while True:
             m = self.re_txt_py.search(txt)
             if m is None:
                 break
-            warnings.warn(SQUARE_BRACKET_TEXT_DEPRECATION_WARNING,
-                          category=DeprecationWarning)
+            warnings.warn(
+                SQUARE_BRACKET_TEXT_DEPRECATION_WARNING, category=DeprecationWarning
+            )
             py = self.unescape(m.group(2)[2:-1])
             val = self.experiment.python_workspace._eval(py)
-            txt = txt[:m.start(0)] + get_escape_sequence(m) + safe_decode(val) \
-                + txt[m.end(0):]
+            txt = (
+                txt[: m.start(0)]
+                + get_escape_sequence(m)
+                + safe_decode(val)
+                + txt[m.end(0) :]
+            )
         return self.unescape(txt)
 
     def quotable_symbol(self, s):
@@ -389,8 +412,9 @@ class Syntax:
         cnd = safe_decode(cnd)
         # Python conditions `=True` don't have to be evaluated
         if cnd.startswith('='):
-            warnings.warn(PYTHON_CONDITIONAL_DEPRECATION_WARNING,
-                          category=DeprecationWarning)
+            warnings.warn(
+                PYTHON_CONDITIONAL_DEPRECATION_WARNING, category=DeprecationWarning
+            )
             cnd = cnd[1:]
         # The logic for determining whether a conditional expression
         # corresponds to an old-style expression is a bit convoluted, but the
@@ -399,11 +423,12 @@ class Syntax:
         # there, because in that case the always and never are likely suffixes
         # in a comment ('True  # always').
         elif self.re_txt.search(cnd) or (
-                ('always' in cnd.lower() or 'never' in cnd.lower())
-                 and '#' not in cnd
-            ):
-            warnings.warn(SQUARE_BRACKET_CONDITIONAL_DEPRECATION_WARNING,
-                          category=DeprecationWarning)
+            ('always' in cnd.lower() or 'never' in cnd.lower()) and '#' not in cnd
+        ):
+            warnings.warn(
+                SQUARE_BRACKET_CONDITIONAL_DEPRECATION_WARNING,
+                category=DeprecationWarning,
+            )
             # Quote all non-quoted symbols. This can be probably be done through
             # a clever regular expression, but for now we use a simple loop.
             while True:
@@ -444,8 +469,13 @@ class Syntax:
                         symbol_start = None
                         if not self.quotable_symbol(symbol):
                             continue
-                        cnd = cnd[:symbol_range[0]] + '"' + symbol + '"' \
-                            + cnd[symbol_range[1]:]
+                        cnd = (
+                            cnd[: symbol_range[0]]
+                            + '"'
+                            + symbol
+                            + '"'
+                            + cnd[symbol_range[1] :]
+                        )
                         break
                 else:
                     # The for-else clause happens when the for loop was not
@@ -464,8 +494,7 @@ class Syntax:
                 m = self.re_txt.search(cnd)
                 if m is None:
                     break
-                cnd = cnd[:m.start()] + 'var.%s' % m.group()[1:-1] \
-                    + cnd[m.end():]
+                cnd = cnd[: m.start()] + 'var.%s' % m.group()[1:-1] + cnd[m.end() :]
             # Replace single equals signs (=) by doubles (==)
             cnd = self.re_single_eq.sub('==', cnd)
             # Replace always and never words by True or False
@@ -473,10 +502,13 @@ class Syntax:
             cnd = self.re_always.sub('True', cnd)
         if bytecode:
             try:
-                return compile(cnd, '<conditional statement>', 'eval')  # __ignore_traceback__
+                return compile(
+                    cnd, '<conditional statement>', 'eval'
+                )  # __ignore_traceback__
             except SyntaxError as e:
                 raise InvalidConditionalExpression(
-                    'Syntax error in conditional expression')
+                    'Syntax error in conditional expression'
+                )
         return self.unescape(cnd)
 
     def unescape(self, s):
@@ -493,7 +525,7 @@ class Syntax:
             The unescaped text.
         """
         s = safe_decode(s)
-        return s.replace('\[', '[').replace('\]', ']')
+        return s.replace(r'\[', '[').replace(r'\]', ']')
 
     def safe_wrap(self, s):
         """Wraps and escapes a text so that it can safely be embedded in a
@@ -518,7 +550,7 @@ class Syntax:
         s = safe_decode(s).replace('\\', '\\\\')
         try:
             float(s)
-            assert(s == s.strip())  # No flanking whitespace
+            assert s == s.strip()  # No flanking whitespace
         except:
             t = s.replace('_', '')
             if not t.isalnum() or not t.isascii():
@@ -633,7 +665,7 @@ def osreplace(exc):
         A (replacement, end) tuple.
     """
     _s = ''
-    for ch in exc.object[exc.start:exc.end]:
+    for ch in exc.object[exc.start : exc.end]:
         _s += 'U+%.4X' % ord(ch)
     return _s, exc.end
 

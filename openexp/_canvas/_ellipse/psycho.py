@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._canvas._ellipse.ellipse import Ellipse
 from openexp._canvas._element.psycho import PsychoElement
 from psychopy import visual
@@ -22,7 +23,6 @@ import numpy as np
 
 
 class Psycho(PsychoElement, Ellipse):
-
     def prepare(self):
 
         p = int(self.penwidth)
@@ -35,25 +35,30 @@ class Psycho(PsychoElement, Ellipse):
             # specified size
             im = Image.new('L', (w, h), 0)
             dr = ImageDraw.Draw(im)
-            dr.ellipse((0, 0, w-1, h-1), fill=1)
+            dr.ellipse((0, 0, w - 1, h - 1), fill=1)
         elif p == 1:
             # An unfilled ellipses with a pendwidth of 1 also fills up exactly
             # the specified size
             im = Image.new('L', (w, h), 0)
             dr = ImageDraw.Draw(im)
-            dr.ellipse((0, 0, w-1, h-1), outline=1)
+            dr.ellipse((0, 0, w - 1, h - 1), outline=1)
         else:
             # An unfilled ellipse with a positive larger than 1 fills up
             # slightly more than the specified size, because half the penwidth
             # extends beyond the size on each side.
-            im = Image.new('L', (w+p, h+p), 0)
+            im = Image.new('L', (w + p, h + p), 0)
             dr = ImageDraw.Draw(im)
-            dr.ellipse((0, 0, w+p-1, h+p-1), fill=1)
-            dr.ellipse((p, p, w-1, h-1), fill=0)
+            dr.ellipse((0, 0, w + p - 1, h + p - 1), fill=1)
+            dr.ellipse((p, p, w - 1, h - 1), fill=0)
         # Transform the image into a mask, and remap the colors to PsychoPy
         # format (-1 = transparent, 1 = opaque)
         mask = np.array(im, dtype=int)
         mask[mask == 0] = -1
-        self._stim = visual.GratingStim(win=self.win, mask=mask,
-                                        pos=self.to_xy(x+w/2, y+h/2), size=im.size,
-                                        color=self.color.backend_color, tex=None)
+        self._stim = visual.GratingStim(
+            win=self.win,
+            mask=mask,
+            pos=self.to_xy(x + w / 2, y + h / 2),
+            size=im.size,
+            color=self.color.backend_color,
+            tex=None,
+        )

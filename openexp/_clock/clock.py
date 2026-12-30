@@ -33,6 +33,7 @@ class Clock:
 
     [TOC]
     """
+
     def __init__(self, experiment):
         """Constructor to create a new `clock` object. You do not generally
         call this constructor directly, because a `clock` object is created

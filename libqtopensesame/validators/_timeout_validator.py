@@ -20,16 +20,15 @@ from libqtopensesame.validators._base_validator import BaseValidator
 
 
 class TimeoutValidator(BaseValidator):
-
     """A validator for timeout values."""
+
     def __init__(self, main_window, default='infinite'):
 
         super().__init__(main_window, default=default)
 
     def is_valid(self, val):
 
-        if val == 'infinite' or \
-                self.experiment.syntax.contains_variables(val):
+        if val == 'infinite' or self.experiment.syntax.contains_variables(val):
             return True
         try:
             int(val)

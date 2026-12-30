@@ -15,6 +15,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import faulthandler
 import os
 from pathlib import Path
@@ -121,13 +122,13 @@ def _wait(app, future, timeout=90, label=''):
         app.processEvents()
         if time.monotonic() > deadline:
             raise TimeoutError(
-                'the test run (%s) did not end within %s s' % (label, timeout))
+                'the test run (%s) did not end within %s s' % (label, timeout)
+            )
         time.sleep(0.01)
     return future.result()
 
 
 class check_test_run(unittest.TestCase):
-
     """Runs run_test() of the jupyter_console extension against a real
     experiment kernel, offscreen.
     """
@@ -167,8 +168,7 @@ class check_test_run(unittest.TestCase):
         if workdir is not None:
             self.assertFalse(os.path.exists(workdir), workdir)
         if tab is not None:
-            self.assertEqual(
-                ext._jupyter_console.tab_widget.indexOf(tab), -1)
+            self.assertEqual(ext._jupyter_console.tab_widget.indexOf(tab), -1)
         return result
 
     def _check_kernel_environment(self, ext, tab):
@@ -182,8 +182,11 @@ class check_test_run(unittest.TestCase):
 
         manager = tab.kernel_manager
         self.assertEqual(manager.kernel_name, ext._kernel_spec['kernel_name'])
-        self.assertTrue(manager.kernel_spec.resource_dir.startswith(
-            ext._kernel_spec['temporary_spec_dir']))
+        self.assertTrue(
+            manager.kernel_spec.resource_dir.startswith(
+                ext._kernel_spec['temporary_spec_dir']
+            )
+        )
         expression = (
             "dict(openexp=__import__('openexp').__file__, "
             "libopensesame=__import__('libopensesame').__file__, "
@@ -197,17 +200,19 @@ class check_test_run(unittest.TestCase):
         expected = {
             'openexp': openexp.__file__,
             'libopensesame': libopensesame.__file__,
-            'keyboard': str(Path(openexp.__file__).parent /
-                            '_keyboard' / 'auto_response.py'),
-            'mouse': str(Path(openexp.__file__).parent /
-                         '_mouse' / 'auto_response.py'),
+            'keyboard': str(
+                Path(openexp.__file__).parent / '_keyboard' / 'auto_response.py'
+            ),
+            'mouse': str(Path(openexp.__file__).parent / '_mouse' / 'auto_response.py'),
         }
-        self.assertEqual(origins, expected,
-                         f'actual={origins!r}\nexpected={expected!r}')
+        self.assertEqual(
+            origins, expected, f'actual={origins!r}\nexpected={expected!r}'
+        )
 
     def runTest(self):
-        print('Checking test runs through the jupyter_console extension ...',
-              flush=True)
+        print(
+            'Checking test runs through the jupyter_console extension ...', flush=True
+        )
         # A passing run: emulated responses, no user interaction.
         result = self._run(PASS_SCRIPT, label='pass', log=True)
         self.assertEqual(result['status'], 'PASSED', result)
@@ -225,9 +230,10 @@ class check_test_run(unittest.TestCase):
         print('  pass run checked', flush=True)
         # Standard forms complete with deterministic, appropriate input.
         result = self._run(
-            FORMS_SCRIPT, label='forms',
-            variables=['response', 'accept_status', 'checkbox_status',
-                       'form_response'])
+            FORMS_SCRIPT,
+            label='forms',
+            variables=['response', 'accept_status', 'checkbox_status', 'form_response'],
+        )
         self.assertEqual(result['status'], 'PASSED', result)
         self.assertEqual(result['variables']['response'], 'Yes')
         self.assertEqual(result['variables']['accept_status'], 'yes')

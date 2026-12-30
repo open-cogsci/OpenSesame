@@ -15,6 +15,7 @@ General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 """
 Shared fixtures for the GUI test suite.
 
@@ -53,8 +54,7 @@ def _create_main_window():
     import libqtopensesame
     from openexp import resources
 
-    resources.add_resource_folder(
-        Path(libqtopensesame.__file__).parent / 'resources')
+    resources.add_resource_folder(Path(libqtopensesame.__file__).parent / 'resources')
     # Import QtWebEngine before creating the QApplication, just like the
     # regular entry point does.
     try:
@@ -144,8 +144,7 @@ def _reset_main_window(request, main_window):
         cls.win = main_window
         cls.app = main_window._test_app
     main_window.tabwidget.close_all()
-    main_window.open_experiment(_default_experiment(main_window),
-                                add_to_recent=False)
+    main_window.open_experiment(_default_experiment(main_window), add_to_recent=False)
     request.addfinalizer(lambda: main_window._test_app.processEvents())
     yield
     main_window._test_app.processEvents()

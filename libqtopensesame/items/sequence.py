@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets
 from libopensesame.sequence import Sequence as SequenceRuntime
 from libqtopensesame.widgets.tree_item_item import TreeItemItem
@@ -22,12 +23,13 @@ from libqtopensesame.items.qtitem import requires_init
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.items.qtstructure_item import QtStructureItem
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('sequence', category='item')
 
 
 class Sequence(QtStructureItem, QtItem, SequenceRuntime):
     """GUI controls for the sequence item.
-    
+
     Parameters
     ----------
     name
@@ -38,7 +40,7 @@ class Sequence(QtStructureItem, QtItem, SequenceRuntime):
         A definition string.
     """
 
-    reference_doc = '''# Reference for the body of a sequence item (without `define`).
+    reference_doc = """# Reference for the body of a sequence item (without `define`).
 set description "Runs a number of items in sequence"
 # Prefer new_item, add_existing_item_to_parent, remove_item_from_parent, and
 # update_run_if_expression over editing child run commands directly.
@@ -49,8 +51,8 @@ run keyboard_response True
 run incorrect_feedback "correct == 0"
 # Set flush_keyboard to no to preserve pending key events at sequence start.
 set flush_keyboard yes
-'''
-    
+"""
+
     description = _('Runs a number of items in sequence')
     help_url = 'manual/structure/sequence'
     lazy_init = True
@@ -64,11 +66,12 @@ set flush_keyboard yes
     def init_edit_widget(self):
         super().init_edit_widget(False)
         self.checkbox_flush_keyboard = QtWidgets.QCheckBox(
-            _('Flush pending key presses at sequence start'))
+            _('Flush pending key presses at sequence start')
+        )
         self.checkbox_flush_keyboard.setToolTip(
-            _('Flush pending key presses at sequence start'))
-        self.auto_add_widget(self.checkbox_flush_keyboard,
-                             var='flush_keyboard')
+            _('Flush pending key presses at sequence start')
+        )
+        self.auto_add_widget(self.checkbox_flush_keyboard, var='flush_keyboard')
         self.edit_vbox.addWidget(self.checkbox_flush_keyboard)
         self.treewidget = SequenceTree(self.main_window)
         self.treewidget.setup(self.main_window)
@@ -77,7 +80,10 @@ set flush_keyboard yes
         self.set_focus_widget(self.treewidget)
         self.edit_vbox.addWidget(self.treewidget)
         self.add_text(
-            _('<b>Important</b>: A sequence has <a href="http://osdoc.cogsci.nl/usage/prepare-run">a variable preparation time</a>.'))
+            _(
+                '<b>Important</b>: A sequence has <a href="http://osdoc.cogsci.nl/usage/prepare-run">a variable preparation time</a>.'
+            )
+        )
 
     def edit_widget(self):
         super().edit_widget()
@@ -88,7 +94,8 @@ set flush_keyboard yes
                 self.extension_manager.fire(
                     'notify',
                     message=_('Sequence contains non-existing item: %s') % item,
-                    category='warning')
+                    category='warning',
+                )
         self.treewidget.clear()
         self.toplevel_treeitem = self.build_item_tree(max_depth=2)
         self.treewidget.addTopLevelItem(self.toplevel_treeitem)
@@ -115,28 +122,28 @@ set flush_keyboard yes
             while True:
                 for i, (child_item_name, child_run_if) in enumerate(self.items):
                     if child_item_name == item_name:
-                        self.items = self.items[:i]+self.items[i+1:]
+                        self.items = self.items[:i] + self.items[i + 1 :]
                         break
                 else:
                     # Break the while loop if no break occurred in the for loop
                     break
         elif item_parent == self.name and index is not None:
             if self.items[index][0] == item_name:
-                self.items = self.items[:index]+self.items[index+1:]
+                self.items = self.items[:index] + self.items[index + 1 :]
 
-    def build_item_tree(self, toplevel=None, items=[], max_depth=-1,
-                        extra_info=None):
+    def build_item_tree(self, toplevel=None, items=[], max_depth=-1, extra_info=None):
         widget = TreeItemItem(self, extra_info=extra_info)
         items.append(self.name)
         if max_depth < 0 or max_depth > 1:
             for item, cond, enabled in self.items:
                 if item in self.experiment.items:
                     tree_widget = self.experiment.items[item].build_item_tree(
-                        widget, items, max_depth=max_depth-1, extra_info=cond)
+                        widget, items, max_depth=max_depth - 1, extra_info=cond
+                    )
                     if not enabled:
                         tree_widget.setDisabled(True)
                         tree_widget.set_extra_info(None)
-                    
+
         if toplevel is not None:
             toplevel.addChild(widget)
         else:
@@ -166,8 +173,7 @@ set flush_keyboard yes
         return self._children
 
     def direct_children(self):
-        return [item for item, _, _ in self.items
-                if item in self.experiment.items]
+        return [item for item, _, _ in self.items if item in self.experiment.items]
 
     def is_child_item(self, item):
         return item in self.children()

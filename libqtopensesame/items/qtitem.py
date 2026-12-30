@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.encoding import safe_decode
 import os
 import mimetypes
@@ -29,6 +30,7 @@ from libqtopensesame.widgets.color_edit import ColorEdit
 from libqtopensesame._input.pool_select import pool_select
 from libqtopensesame._input.conditional_expression import ConditionalExpression
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('qtitem', category='core')
 
 
@@ -36,6 +38,7 @@ def requires_init(fnc):
     """A decorator that makes sure that an item's controls are initialized
     before a function is called.
     """
+
     def inner(self, *args, **kwargs):
 
         if self.container_widget is None:
@@ -47,6 +50,7 @@ def requires_init(fnc):
 
 def wait_cursor(fnc):
     """A decorator that shows a waiting cursor during the function"""
+
     def inner(self, *args, **kwargs):
 
         if self.main_window.is_busy():
@@ -62,7 +66,7 @@ def wait_cursor(fnc):
 class QtItem:
     """Base class for the GUI controls of items, both built-in items and
     plugins.
-    
+
     Parameters
     ----------
     plugin_file
@@ -70,7 +74,7 @@ class QtItem:
         If a plugin file is specified, the plugin's help files, translation
         and icon are registered.
     """
-    
+
     initial_view = 'controls'
     label_align = 'right'
     help_url = None
@@ -83,7 +87,7 @@ class QtItem:
 
     def __init__(self, plugin_file=None):
         """Constructor"""
-        
+
         # Plugin-specific initialization. This needs to happen before the
         # controls are initialized below, because the controls (through the
         # header icon) depend on the icon that is set here.
@@ -93,8 +97,9 @@ class QtItem:
             self.plugin_folder = os.path.dirname(plugin_file)
             for ext in ['.html', '.md']:
                 basename = self.item_type + ext
-                path = os.path.join(self.plugin_folder, 'locale',
-                                    self.main_window._locale, basename)
+                path = os.path.join(
+                    self.plugin_folder, 'locale', self.main_window._locale, basename
+                )
                 if os.path.exists(path):
                     resources[basename] = path
                     continue
@@ -107,12 +112,15 @@ class QtItem:
             # We search both resources/locale and locale for qm translation
             # files.
             qm_path = os.path.join(
-                self.plugin_folder, 'resources', 'locale',
-                f'{self.main_window.locale}.qm')
+                self.plugin_folder,
+                'resources',
+                'locale',
+                f'{self.main_window.locale}.qm',
+            )
             if not os.path.exists(qm_path):
                 qm_path = os.path.join(
-                    self.plugin_folder, 'locale',
-                    f'{self.main_window.locale}.qm')
+                    self.plugin_folder, 'locale', f'{self.main_window.locale}.qm'
+                )
             if os.path.exists(qm_path):
                 if self.main_window.translators:
                     oslogger.info(f'installing translator {qm_path}')
@@ -147,11 +155,11 @@ class QtItem:
         self.set_validator()
         oslogger.debug('created %s' % self.name)
         self.cached_script = self.to_string()
-        
+
     @property
     def plugin_attribute(self):
         return self.plugin_manager[self.item_type].attribute
-        
+
     @property
     def main_window(self):
         return self.experiment.main_window
@@ -183,8 +191,7 @@ class QtItem:
         self.main_window.set_unsaved(unsaved)
         if select_in_tree:
             self.experiment.main_window.ui.itemtree.select_item(
-                self.name,
-                open_tab=False
+                self.name, open_tab=False
             )
 
     def close_tab(self):
@@ -207,16 +214,14 @@ class QtItem:
             Indicates whether the focus widget should be changed if there
             already is a focus widget.
         """
-        if override or not hasattr(self, 'focus_widget') or \
-                self.focus_widget is None:
+        if override or not hasattr(self, 'focus_widget') or self.focus_widget is None:
             self.focus_widget = widget
 
     def update_item_icon(self):
         """Updates the item icon."""
         self.tabwidget.set_icon(self.widget(), self.item_icon())
         self.experiment.items.set_icon(self.name, self.item_icon())
-        self.header_item_icon.setPixmap(
-            self.theme.qpixmap(self.item_icon(), 32))
+        self.header_item_icon.setPixmap(self.theme.qpixmap(self.item_icon(), 32))
 
     def init_item_icon(self):
         """Builds the item icon from the icon specified by the plugin, which
@@ -259,8 +264,7 @@ class QtItem:
             elif self.initial_view == 'split':
                 self.set_view_split()
             elif self.initial_view != 'controls':
-                oslogger.warning('Invalid initial_view: %s' %
-                                 self.initial_view)
+                oslogger.warning('Invalid initial_view: %s' % self.initial_view)
         self.extension_manager.fire('prepare_open_item', name=self.name)
         self.update_script()
         self.edit_widget()
@@ -296,7 +300,8 @@ class QtItem:
         self.header_hbox.setSpacing(12)
         # Maximize button
         self.button_toggle_maximize = QtWidgets.QPushButton(
-            self.theme.qicon('view-fullscreen'), '')
+            self.theme.qicon('view-fullscreen'), ''
+        )
         self.button_toggle_maximize.setToolTip(_('Toggle pop-out'))
         self.button_toggle_maximize.setIconSize(QtCore.QSize(16, 16))
         self.button_toggle_maximize.clicked.connect(self.toggle_maximize)
@@ -305,10 +310,10 @@ class QtItem:
         self.button_view = item_view_button(self)
         self.header_hbox.addWidget(self.button_view)
         # Help button
-        self.button_help = QtWidgets.QPushButton(
-            self.theme.qicon("help"), "")
+        self.button_help = QtWidgets.QPushButton(self.theme.qicon('help'), '')
         self.button_help.setToolTip(
-            _("Tell me more about the %s item") % self.item_type)
+            _('Tell me more about the %s item') % self.item_type
+        )
         self.button_help.setIconSize(QtCore.QSize(16, 16))
         self.button_help.clicked.connect(self.open_help_tab)
         self.header_hbox.addWidget(self.button_help)
@@ -319,8 +324,7 @@ class QtItem:
         self.edit_grid = QtWidgets.QFormLayout()
         if self.label_align == 'right':
             self.edit_grid.setLabelAlignment(QtCore.Qt.AlignRight)
-        self.edit_grid.setFieldGrowthPolicy(
-            QtWidgets.QFormLayout.FieldsStayAtSizeHint)
+        self.edit_grid.setFieldGrowthPolicy(QtWidgets.QFormLayout.FieldsStayAtSizeHint)
         self.edit_grid.setContentsMargins(0, 0, 0, 0)
         self.edit_grid.setVerticalSpacing(6)
         self.edit_grid.setHorizontalSpacing(12)
@@ -361,16 +365,15 @@ class QtItem:
         from pyqt_code_editor.code_editors import create_editor
 
         oslogger.debug('initializing script widget for {}'.format(self.name))
-        self._script_widget = create_editor(language='opensesame', parent=self.main_window)
+        self._script_widget = create_editor(
+            language='opensesame', parent=self.main_window
+        )
         self._script_widget.focusOutEvent = self._script_focus_out
         self._script_button = QtWidgets.QPushButton(
-            self.theme.qicon('dialog-apply'),
-            _('Apply')
+            self.theme.qicon('dialog-apply'), _('Apply')
         )
         self._script_button.is_apply_button = True
-        self._script_button.clicked.connect(
-            self.apply_script_changes_and_switch_view
-        )
+        self._script_button.clicked.connect(self.apply_script_changes_and_switch_view)
         self._script_button_layout = QtWidgets.QHBoxLayout()
         self._script_button_layout.setContentsMargins(0, 0, 0, 0)
         self._script_button_layout.addStretch()
@@ -399,9 +402,8 @@ class QtItem:
         # also triggers a focusOutEvent. Hence, this check avoids applying the
         # script twice.
         w = self.main_window.focusWidget()
-        if (
-                not isinstance(w, QtWidgets.QPushButton) or
-                not hasattr(w, 'is_apply_button')
+        if not isinstance(w, QtWidgets.QPushButton) or not hasattr(
+            w, 'is_apply_button'
         ):
             self.apply_script_changes()
 
@@ -452,12 +454,9 @@ class QtItem:
         # window, or in a dockwidget. If items are not shown, we don't need to
         # update them, thus improving performance.
         if (
-                not self.maximized and
-                not self.extension_manager.provide(
-                    'item_in_dockwidget',
-                    name=self.name
-                ) and
-                self.tabwidget.current_item() != self.name
+            not self.maximized
+            and not self.extension_manager.provide('item_in_dockwidget', name=self.name)
+            and self.tabwidget.current_item() != self.name
         ):
             return False
         self.update_script()
@@ -472,7 +471,7 @@ class QtItem:
         self.cached_script = script
         # Normally, the script starts with a 'define' line and is indented by
         # a tab. We want to undo this, and present only unindented content.
-        script = script[script.find('\t'):]
+        script = script[script.find('\t') :]
         script = textwrap.dedent(script)
         self.main_window.set_unsaved()
         if self._script_widget is not None:
@@ -550,7 +549,7 @@ class QtItem:
                 message=str(e),
                 category='warning',
                 always_show=True,
-                timeout=None
+                timeout=None,
             )
             return False
 
@@ -560,6 +559,7 @@ class QtItem:
         class that defines from_string().
         """
         import inspect
+
         meth = self.from_string
         for cls in inspect.getmro(self.__class__):
             if meth.__name__ in cls.__dict__:
@@ -605,19 +605,18 @@ class QtItem:
             self.container_widget.closeEvent = lambda e: e.ignore()
             self.container_widget.setParent(None)
             self.container_widget.setWindowFlags(
-                QtCore.Qt.WindowStaysOnTopHint |
-                QtCore.Qt.WindowMaximizeButtonHint |
-                QtCore.Qt.CustomizeWindowHint)
+                QtCore.Qt.WindowStaysOnTopHint
+                | QtCore.Qt.WindowMaximizeButtonHint
+                | QtCore.Qt.CustomizeWindowHint
+            )
             self.container_widget.showMaximized()
             self.container_widget.show()
-            self.button_toggle_maximize.setIcon(
-                self.theme.qicon('view-restore'))
+            self.button_toggle_maximize.setIcon(self.theme.qicon('view-restore'))
         else:
             self.main_window.block_close_event = False
             self.container_widget.setParent(self.main_window)
             self.open_tab()
-            self.button_toggle_maximize.setIcon(
-                self.theme.qicon('view-fullscreen'))
+            self.button_toggle_maximize.setIcon(self.theme.qicon('view-fullscreen'))
         self.maximized = not self.maximized
         self.button_help.setDisabled(self.maximized)
         self.main_window.setDisabled(self.maximized)
@@ -637,13 +636,7 @@ class QtItem:
         """
         pass
 
-    def build_item_tree(
-            self,
-            toplevel=None,
-            items=[],
-            max_depth=-1,
-            extra_info=None
-    ):
+    def build_item_tree(self, toplevel=None, items=[], max_depth=-1, extra_info=None):
         """Constructs an item tree.
 
         Parameters
@@ -727,12 +720,18 @@ class QtItem:
                     combobox.setDisabled(True)
                     self.extension_manager.fire(
                         'notify',
-                        message=_('"%s" is set to a variable or unknown '
-                                  'value and can only be edited through '
-                                  'the script.') % var, category='info')
+                        message=_(
+                            '"%s" is set to a variable or unknown '
+                            'value and can only be edited through '
+                            'the script.'
+                        )
+                        % var,
+                        category='info',
+                    )
 
-        for var, spinbox in list(self.auto_spinbox.items()) \
-                + list(self.auto_slider.items()):
+        for var, spinbox in list(self.auto_spinbox.items()) + list(
+            self.auto_slider.items()
+        ):
             if isinstance(var, int):
                 continue
             if var in self.var:
@@ -745,16 +744,21 @@ class QtItem:
                         spinbox.setValue(val)
                     except Exception as e:
                         self.main_window.notify(
-                            _("Failed to set control '%s': %s") % (var, e))
+                            _("Failed to set control '%s': %s") % (var, e)
+                        )
                 else:
                     if not spinbox.isEnabled():
                         continue
                     spinbox.setDisabled(True)
                     self.extension_manager.fire(
                         'notify',
-                        message=_('"%s" is defined using variables and can '
-                                  'only be edited through the script.') % var,
-                        category='info')
+                        message=_(
+                            '"%s" is defined using variables and can '
+                            'only be edited through the script.'
+                        )
+                        % var,
+                        category='info',
+                    )
 
         for var, checkbox in self.auto_checkbox.items():
             if isinstance(var, int):
@@ -770,10 +774,14 @@ class QtItem:
                     checkbox.setDisabled(True)
                     self.extension_manager.fire(
                         'notify',
-                        message=_('"%s" is defined using variables or has an '
-                                  'invalid value, and can only be edited '
-                                  'through the script.') % var,
-                        category='info')
+                        message=_(
+                            '"%s" is defined using variables or has an '
+                            'invalid value, and can only be edited '
+                            'through the script.'
+                        )
+                        % var,
+                        category='info',
+                    )
 
         for var, editor in self.auto_editor.items():
             if isinstance(var, int):
@@ -847,9 +855,8 @@ class QtItem:
         if apply_func is None:
             apply_func = self.apply_edit_changes
         self.set_focus_widget(widget)
-        if (
-                isinstance(widget, QtWidgets.QSpinBox) or
-                isinstance(widget, QtWidgets.QDoubleSpinBox)
+        if isinstance(widget, QtWidgets.QSpinBox) or isinstance(
+            widget, QtWidgets.QDoubleSpinBox
         ):
             widget.editingFinished.connect(apply_func)
             widget.valueChanged.connect(self.set_dirty)
@@ -857,16 +864,12 @@ class QtItem:
         elif isinstance(widget, QtWidgets.QComboBox):
             widget.activated.connect(apply_func)
             self.auto_combobox[var] = widget
-        elif (
-                isinstance(widget, QtWidgets.QSlider) or
-                isinstance(widget, QtWidgets.QDial)
+        elif isinstance(widget, QtWidgets.QSlider) or isinstance(
+            widget, QtWidgets.QDial
         ):
             widget.valueChanged.connect(apply_func)
             self.auto_slider[var] = widget
-        elif (
-                isinstance(widget, QtWidgets.QLineEdit) or
-                isinstance(widget, pool_select)
-        ):
+        elif isinstance(widget, QtWidgets.QLineEdit) or isinstance(widget, pool_select):
             widget.editingFinished.connect(apply_func)
             widget.textEdited.connect(self.set_dirty)
             self.auto_line_edit[var] = widget
@@ -874,10 +877,9 @@ class QtItem:
             widget.clicked.connect(apply_func)
             self.auto_checkbox[var] = widget
         else:
-            raise TypeError("Cannot auto-add widget of type %s" % widget)
+            raise TypeError('Cannot auto-add widget of type %s' % widget)
 
-    def add_control(self, label, widget, tooltip=None, min_width=200,
-                    info=None):
+    def add_control(self, label, widget, tooltip=None, min_width=200, info=None):
         """Adds a generic control QWidget.
 
         Parameters
@@ -947,7 +949,7 @@ class QtItem:
         if var is not None:
             self.auto_line_edit[var] = edit
         return edit
-    
+
     def add_conditional_expression_control(self, var, label, verb, **kwdict):
         """Adds a line-edit control that is linked to a variable and is
         customized for conditional expressions.
@@ -1060,15 +1062,15 @@ class QtItem:
 
     def add_doublespinbox_control(self, *args, **kwdict):
         """Adds a QDoubleSpinBox. See _add_spinbox_control()."""
-        return self._add_spinbox_control(QtWidgets.QDoubleSpinBox, *args,
-                                         **kwdict)
+        return self._add_spinbox_control(QtWidgets.QDoubleSpinBox, *args, **kwdict)
 
     def add_spinbox_control(self, *args, **kwdict):
         """Adds a QSpinBox. See _add_spinbox_control()."""
         return self._add_spinbox_control(QtWidgets.QSpinBox, *args, **kwdict)
 
-    def _add_spinbox_control(self, cls, var, label, min_val, max_val,
-                             prefix='', suffix='', **kwdict):
+    def _add_spinbox_control(
+        self, cls, var, label, min_val, max_val, prefix='', suffix='', **kwdict
+    ):
         """Adds a QSpinBox or QDoubleSpinBox control that is linked to a
         variable.
 
@@ -1105,8 +1107,9 @@ class QtItem:
             self.auto_spinbox[var] = spinbox
         return spinbox
 
-    def add_slider_control(self, var, label, min_val, max_val, left_label='',
-                           right_label='', **kwdict):
+    def add_slider_control(
+        self, var, label, min_val, max_val, left_label='', right_label='', **kwdict
+    ):
         """
         Adds a QSlider control that is linked to a variable.
 
@@ -1175,6 +1178,7 @@ class QtItem:
         A PoolSelect widget that contains the path of the selected file.
         """
         from libqtopensesame._input.pool_select import PoolSelect
+
         edit = PoolSelect(self.main_window)
         edit.editingFinished.connect(self.apply_edit_changes)
         edit.textEdited.connect(self.set_dirty)
@@ -1182,55 +1186,56 @@ class QtItem:
             self.auto_line_edit[var] = edit
         self.add_control(label, edit, **kwdict)
         return edit
-        
+
     def add_editor_control(self, var, label, syntax=False, language='python'):
-            """Adds an editor that is linked to a variable.
+        """Adds an editor that is linked to a variable.
 
-            Parameters
-            ----------
-            var
-                The associated variable.
-            label
-                The label text.
-            syntax:	bool, optional
-                	A boolean indicating whether Python syntax highlighting should be
-                activated.
-            language: str, optional
-                The name of a programming language.
+        Parameters
+        ----------
+        var
+            The associated variable.
+        label
+            The label text.
+        syntax:	bool, optional
+                    A boolean indicating whether Python syntax highlighting should be
+            activated.
+        language: str, optional
+            The name of a programming language.
 
-            Returns
-            -------
-            An editor widget.
-            """
-            from pyqt_code_editor.code_editors import create_editor
-        
-            if syntax:
-                editor = create_editor(language=language, parent=self.main_window)
-            else:
-                editor = create_editor(language='text', parent=self.main_window)
-            
-            editor.lost_focus.connect(self._editor_focus_out)
-            if var is not None:
-                self.auto_editor[var] = editor
-            # This is a horrible hack to avoid the situation in which newly created
-            # editors are closed on the open_experiment event, which should only
-            # close editors linked to the old experiment. This only affects editors
-            # that bypass the lazy-init system, and for these editors the close()
-            # function should be bypassed exactly once.
-            if not self.lazy_init:
-                def ignore_close_once(editor):
-                    def inner():
-                        oslogger.debug(
-                            'ignoring close() once for {}'.format(editor)
-                        )
-                        editor.close = orig_close
-                    orig_close = editor.close
-                    return inner
-                editor.close = ignore_close_once(editor)
-            self.edit_vbox.addWidget(editor)
-            self.set_focus_widget(editor)
-            return editor
-            
+        Returns
+        -------
+        An editor widget.
+        """
+        from pyqt_code_editor.code_editors import create_editor
+
+        if syntax:
+            editor = create_editor(language=language, parent=self.main_window)
+        else:
+            editor = create_editor(language='text', parent=self.main_window)
+
+        editor.lost_focus.connect(self._editor_focus_out)
+        if var is not None:
+            self.auto_editor[var] = editor
+        # This is a horrible hack to avoid the situation in which newly created
+        # editors are closed on the open_experiment event, which should only
+        # close editors linked to the old experiment. This only affects editors
+        # that bypass the lazy-init system, and for these editors the close()
+        # function should be bypassed exactly once.
+        if not self.lazy_init:
+
+            def ignore_close_once(editor):
+                def inner():
+                    oslogger.debug('ignoring close() once for {}'.format(editor))
+                    editor.close = orig_close
+
+                orig_close = editor.close
+                return inner
+
+            editor.close = ignore_close_once(editor)
+        self.edit_vbox.addWidget(editor)
+        self.set_focus_widget(editor)
+        return editor
+
     def _editor_focus_out(self, event):
         self.apply_edit_changes()
 
@@ -1339,7 +1344,7 @@ class QtItem:
             indicates all instances.
         """
         pass
-    
+
     def enable_child_item(self, item_name, index=0, enabled=True):
         """Enables a child item, if applicable to the item type.
 

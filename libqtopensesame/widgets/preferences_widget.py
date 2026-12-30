@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp import resources
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc import theme
@@ -23,12 +24,13 @@ from qtpy import QtCore, QtWidgets
 import os
 from pyqt_code_editor.components.settings_panel import SettingsWidget
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('preferences', category='core')
 
 
 class PreferencesWidget(BaseWidget):
-
     """The widget for the preferences tab."""
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -42,7 +44,8 @@ class PreferencesWidget(BaseWidget):
         self.lock = False
         # Connect the controls
         self.ui.button_experiment_properties.clicked.connect(
-            self.tabwidget.open_general)
+            self.tabwidget.open_general
+        )
         self.ui.checkbox_toolbar_text.toggled.connect(self.apply)
         self.ui.checkbox_small_toolbar.toggled.connect(self.apply)
         self.ui.spinbox_stop_grace_period.valueChanged.connect(self.apply)
@@ -50,15 +53,17 @@ class PreferencesWidget(BaseWidget):
         self.ui.combobox_theme.currentIndexChanged.connect(self.apply)
         self.ui.combobox_locale.currentIndexChanged.connect(self.apply)
         self.ui.edit_search_plugins.textChanged.connect(self._refresh_plugins)
-        
+
         self.set_controls()
         for ext in self.extensions:
             try:
                 w = ext.settings_widget()
             except Exception as e:
-                self.notify(f'Extension {ext.name} failed to return settings '
-                            f'widget (see debug window for stack trace)',
-                            category='warning')
+                self.notify(
+                    f'Extension {ext.name} failed to return settings '
+                    f'widget (see debug window for stack trace)',
+                    category='warning',
+                )
                 continue
             if w is None:
                 continue
@@ -67,24 +72,26 @@ class PreferencesWidget(BaseWidget):
             else:
                 self.ui.layout_preferences.addRow(w, None)
         pyqt_code_editor_settings_widget = SettingsWidget(
-            self.main_window,
-            visible_categories=['Appearance', 'Codestral'])
-        self.ui.tab_widget.insertTab(1, pyqt_code_editor_settings_widget,
-                                     _('Code editor settings'))
+            self.main_window, visible_categories=['Appearance', 'Codestral']
+        )
+        self.ui.tab_widget.insertTab(
+            1, pyqt_code_editor_settings_widget, _('Code editor settings')
+        )
         self.ui.container_widget.adjustSize()
         self._refresh_plugins()
-            
+
     def _refresh_plugins(self):
         while self.ui.layout_plugins.count():
             child = self.ui.layout_plugins.takeAt(0)
             if child.widget():
                 child.widget().deleteLater()
         needle = self.ui.edit_search_plugins.text().strip()
-        plugins = list(self.plugin_manager) + \
-            list(self.unloaded_extension_manager)
+        plugins = list(self.plugin_manager) + list(self.unloaded_extension_manager)
         for plugin in sorted(plugins, key=lambda plugin: plugin.name.lower()):
-            if needle and not (needle.lower() in plugin.name.lower() or 
-                               needle.lower() in plugin.description.lower()):
+            if needle and not (
+                needle.lower() in plugin.name.lower()
+                or needle.lower() in plugin.description.lower()
+            ):
                 continue
             widget = PluginInfoWidget(self.main_window, plugin)
             self.ui.layout_plugins.addWidget(widget)
@@ -96,12 +103,11 @@ class PreferencesWidget(BaseWidget):
             return
         self.lock = True
         self.ui.checkbox_toolbar_text.setChecked(
-            self.main_window.ui.toolbar_main.toolButtonStyle() ==
-            QtCore.Qt.ToolButtonTextUnderIcon
+            self.main_window.ui.toolbar_main.toolButtonStyle()
+            == QtCore.Qt.ToolButtonTextUnderIcon
         )
         self.ui.checkbox_small_toolbar.setChecked(cfg.toolbar_size == 16)
-        self.ui.spinbox_stop_grace_period.setValue(
-            cfg.experiment_stop_grace_period)
+        self.ui.spinbox_stop_grace_period.setValue(cfg.experiment_stop_grace_period)
         # Set the locale combobox
         self.ui.combobox_locale.addItem('[Default]')
         self.ui.combobox_locale.setCurrentIndex(0)
@@ -110,14 +116,13 @@ class PreferencesWidget(BaseWidget):
             if locale == 'translatables.qm':
                 continue
             locale = locale[:-3]
-            locales.append(
-                f'{locale} ({QtCore.QLocale(locale).nativeLanguageName()})')
+            locales.append(f'{locale} ({QtCore.QLocale(locale).nativeLanguageName()})')
         for i, locale in enumerate(sorted(locales)):
             self.ui.combobox_locale.addItem(locale)
             if cfg.locale == locale[:2]:
                 self.ui.combobox_locale.setCurrentIndex(i + 1)
         # Set the style combobox
-        self.ui.combobox_style.addItem("[Default]")
+        self.ui.combobox_style.addItem('[Default]')
         self.ui.combobox_style.setCurrentIndex(0)
         for i, style in enumerate(QtWidgets.QStyleFactory.keys()):
             self.ui.combobox_style.addItem(style)
@@ -129,7 +134,7 @@ class PreferencesWidget(BaseWidget):
             if cfg.theme == _theme:
                 self.ui.combobox_theme.setCurrentIndex(i)
         self.lock = False
-        
+
     def apply(self):
         """Apply the controls"""
         if self.lock:
@@ -137,8 +142,8 @@ class PreferencesWidget(BaseWidget):
         self.lock = True
         self.main_window.ui.toolbar_main.setToolButtonStyle(
             QtCore.Qt.ToolButtonTextUnderIcon
-            if self.ui.checkbox_toolbar_text.isChecked() else
-            QtCore.Qt.ToolButtonIconOnly
+            if self.ui.checkbox_toolbar_text.isChecked()
+            else QtCore.Qt.ToolButtonIconOnly
         )
         # Apply locale
         cfg.locale = self.ui.combobox_locale.currentText()[:2]
@@ -151,19 +156,18 @@ class PreferencesWidget(BaseWidget):
             cfg.toolbar_size = new_size
             self.theme.set_toolbar_size(cfg.toolbar_size)
         # Apply the grace period for stopping experiments
-        cfg.experiment_stop_grace_period = \
-            self.ui.spinbox_stop_grace_period.value()
+        cfg.experiment_stop_grace_period = self.ui.spinbox_stop_grace_period.value()
         # Apply theme and style
         cfg.theme = self.ui.combobox_theme.currentText()
         cfg.style = self.ui.combobox_style.currentText()
         self.main_window.save_state()
         self.lock = False
-        
+
 
 class PluginInfoWidget(BaseWidget):
     """A widget that holds plugin and extension information for the preferences
     widget. It also contains a button to enabled or disabled the plugin.
-    
+
     Parameters
     ----------
     main_window
@@ -193,7 +197,7 @@ class PluginInfoWidget(BaseWidget):
             self.ui.author.setVisible(False)
         self.ui.folder.setText(plugin.folder)
         self.adjustSize()
-        
+
     def _toggle_enabled(self, enabled):
         self.ui.toggle.setChecked(enabled)
         cfg[self._cfg_key] = enabled
@@ -203,7 +207,7 @@ class PluginInfoWidget(BaseWidget):
             return
         self.ui.toggle.setText(_('Disabled'))
         self.ui.toggle.setIcon(self.theme.qicon('user-away'))
-        
+
 
 # Alias for backwards compatibility
 preferences_widget = PreferencesWidget

@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp import resources
 from libopensesame import metadata, misc
 from libqtopensesame.misc.base_subcomponent import BaseSubcomponent
@@ -21,6 +22,7 @@ from libqtopensesame.misc.config import cfg
 from libqtopensesame.widgets.tab_bar import TabBar
 from qtpy import QtGui, QtWidgets, QtCore
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('tab_widget', category='core')
 
 # Determines how many tabs are kept active and automatically switched back to
@@ -29,8 +31,8 @@ MAX_TAB_STACK = 3
 
 
 class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
-
     """A custom tab widget with some extra functionality"""
+
     tab_removed = QtCore.Signal(int)
     tab_inserted = QtCore.Signal(int)
 
@@ -49,19 +51,19 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         self.currentChanged.connect(self.index_changed)
         self.setSizePolicy(
             QtWidgets.QSizePolicy.MinimumExpanding,
-            QtWidgets.QSizePolicy.MinimumExpanding
+            QtWidgets.QSizePolicy.MinimumExpanding,
         )
         self.shortcut_switch_left = QtWidgets.QShortcut(
             QtGui.QKeySequence.PreviousChild,
             self.main_window,
             self.switch_prev,
-            self.switch_prev
+            self.switch_prev,
         )
         self.shortcut_switch_right = QtWidgets.QShortcut(
             QtGui.QKeySequence.NextChild,
             self.main_window,
             self.switch_next,
-            self.switch_next
+            self.switch_next,
         )
         self._tab_stack = []
 
@@ -122,19 +124,17 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         current_index = self.currentIndex()
         current_widget = self.widget(current_index)
         if current_widget is not None:
-            self._tab_stack.append((
-                current_widget,
-                self.tabIcon(current_index),
-                self.tabText(current_index))
+            self._tab_stack.append(
+                (
+                    current_widget,
+                    self.tabIcon(current_index),
+                    self.tabText(current_index),
+                )
             )
             self._tab_stack = self._tab_stack[-MAX_TAB_STACK:]
         index = self.indexOf(widget)
         if index < 0:
-            index = self.addTab(
-                widget,
-                self.main_window.theme.qicon(icon),
-                name
-            )
+            index = self.addTab(widget, self.main_window.theme.qicon(icon), name)
         if switch:
             self.setCurrentIndex(index)
 
@@ -214,8 +214,9 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         """
         for i in range(self.count()):
             w = self.widget(i)
-            if (hasattr(w, "tab_name") and w.tab_name == tab_name) or \
-                    (hasattr(w, tab_name)):
+            if (hasattr(w, 'tab_name') and w.tab_name == tab_name) or (
+                hasattr(w, tab_name)
+            ):
                 return i
         return None
 
@@ -231,7 +232,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         """
         for i in range(self.count()):
             w = self.widget(i)
-            if (hasattr(w, "__edit_item__") and w.__edit_item__ == item):
+            if hasattr(w, '__edit_item__') and w.__edit_item__ == item:
                 return i
         return None
 
@@ -270,9 +271,10 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         url -- a url
         """
         from libqtopensesame.widgets import webbrowser
+
         browser = webbrowser.webbrowser(self.main_window)
         browser.load(url)
-        self.add(browser, "applications-internet", _('Help'))
+        self.add(browser, 'applications-internet', _('Help'))
 
     def open_help(self, item):
         """Opens a help tab for the specified item. Looks for a file called
@@ -289,7 +291,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
             try:
                 path = resources[f'{item}.html']
             except FileNotFoundError:
-                path = resources[f'help/missing.md']
+                path = resources['help/missing.md']
         self.open_browser(path)
 
     def open_backend_settings(self):
@@ -297,8 +299,8 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         if self.switch('__backend_settings__'):
             return
         from libqtopensesame.widgets.backend_settings import backend_settings
-        self.add(backend_settings(self.main_window), 'backend',
-                 _('Back-end settings'))
+
+        self.add(backend_settings(self.main_window), 'backend', _('Back-end settings'))
 
     def open_forum(self):
         """Open osdoc.cogsci.nl"""
@@ -309,6 +311,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         if self.switch('__general_properties__'):
             return
         from libqtopensesame.widgets.general_properties import general_properties
+
         w = general_properties(self.main_window)
         self.add(w, 'experiment', _('General properties'))
 
@@ -316,16 +319,17 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         """Opens the general script editor"""
         if self.switch('__general_script__'):
             return
-        from libqtopensesame.widgets.general_script_editor import \
-            general_script_editor
-        self.add(general_script_editor(self.main_window), 'utilities-terminal',
-                 _('General script editor'))
+        from libqtopensesame.widgets.general_script_editor import general_script_editor
+
+        self.add(
+            general_script_editor(self.main_window),
+            'utilities-terminal',
+            _('General script editor'),
+        )
 
     def open_osdoc(self, url=''):
         """Open a page on osdoc.cogsci.nl."""
-        misc.open_url(
-            'http://osdoc.cogsci.nl/%s/%s' % (metadata.main_version, url)
-        )
+        misc.open_url('http://osdoc.cogsci.nl/%s/%s' % (metadata.main_version, url))
 
     def open_stdout_help(self):
         """Open the debug window help tab"""
@@ -336,15 +340,20 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         if self.switch('__unused__'):
             return
         from libqtopensesame.widgets.unused_widget import unused_widget
+
         w = unused_widget(self.main_window)
         self.add(w, 'unused', _('Unused items'))
 
     def open_preferences(self):
         """Open the preferences tab"""
         from libqtopensesame.widgets import preferences_widget
-        if not self.switch("__preferences__"):
-            self.add(preferences_widget.preferences_widget(self.main_window),
-                     "options", _("Preferences"))
+
+        if not self.switch('__preferences__'):
+            self.add(
+                preferences_widget.preferences_widget(self.main_window),
+                'options',
+                _('Preferences'),
+            )
 
     def switch(self, tab_name):
         """
@@ -368,12 +377,9 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         else:
             self.tabBar().setVisible(True)
         self.setTabsClosable(not cfg.onetabmode)
-        self.main_window.ui.action_close_all_tabs.setEnabled(
-            not cfg.onetabmode)
-        self.main_window.ui.action_close_current_tab.setEnabled(
-            not cfg.onetabmode)
-        self.main_window.ui.action_close_other_tabs.setEnabled(
-            not cfg.onetabmode)
+        self.main_window.ui.action_close_all_tabs.setEnabled(not cfg.onetabmode)
+        self.main_window.ui.action_close_current_tab.setEnabled(not cfg.onetabmode)
+        self.main_window.ui.action_close_other_tabs.setEnabled(not cfg.onetabmode)
 
     def index_changed(self, index):
         """
@@ -391,8 +397,9 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
         self.currentChanged.connect(self.index_changed)
         self._update_actions()
 
-    def open_markdown(self, md, icon='dialog-information',
-                      title='Attention!', url=None, tmpl=None):
+    def open_markdown(
+        self, md, icon='dialog-information', title='Attention!', url=None, tmpl=None
+    ):
         """Opens a Markdown-formatted tab.
 
         Parameters
@@ -409,6 +416,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
             provided as text; otherwise the markdown filename is used.
         """
         from libqtopensesame.widgets.webbrowser import webbrowser
+
         wb = webbrowser(self.main_window)
         if md.endswith('.md'):
             wb.load(md, tmpl=tmpl)

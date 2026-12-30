@@ -14,12 +14,12 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from openexp._mouse.mouse import Mouse
 from openexp._keyboard.auto_response import AutoResponse as AutoResponseKeyboard
 
 
 class AutoResponse(Mouse):
-
     """A mouse backend that emulates mouse clicks instead of waiting for
     them. It is the mouse counterpart of the `auto_response` keyboard
     backend, and is used for the same purpose: test runs of an experiment,
@@ -88,6 +88,7 @@ class AutoResponse(Mouse):
             random.uniform(-width / 2, width / 2),
             random.uniform(-height / 2, height / 2),
         )
+
     def get_click(self, **resp_args):
 
         timeout = resp_args.get('timeout', self.timeout)

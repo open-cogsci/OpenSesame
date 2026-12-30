@@ -14,16 +14,18 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from qtpy import QtWidgets
 from pyqt_code_editor.code_editors import create_editor
 from libqtopensesame.widgets.base_widget import BaseWidget
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('general_script_editor', category='core')
 
 
 class GeneralScriptEditor(BaseWidget):
-
     """The general script editor."""
+
     def __init__(self, main_window):
         """Constructor.
 
@@ -45,7 +47,7 @@ class GeneralScriptEditor(BaseWidget):
             _('Apply?'),
             _('Are you sure you want to apply the changes to the general script?'),
             QtWidgets.QMessageBox.Yes,
-            QtWidgets.QMessageBox.No
+            QtWidgets.QMessageBox.No,
         )
         if resp == QtWidgets.QMessageBox.No:
             return
@@ -58,9 +60,7 @@ class GeneralScriptEditor(BaseWidget):
     def refresh(self):
         """Refreshes the contents of the general script."""
         self.extension_manager.fire('open_general_script')
-        self.ui.editor.setPlainText(
-            self.main_window.experiment.to_string()
-        )
+        self.ui.editor.setPlainText(self.main_window.experiment.to_string())
 
 
 # Alias for backwards compatibility

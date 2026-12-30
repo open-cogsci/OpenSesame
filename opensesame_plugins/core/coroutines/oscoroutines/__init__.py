@@ -14,6 +14,7 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from ._item_task import ItemTask
 from ._inline_task import InlineTask
 from ._tree_overview_adapter import TreeOverviewAdapter

@@ -14,16 +14,17 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 import numpy as np
 from openexp._canvas import canvas
 from libopensesame.oslogging import oslogger
 
 
 class PsychoElement:
-
     """Together with Element, PsychoElement is the base object for all psycho
     sketchpad elements.
     """
+
     @property
     def win(self):
         return self._canvas.experiment.window
@@ -37,7 +38,7 @@ class PsychoElement:
 
         if self._canvas.auto_prepare:
             self.prepare()
-            
+
     @staticmethod
     def _power_of_two(n):
         n = int(n)
@@ -54,7 +55,8 @@ class PsychoElement:
         # number, so 2 ** 2 = 4.
         rounded_up = 2 ** ((n - 1).bit_length())
         oslogger.warning(
-            f"Warning: {n} is not a power of two, rounding up to {rounded_up}.")
+            f'Warning: {n} is not a power of two, rounding up to {rounded_up}.'
+        )
         return rounded_up
 
     def _mask(self, env, size, stdev):
@@ -83,20 +85,19 @@ class PsychoElement:
         if env == 'r':
             return 'None', size
         if env == 'l':
-            # Get the smallest power-of-two that is larger than or equal to 
+            # Get the smallest power-of-two that is larger than or equal to
             # the given size
             size = self._power_of_two(size)
             _env = np.zeros([size, size])
             for x in range(size):
                 for y in range(size):
-                    r = np.sqrt((x-size/2)**2+(y-size/2)**2)
-                    _env[x, y] = (max(0, (0.5*size-r) / (0.5*size))-0.5)*2
+                    r = np.sqrt((x - size / 2) ** 2 + (y - size / 2) ** 2)
+                    _env[x, y] = (max(0, (0.5 * size - r) / (0.5 * size)) - 0.5) * 2
             return _env, size
         raise ValueError('Invalid mask')
 
 
 class RotatingElement:
-
     def _on_attribute_change(self, **kwargs):
 
         if 'rotation' in kwargs:

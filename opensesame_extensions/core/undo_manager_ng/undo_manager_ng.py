@@ -14,11 +14,13 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.oslogging import oslogger
 from libqtopensesame.extensions import BaseExtension
 from libqtopensesame.misc.translate import translation_context
 from libqtopensesame.misc.config import cfg
 from .undo_stack import UndoStack
+
 _ = translation_context('undo_manager_ng', category='extension')
 
 
@@ -46,15 +48,16 @@ class UndoManagerNg(BaseExtension):
 
     def event_startup(self):
         """Initializes the extension on startup."""
-        self.stack = UndoStack(
-            max_size=lambda: max(int(cfg.max_undo_memory) // 2, 1))
+        self.stack = UndoStack(max_size=lambda: max(int(cfg.max_undo_memory) // 2, 1))
         self._restoring = False
         self._structure_depth = 0
         self._last_script = self.experiment.to_string()
         self.undo_action = self.qaction(
-            'edit-undo', _('Undo'), self.undo,
+            'edit-undo',
+            _('Undo'),
+            self.undo,
             tooltip=_('Undo most recent action'),
-            shortcut='Alt+Ctrl+Z'
+            shortcut='Alt+Ctrl+Z',
         )
         # This extension has two actions instead of one. This is a hacky
         # solution to insert the second action after the first one in both
@@ -160,8 +163,9 @@ class UndoManagerNg(BaseExtension):
         if self._restoring:
             return
         if not self._structure_depth:
-            oslogger.debug('undo_manager_ng: structure change ended without '
-                           'having started')
+            oslogger.debug(
+                'undo_manager_ng: structure change ended without having started'
+            )
             return
         self._structure_depth -= 1
         if not self._structure_depth:
@@ -183,8 +187,9 @@ class UndoManagerNg(BaseExtension):
         script = self.experiment.to_string()
         if script == self._last_script:
             return
-        self.stack.push(self._last_script, script, label=label,
-                        coalesce_key=coalesce_key)
+        self.stack.push(
+            self._last_script, script, label=label, coalesce_key=coalesce_key
+        )
         self._last_script = script
         self._update_actions()
 
@@ -219,10 +224,8 @@ class UndoManagerNg(BaseExtension):
         try:
             self.main_window.regenerate(script)
             self._last_script = self.experiment.to_string()
-            if current_item is not None and \
-                    current_item in self.experiment.items:
-                self.experiment.items[current_item].open_tab(
-                    select_in_tree=False)
+            if current_item is not None and current_item in self.experiment.items:
+                self.experiment.items[current_item].open_tab(select_in_tree=False)
             else:
                 self.tabwidget.open_general()
         finally:

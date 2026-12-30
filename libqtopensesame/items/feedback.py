@@ -14,17 +14,19 @@ GNU General Public License for more details.
 You should have received a copy of the GNU General Public License
 along with OpenSesame.  If not, see <http://www.gnu.org/licenses/>.
 """
+
 from libopensesame.feedback import Feedback as FeedbackRuntime
 from libqtopensesame.items.qtitem import QtItem
 from libqtopensesame.items.feedpad import Feedpad
 from libqtopensesame.misc.translate import translation_context
+
 _ = translation_context('feeback', category='item')
 
 
 class Feedback(Feedpad, QtItem, FeedbackRuntime):
     """The feedback controls are implemented in feedpad."""
 
-    reference_doc = '''# Reference for the body of a sketchpad or feedback item (without `define`).
+    reference_doc = """# Reference for the body of a sketchpad or feedback item (without `define`).
 # A sketchpad is prepared before the run phase and is suitable for time-critical
 # stimuli. Feedback is prepared during the run phase, so it can present response
 # variables, but is not suitable for time-critical stimuli.
@@ -61,7 +63,7 @@ draw noise x=-50 y=100 env=gaussian size=40 color1=white color2=black
 # Expressions in quotes are evaluated as f-strings.
 draw textline x="{-1.5 * target_pos}" y=200 text="x" color=darkblue font_size=18
 draw image x=0 y=0 file="stimulus-{stim_nr}.png" center=1 scale=1.0 rotation=0
-'''
+"""
     description = _('Provides feedback to the participant')
 
     def __init__(self, name, experiment, string=None):
