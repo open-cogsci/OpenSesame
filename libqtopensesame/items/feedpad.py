@@ -73,6 +73,12 @@ class Feedpad:
             self.sketchpad_widget.zoom_fit()
             self.first_refresh = False
 
+    def update(self):
+        # Show the item settings of the inspector on updates to trigger a
+        # refresh of the duration field.
+        super().update()
+        self.sketchpad_widget.ui.inspector.show_item_settings()
+
     def add_element(self, element):
         """Adds an element to the sketchpad.
 
