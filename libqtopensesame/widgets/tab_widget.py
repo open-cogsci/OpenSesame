@@ -324,7 +324,7 @@ class TabWidget(BaseSubcomponent, QtWidgets.QTabWidget):
     def open_osdoc(self, url=''):
         """Open a page on osdoc.cogsci.nl."""
         misc.open_url(
-            'http://osdoc.cogsci.nl/%s/%s' % (metadata.main_version, url)
+            'http://osdoc.cogsci.nl/%s/%s' % (metadata.major_version, url)
         )
 
     def open_stdout_help(self):
