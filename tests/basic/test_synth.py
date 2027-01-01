@@ -59,6 +59,10 @@ class CheckSynth(unittest.TestCase):
         self.assertEqual(key_to_freq('eb1'), 622.25)
         self.assertEqual(key_to_freq('eb2'), 1244.50)
         self.assertEqual(key_to_freq('a0'), 220.0)
+        for octave in range(10):
+            self.assertEqual(
+                key_to_freq(f'a{octave}'), 440.0 * 2 ** (octave - 1))
+        self.assertEqual(key_to_freq('c3'), 4 * key_to_freq('c1'))
         self.assertEqual(key_to_freq(440), 440)
         self.assertRaises(InvalidValue, key_to_freq, 'x1')
         self.assertRaises(InvalidValue, key_to_freq, 'a')
