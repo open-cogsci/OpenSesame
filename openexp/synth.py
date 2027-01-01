@@ -121,12 +121,8 @@ def key_to_freq(key):
     else:
         raise InvalidValue(
             f"{key} is not a valid note, expecting something like 'A1'")
-    if o < 1:
-        o = 0.5 ** (abs(o) + 1)
-        freq = f * o
-    else:
-        freq = f * o
-    return freq
+    # Each octave doubles the frequency, with octave 1 as the reference
+    return f * 2 ** (o - 1)
 
 
 def osc_gen(_type, freq, length, rate):
