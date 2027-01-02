@@ -205,6 +205,27 @@ class Syntax:
                                           f'there a closing quotation '
                                           f'missing?')
 
+    def _split_with_quotes(self, s):
+        """Like split(), but returns (token, quoted) tuples, where quoted
+        indicates whether the token starts with a quote in s.
+        """
+        lex = shlex.shlex(s, posix=True)
+        lex.whitespace_split = True
+        lex.commenters = ''
+        tokens = []
+        try:
+            while True:
+                quoted = s[lex.instream.tell():].lstrip().startswith(
+                    ('"', "'"))
+                token = lex.get_token()
+                if token is None:
+                    return tokens
+                tokens.append((token, quoted))
+        except Exception as e:
+            raise InvalidOpenSesameScript(f'Failed to parse line "{s}". Is '
+                                          f'there a closing quotation '
+                                          f'missing?')
+
     def parse_cmd(self, cmd):
         """Parses OpenSesame command strings, which consist of a command,
         optionally followed by arguments, optionally followed by keywords.
@@ -226,14 +247,16 @@ class Syntax:
         tuple
             A (command, arglist, kwdict) tuple.
         """
-        l = self.split(cmd)
+        l = self._split_with_quotes(cmd)
         if len(l) == 0:
             return None, [], {}
-        cmd = l[0]
+        cmd = l[0][0]
         arglist = []
         kwdict = {}
-        for s in l[1:]:
-            m = self.re_cmd.match(s)
+        for s, quoted in l[1:]:
+            # A quoted argument is never a keyword, even if it looks like one,
+            # such as the run-if condition "correct==1"
+            m = None if quoted else self.re_cmd.match(s)
             if m is not None:
                 arg = s[:m.end()-1]
                 val = s[m.end():]

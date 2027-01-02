@@ -77,6 +77,12 @@ class check_syntax(unittest.TestCase):
             [u'textline'],
             {u'text': 1}
         )
+        # Quoted arguments that look like keywords remain arguments
+        self.checkCmd(u'run item "correct==1"',
+            u'run', [u'item', u'correct==1'], {})
+        self.checkCmd(u'setcycle 0 word "a=b" x="c=d"',
+            u'setcycle', [0, u'word', u'a=b'], {u'x': u'c=d'})
+        self.checkCmd(u'test "a=1" a=1', u'test', [u'a=1'], {u'a': 1})
         with self.assertRaises(OSException):
             print(u'Testing exception ...')
             self.checkCmd(u'widget 0 0 1 1 label text="Tést 123',
